@@ -119,7 +119,7 @@ export function missedSessionAdvice(missed: Session[]): Advice | undefined {
 /* ------------------------------------------------------------------ R5 */
 
 export interface ThresholdTestInput {
-  /** FC media degli ultimi 20' del test 30'. */
+  /** FC di soglia: media degli ultimi 20' del test 30', oppure stimata dal 5 km. */
   last20AvgHr: number;
   /** Passo medio degli ultimi 20' (sec/km). */
   last20PaceSecPerKm: number;
@@ -156,6 +156,51 @@ export function recalcFromThresholdTest(t: ThresholdTestInput): Recalculation {
 
 export function applyRecalculation(profile: Profile, r: Recalculation): Profile {
   return { ...profile, lthr: r.lthr, thresholdPaceSecPerKm: r.thresholdPaceSecPerKm };
+}
+
+/* ---- Test sui 5 km (al posto del 30'): la soglia si STIMA dal tempo e dalla FC media ---- */
+
+/**
+ * Dal ritmo dei 5 km al ritmo dei 10 km (≈ soglia, "comodamente duro") con la formula di Riegel (esponente 1,06):
+ * il ritmo sui 10 km è il ritmo sui 5 km × 2^0,06 ≈ +4,2%. È una stima.
+ */
+export const FIVE_K_PACE_TO_THRESHOLD = Math.pow(2, 0.06);
+/**
+ * Un 5 km a tutta sta sopra la soglia: la LTHR è circa il 97% della FC media del test. Approssimazione mia:
+ * se la tua LTHR vera (da un test di 30' o dal Garmin) è diversa, correggi questa costante.
+ */
+export const FIVE_K_HR_TO_LTHR = 0.97;
+
+export interface FiveKTestInput {
+  timeSec: number;
+  /** FC media di tutto il 5 km. */
+  avgHr: number;
+}
+
+export function validateFiveKTest(t: FiveKTestInput): string | undefined {
+  if (!(t.timeSec >= 900 && t.timeSec <= 3000)) return "Tempo non plausibile per un 5 km (tra 15:00 e 50:00).";
+  if (!(t.avgHr >= 100 && t.avgHr <= 230)) return "FC media non plausibile (100–230 bpm).";
+  return undefined;
+}
+
+/** Dal 5 km agli stessi due numeri che dava il test da 30': FC e ritmo di soglia (stimati). */
+export function thresholdInputFromFiveK(t: FiveKTestInput): ThresholdTestInput {
+  const error = validateFiveKTest(t);
+  if (error) throw new RangeError(error);
+  return {
+    last20AvgHr: Math.round(t.avgHr * FIVE_K_HR_TO_LTHR),
+    last20PaceSecPerKm: Math.round((t.timeSec / 5) * FIVE_K_PACE_TO_THRESHOLD),
+  };
+}
+
+export interface FiveKRecalculation extends Recalculation {
+  /** Ritmo medio del 5 km. */
+  fiveKPaceSecPerKm: number;
+}
+
+/** R5 col test sui 5 km: stima LTHR, ritmo di soglia, zone e ritmi easy. */
+export function recalcFromFiveK(t: FiveKTestInput): FiveKRecalculation {
+  return { ...recalcFromThresholdTest(thresholdInputFromFiveK(t)), fiveKPaceSecPerKm: Math.round(t.timeSec / 5) };
 }
 
 /* ------------------------------------------------------------------ R6 */
@@ -255,6 +300,8 @@ const EXTRA_HEAVY_WINDOW_DAYS = 14;
 
 export interface ExtraEasyInput {
   weekIndex: number;
+  /** Non controllare la settimana di inizio (la easy in palestra la sceglie l'utente). */
+  ignoreStartWeek?: boolean;
   today: IsoDate;
   checkIns: readonly CheckIn[];
   stopActive: boolean;
@@ -278,7 +325,7 @@ const daysBetween = (from: IsoDate, to: IsoDate): number =>
 /** R8: la quarta corsa si accende solo se non ci sono segnali di allarme su tibie/polpacci e il carico regge. */
 export function extraEasyStatus(i: ExtraEasyInput): ExtraEasyStatus {
   const reasons: string[] = [];
-  if (i.weekIndex < EXTRA_EASY_FROM_WEEK) reasons.push("Parte dalla settimana 5 (fine dicembre).");
+  if (!i.ignoreStartWeek && i.weekIndex < EXTRA_EASY_FROM_WEEK) reasons.push("Parte dalla settimana 5 (fine dicembre).");
   else if (EXTRA_EASY_EXCLUDED_WEEKS.includes(i.weekIndex)) reasons.push("Settimana di scarico, della mezza o di tapering: niente corsa in più.");
   if (i.stopActive) reasons.push("La corsa è sospesa per dolore alla tibia (R3).");
   const recent = (days: number) => i.checkIns.filter((c) => c.date <= i.today && daysBetween(c.date, i.today) < days);

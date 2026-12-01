@@ -75,7 +75,7 @@ export function SettimaneView() {
                         const style = KIND_STYLE[s.kind];
                         const muted = s.kind === "gym" || s.kind === "rest";
                         const adjusted = v.effective.adjustments.some((a) => a.weekday === d && a.rule !== "R8");
-                        const gymDone = s.kind === "gym" && state.gymLogs.some((l) => l.date === st.date);
+                        const gymDone = s.kind === "gym" && state.gymLogs.some((l) => l.date === st.date) && (!st.addon || st.addon.run !== undefined);
                         return (
                           <button
                             key={d}

@@ -104,7 +104,7 @@ export interface GymWeekContext {
   deload: boolean;
   /** Ultime due settimane prima della gara: gambe dimezzate, parte alta invariata. */
   taper: boolean;
-  /** Qualità dura il martedì (soglia 2×15', salite 6×2'): lo squat scende a 2 serie. */
+  /** Qualità dura il martedì (soglia 2×15', ripetute 3×2000): lo squat scende a 2 serie. */
   hardQuality: boolean;
   /** Ti stai allenando con continuità: solo allora il volume può salire. */
   consistent: boolean;
@@ -129,7 +129,7 @@ export function gymContext(week: Week | undefined, opts?: { logs: readonly GymLo
     weekIndex: week.index,
     deload: week.deload,
     taper: week.index >= TAPER_FROM_WEEK,
-    hardQuality: tue !== undefined && (tue.description.includes("2×15") || tue.description.includes("6×2'")),
+    hardQuality: tue?.hard === true,
     consistent,
   };
 }

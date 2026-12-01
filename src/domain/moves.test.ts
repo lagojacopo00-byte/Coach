@@ -118,12 +118,12 @@ describe("moveDay nello stato", () => {
 
 describe("spostamenti e regole del coach", () => {
   it("R2 guarda il giorno in cui la qualità è finita: gambe pesanti il nuovo giorno → easy", () => {
-    const W2 = PLAN_WEEKS[2]; // mar salite, gio easy
-    let s = moveDay(initialState(), 2, "mar", "gio", "2026-12-07"); // le salite passano a giovedì 10
-    s = addCheckIn(s, { date: "2026-12-08", pain: 0, heavyLegs: true }); // martedì: nessuna qualità lì adesso
-    expect(effectiveWeek(W2, s, "2026-12-07").week.sessions.find((x) => x.weekday === "gio")?.kind).toBe("hills");
-    s = addCheckIn(s, { date: "2026-12-10", pain: 0, heavyLegs: true });
-    expect(effectiveWeek(W2, s, "2026-12-07").week.sessions.find((x) => x.weekday === "gio")?.kind).toBe("easy");
+    const W2 = PLAN_WEEKS[3]; // mar ripetute 4×1000, gio easy
+    let s = moveDay(initialState(), 3, "mar", "gio", "2026-12-14"); // le ripetute passano a giovedì 17
+    s = addCheckIn(s, { date: "2026-12-15", pain: 0, heavyLegs: true }); // martedì: nessuna qualità lì adesso
+    expect(effectiveWeek(W2, s, "2026-12-14").week.sessions.find((x) => x.weekday === "gio")?.kind).toBe("threshold");
+    s = addCheckIn(s, { date: "2026-12-17", pain: 0, heavyLegs: true });
+    expect(effectiveWeek(W2, s, "2026-12-14").week.sessions.find((x) => x.weekday === "gio")?.kind).toBe("easy");
   });
   it("lo stop R3 si applica alle corse nei giorni nuovi", () => {
     let s = moveDay(initialState(), 0, "gio", "ven", "2026-11-24");

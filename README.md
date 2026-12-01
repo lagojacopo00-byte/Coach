@@ -19,9 +19,10 @@ npm run build && npm start
 
 - **Oggi**: la settimana giorno per giorno, con una **V verde** su ciò che è fatto (corse e palestra). **Tieni premuto un giorno e trascinalo** su un altro per scambiarli (la palestra di mercoledì a venerdì, ad esempio): vale solo per oggi e i giorni futuri, mai per giorni già fatti, e compare subito in Settimane. «Annulla» o «torna al piano» ripristinano. Tocca un giorno per registrarlo (**Fatto** con km, tempo, FC, D+, sensazioni, dolore, tutto facoltativo; oppure **Non fatto** con motivo), per modificarlo o eliminarlo. Sotto: «Da fare a breve» e «Gambe pesanti o dolore?».
 - **Settimane**: tutte le 16 settimane in una griglia (righe = settimane, colonne = lun–dom), colorate per tipo di seduta (leggenda sotto il calendario). In fondo l'andamento di carico e lungo.
+- **Easy in palestra**: nella scheda di un giorno di palestra puoi aggiungere una easy (20, 30 o 40', sul tapis roulant): una per settimana, segue la palestra se la sposti, conta nei km e ha gli avvisi su dolore, gambe pesanti e +10%.
 - **Palestra**: la scheda (due full body con le gambe spezzate: A il lunedì, B il mercoledì). Registri pesi e ripetizioni per serie (il carico si copia su tutte le serie; si salva da solo a ogni modifica); le serie le decide il coach (volume che cresce, scarico, tapering).
 - **Corse**: **Aggiungi corsa** (a mano o importando da Garmin/Strava), i **chilometri settimanali** con analisi, **tutte le corse** raggruppate per settimana e colorate per tipo (tocca una corsa per modificarla o eliminarla), e in fondo dati interessanti (corsa più lunga, settimana migliore, passo per tipo, FC negli easy…).
-- **Profilo**: tutto in sezioni chiuse, si apre quella che serve: dati personali (una volta sola), easy facoltativa, Garmin, Strava, zone e ritmi, test soglia, mezza di prova, backup, strumenti.
+- **Profilo**: tutto in sezioni chiuse, si apre quella che serve: dati personali (una volta sola), easy facoltativa, Garmin, Strava, zone e ritmi, **test 5 km** (tempo e FC media: l'app stima soglia e LTHR e ricalcola i ritmi), mezza di prova, backup, strumenti.
 
 Per provare l'app in un'altra settimana: Profilo → Strumenti → Simula la data.
 
