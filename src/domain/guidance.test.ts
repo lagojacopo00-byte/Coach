@@ -188,3 +188,18 @@ describe("piano: martedì a soglia al posto delle salite brevi", () => {
     expect(t.description).toMatch(/Test 5 km/);
   });
 });
+
+describe("recuperi tra le ripetute", () => {
+  const tue = (w: number) => PLAN_WEEKS[w].sessions.find((x) => x.weekday === "mar")!;
+  it("ogni soglia dice quanto dura il recupero e che si trotta (non fermo, non camminando)", () => {
+    for (const w of [3, 5, 6, 7, 8, 9, 10, 11, 13]) {
+      expect(tue(w).description, `sett. ${w}`).toMatch(/recupero \d+'(\d+")? trotando pianissimo.*senza fermarti e senza camminare/);
+    }
+    expect(PLAN_WEEKS[14].sessions.find((x) => x.weekday === "mar")!.description).toMatch(/recupero 3' trotando/);
+  });
+  it("il riepilogo breve mostra il recupero", () => {
+    expect(sessionBrief(tue(3))).toEqual({ main: "4×1000", sub: "rec. 2' trotto" });
+    expect(sessionBrief(tue(5)).sub).toBe(`rec. 2'30" trotto`);
+    expect(sessionBrief(tue(13)).sub).toBe("rec. 3' trotto");
+  });
+});

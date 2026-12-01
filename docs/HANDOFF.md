@@ -97,19 +97,21 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 | 0 | 23–29 nov | 45' easy | 30' easy | Trail 25 km easy, salite camminate |
 | 1 | 30 nov – 6 dic | 40' easy (recupero trail) | 40' easy | 14 km easy |
 | 2 | 7–13 dic | **Lun: Test 5 km**; mar 40' easy (dopo il test) | 45' easy | 16 km easy |
-| 3 | 14–20 dic | Soglia 4×1000 (rec. 2'), la prima dopo il test | 45' + 6 allunghi | 18 km easy |
+| 3 | 14–20 dic | Soglia 4×1000 (rec. 2' trotto), la prima dopo il test | 45' + 6 allunghi | 18 km easy |
 | 4 | 21–27 dic | Scarico: 40' + 4 allunghi | 35' easy | 14 km easy |
-| 5 | 28 dic – 3 gen | Soglia 4×1500 (rec. 2'30") | 50' easy | 18 km easy |
-| 6 | 4–10 gen | Soglia 3×8' (rec. 2') | 50' easy | 20 km, ultimi 4 a RM |
-| 7 | 11–17 gen | Soglia 5×1500 (rec. 2'30") | 50' easy | 22 km easy |
-| 8 | 18–24 gen | Soglia 3×10' (rec. 2') | 55' easy | 24 km con 8 a RM |
+| 5 | 28 dic – 3 gen | Soglia 4×1500 (rec. 2'30" trotto) | 50' easy | 18 km easy |
+| 6 | 4–10 gen | Soglia 3×8' (rec. 2' trotto) | 50' easy | 20 km, ultimi 4 a RM |
+| 7 | 11–17 gen | Soglia 5×1500 (rec. 2'30" trotto) | 50' easy | 22 km easy |
+| 8 | 18–24 gen | Soglia 3×10' (rec. 2' trotto) | 55' easy | 24 km con 8 a RM |
 | 9 | 25–31 gen | Scarico: soglia 4×1000 | 40' easy | 16 km easy |
-| 10 | 1–7 feb | Soglia 2×15' (rec. 3') | 55' easy | 26 km easy |
+| 10 | 1–7 feb | Soglia 2×15' (rec. 3' trotto) | 55' easy | 26 km easy |
 | 11 | 8–14 feb | Soglia 4×1000, senza forzare | 45' easy | Mezza test (≤1:54) |
 | 12 | 15–21 feb | 50' easy | 10 km con 6 a RM | 28 km easy |
-| 13 | 22–28 feb | Soglia 3×2000 (rec. 3') | 60' con 8 km a RM | 32 km, ultimi 12 a RM |
-| 14 | 1–7 mar | 3×3 km a RM (rec. 3') | 45' easy | 20 km con 10 a RM |
+| 13 | 22–28 feb | Soglia 3×2000 (rec. 3' trotto) | 60' con 8 km a RM | 32 km, ultimi 12 a RM |
+| 14 | 1–7 mar | 3×3 km a RM (rec. 3' trotto) | 45' easy | 20 km con 10 a RM |
 | 15 | 8–14 mar | 40' con 3 km a RM | 25' + 4 allunghi | MARATONA |
+
+**Recuperi tra le ripetute:** sempre in trotto lentissimo (~7:30/km), senza fermarti e senza camminare. Il tempo è scritto in ogni seduta (2' sui 1000, 2'30" sui 1500, 3' sui 2000 e sui 2×15').
 
 ### Scheda palestra (decisa il 23/11/2026: due full body, gambe spezzate)
 **A – lunedì:** squat 3×5–6 (2 ripetizioni di riserva) · chin-up zavorrati 5×5–8 · panca piana 3×6–8 · alzate laterali 3×12–15 · calf raise in piedi (gamba tesa, discesa lenta) 3×12–15 · tibialis raise 3×15–20

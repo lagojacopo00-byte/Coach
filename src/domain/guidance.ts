@@ -23,8 +23,8 @@ export function paceHint(session: Session, profile: Profile): string | undefined
       return "Forti ma controllate, pendenza 5–8%. Recupero scendendo piano o camminando.";
     case "threshold":
       return t
-        ? `Soglia ~${range(thresholdPaceRange(t))}${z4 ? ` · FC Z4 ${z4}` : ""}. «Comodamente duro».`
-        : "«Comodamente duro», circa il ritmo dei 10 km.";
+        ? `Soglia ~${range(thresholdPaceRange(t))}${z4 ? ` · FC Z4 ${z4}` : ""}. «Comodamente duro». Recuperi: trotto lentissimo (~7:30/km), non fermarti e non camminare.`
+        : "«Comodamente duro», circa il ritmo dei 10 km. Recuperi: trotto lentissimo, non fermarti e non camminare.";
     case "long_rm":
     case "rm_blocks":
     case "race":
@@ -122,7 +122,8 @@ export function sessionBrief(s: Session): SessionBrief {
     }
     case "threshold": {
       const reps = /(\d+×\d+'?)/.exec(s.description);
-      return { main: reps ? reps[1] : "" };
+      const rec = /recupero (\d+'(?:\d+")?)/.exec(s.description);
+      return { main: reps ? reps[1] : "", sub: rec ? `rec. ${rec[1]} trotto` : undefined };
     }
     case "long":
     case "trail":
