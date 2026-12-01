@@ -17,7 +17,7 @@ import {
 } from "./strava";
 
 const env: StravaEnv = { clientId: "123", clientSecret: "s3cret", baseUrl: "https://www.strava.com" };
-const tokens: Tokens = { accessToken: "at", refreshToken: "rt", expiresAt: 2_000_000_000 };
+const tokens: Tokens = { accessToken: "access-token-segreto", refreshToken: "refresh-token-segreto", expiresAt: 2_000_000_000 };
 
 type Call = { url: string; init?: RequestInit };
 function fakeFetch(respond: (c: Call) => Response) {
@@ -46,7 +46,8 @@ describe("configurazione", () => {
 describe("cookie cifrato", () => {
   it("cifra e decifra", () => {
     const s = seal(tokens, "chiave");
-    expect(s).not.toContain("rt");
+    expect(s).not.toContain("refresh-token-segreto");
+    expect(s).not.toContain("access-token-segreto");
     expect(unseal(s, "chiave")).toEqual(tokens);
   });
   it("ogni cifratura è diversa (IV casuale)", () => {
@@ -116,7 +117,7 @@ describe("rinnovo dei token", () => {
     const r = await freshTokens(env, { ...tokens, expiresAt: 1_000 }, 970, f.fn);
     expect(r).toEqual({ tokens: { accessToken: "A2", refreshToken: "R2", expiresAt: 9 }, refreshed: true });
     const body = Object.fromEntries(new URLSearchParams(String(f.calls[0].init?.body)));
-    expect(body).toMatchObject({ grant_type: "refresh_token", refresh_token: "rt" });
+    expect(body).toMatchObject({ grant_type: "refresh_token", refresh_token: "refresh-token-segreto" });
   });
   it("se Strava rifiuta il rinnovo (accesso revocato) → errore di autorizzazione", async () => {
     await expect(freshTokens(env, { ...tokens, expiresAt: 1 }, 100, fakeFetch(() => json({}, 401)).fn)).rejects.toBeInstanceOf(StravaAuthError);

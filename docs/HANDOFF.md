@@ -111,6 +111,8 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 | 14 | 1–7 mar | 3×3 km a RM (rec. 3' trotto) | 45' easy | 20 km con 10 a RM |
 | 15 | 8–14 mar | 40' con 3 km a RM | 25' + 4 allunghi | MARATONA |
 
+**Progressione dei carichi (decisa dal coach):** squat, stacco a gambe tese, bulgari e military salgono a onde: chiuse tutte le serie al massimo delle ripetizioni, la volta dopo più peso, ripetizioni al minimo e una serie in più (fino a 5 serie su squat, stacco e military, 4 sui bulgari). Esempio: 3×5 a 100 kg → 4×3 a 105 kg. Le serie in più arrivano solo se ti alleni con continuità e le gambe non sono cariche (gambe pesanti, dolore a tibie/polpacci, km in crescita rapida, lungo recente, stop R3). Con gambe molto cariche, tapering o qualità dura il martedì non si sale di peso. Scarico (sett. 4 e 9): carichi circa −10% e una serie in meno; dopo lo scarico si riparte dal carico pieno.
+
 **Recuperi tra le ripetute:** sempre in trotto lentissimo (~7:30/km), senza fermarti e senza camminare. Il tempo è scritto in ogni seduta (2' sui 1000, 2'30" sui 1500, 3' sui 2000 e sui 2×15').
 
 ### Scheda palestra (decisa il 23/11/2026: due full body, gambe spezzate)
