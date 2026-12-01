@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { updateState } from "../data/store";
 import {
-  effectiveSets,
   gymContext,
   gymWeekNotes,
   lastSets,
   setsChangeNote,
   setWeight,
-  suggestNext,
   type Exercise,
   type GymDraft,
   type GymDraftRow,
@@ -17,6 +15,7 @@ import {
   type Workout,
 } from "../domain/gym";
 import { shortDate } from "../domain/guidance";
+import { DEFAULT_MAX_SETS, legsFatigue, prescribe, type LegsFatigue } from "../domain/gymprogress";
 import { autosaveGym, finishGymDraft, type AppState } from "../domain/state";
 import type { IsoDate } from "../domain/types";
 import { weekForDate } from "../domain/week";
@@ -37,24 +36,23 @@ function fit(rows: GymDraftRow[], count: number): GymDraftRow[] {
   return rows.slice(0, keep);
 }
 
-function startRows(ex: Exercise, state: AppState, date: IsoDate, ctx: GymWeekContext): GymDraftRow[] {
-  const count = effectiveSets(ex, ctx);
-  const sug = suggestNext(ex, lastSets(state.gymLogs, ex.id, date)?.sets);
-  const w = sug && sug.weightKg > 0 ? kgText(sug.weightKg) : "";
-  return Array.from({ length: count }, () => ({ w, r: "" }));
+function startRows(ex: Exercise, state: AppState, date: IsoDate, ctx: GymWeekContext, fatigue: LegsFatigue): GymDraftRow[] {
+  const p = prescribe(ex, ctx, fatigue, state.gymLogs, date);
+  const w = p.weightKg !== undefined && p.weightKg > 0 ? kgText(p.weightKg) : "";
+  return Array.from({ length: p.sets }, () => ({ w, r: "" }));
 }
 
-function initialState(workout: Workout, state: AppState, date: IsoDate, ctx: GymWeekContext): { rows: Rows; notes: string } {
+function initialState(workout: Workout, state: AppState, date: IsoDate, ctx: GymWeekContext, fatigue: LegsFatigue): { rows: Rows; notes: string } {
   const draft = state.gymDrafts.find((d) => d.date === date && d.workoutId === workout.id);
   const log = state.gymLogs.find((l) => l.date === date && l.workoutId === workout.id);
   const rows: Rows = {};
   for (const ex of workout.exercises) {
-    const count = effectiveSets(ex, ctx);
+    const count = prescribe(ex, ctx, fatigue, state.gymLogs, date).sets;
     const fromDraft = draft?.rows[ex.id];
     const entry = log?.entries.find((e) => e.exerciseId === ex.id);
     if (fromDraft) rows[ex.id] = fit(fromDraft, count);
     else if (entry) rows[ex.id] = fit(entry.sets.map((s) => ({ w: s.weightKg ? kgText(s.weightKg) : "", r: String(s.reps), manual: true })), count);
-    else rows[ex.id] = startRows(ex, state, date, ctx);
+    else rows[ex.id] = startRows(ex, state, date, ctx, fatigue);
   }
   return { rows, notes: draft?.notes ?? log?.notes ?? "" };
 }
@@ -77,8 +75,9 @@ export function GymLogForm({
   onBack: () => void;
 }) {
   const ctx = gymContext(weekForDate(date), { logs: state.gymLogs, date });
+  const fatigue = legsFatigue(state, date);
   const weekNotes = gymWeekNotes(ctx);
-  const [{ rows: initRows, notes: initNotes }] = useState(() => initialState(workout, state, date, ctx));
+  const [{ rows: initRows, notes: initNotes }] = useState(() => initialState(workout, state, date, ctx, fatigue));
   const [rows, setRows] = useState<Rows>(initRows);
   const [notes, setNotes] = useState(initNotes);
 
@@ -98,14 +97,14 @@ export function GymLogForm({
       ))}
       {workout.exercises.map((ex) => {
         const last = lastSets(state.gymLogs, ex.id, date);
-        const sug = suggestNext(ex, last?.sets);
-        const change_ = setsChangeNote(ex, ctx);
+        const sug = prescribe(ex, ctx, fatigue, state.gymLogs, date);
+        const change_ = ex.maxSets !== undefined || DEFAULT_MAX_SETS[ex.id] !== undefined ? undefined : setsChangeNote(ex, ctx);
         const sets = rows[ex.id] ?? [];
         return (
           <Card key={ex.id} className="!p-3">
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-semibold">{ex.name}</h3>
-              <span className="shrink-0 text-sm text-zinc-500">{effectiveSets(ex, ctx)} × {ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`}</span>
+              <span className="shrink-0 text-sm text-zinc-500">{sug.sets} × {ex.repMin === ex.repMax ? ex.repMin : `${ex.repMin}–${ex.repMax}`}</span>
             </div>
             {change_ ? <p className="text-xs font-medium text-sky-700 dark:text-sky-300">{change_}</p> : null}
             {ex.note ? <p className="text-xs text-zinc-500">{ex.note}</p> : null}
@@ -116,7 +115,8 @@ export function GymLogForm({
             ) : (
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Prima volta: scegli un peso con cui chiudi tutte le serie lasciando 2 ripetizioni di riserva.</p>
             )}
-            {sug ? <p className="mt-1 text-sm font-semibold text-orange-700 dark:text-orange-300">{sug.text}</p> : null}
+            {last ? <p className="mt-1 text-sm font-semibold text-orange-700 dark:text-orange-300">{sug.text}</p> : null}
+            {sug.reasons.length > 0 ? <p className="text-xs text-zinc-500">Perché cauti: {sug.reasons.join("; ")}.</p> : null}
             <div className="mt-2 space-y-2">
               {sets.map((row, i) => (
                 <div key={i} className="grid grid-cols-[2.2rem_1fr_1fr] items-center gap-2">

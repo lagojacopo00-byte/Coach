@@ -23,6 +23,11 @@ export interface Exercise {
    * una serie (se ti stai allenando con continuità). Le serie non si impostano a mano.
    */
   extraSetFromWeeks?: number[];
+  /**
+   * Tetto di serie per la progressione a onde (più peso, meno ripetizioni, una serie in più).
+   * Se manca vale il tetto di default per quell'esercizio (squat, stacco, bulgari, military); altrimenti le serie non crescono così.
+   */
+  maxSets?: number;
 }
 
 export interface Workout {
@@ -165,7 +170,7 @@ export function setsChangeNote(e: Exercise, c: GymWeekContext): string | undefin
 
 export function gymWeekNotes(c: GymWeekContext): string[] {
   const out: string[] = [];
-  if (c.deload) out.push("Settimana di scarico: una serie in meno per esercizio.");
+  if (c.deload) out.push("Settimana di scarico: una serie in meno per esercizio e carichi circa −10%.");
   if (c.taper) out.push("Ultime settimane prima della gara: gambe dimezzate, parte alta invariata.");
   if (c.hardQuality) out.push("Qualità dura martedì: squat a 2 serie.");
   return out;
