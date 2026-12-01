@@ -70,6 +70,8 @@ function week(index: number, mar: Spec, gio: Spec, dom: Spec, opts: { gym?: bool
   };
 }
 
+/** Come si fa il recupero tra le ripetute: trotto lento, non da fermo né camminando. */
+const REC = "trotando pianissimo (circa 7:30/km, senza fermarti e senza camminare)";
 const WARM = "15' easy di riscaldamento, 10' di defaticamento";
 
 const easy = (min: number, description?: string): Spec => ({
@@ -80,7 +82,7 @@ const easy = (min: number, description?: string): Spec => ({
 const threshold = (description: string, extra: Partial<Spec> = {}): Spec => ({ kind: "threshold", description, ...extra });
 /** Ripetute a distanza a ritmo soglia/10 km. `durationMin` comprende riscaldamento, recuperi e defaticamento (serve alla stima dei km). */
 const intervals = (reps: string, rec: string, durationMin: number, note = ""): Spec =>
-  threshold(`Soglia ${reps} (rec. ${rec}). ${note}${WARM}`, { durationMin });
+  threshold(`Soglia ${reps}, recupero ${rec} ${REC}. ${note}${WARM}`, { durationMin });
 const longEasy = (km: number): Spec => ({ kind: "long", description: `${km} km easy`, km });
 
 
@@ -103,21 +105,21 @@ export const PLAN_WEEKS: readonly Week[] = [
   week(3, intervals("4×1000", "2'", 51, "Prima soglia dopo il test. "), easy(45, "45' easy + 6 allunghi"), longEasy(18)),
   week(4, easy(40, "Scarico: 40' easy + 4 allunghi"), easy(35), longEasy(14)),
   week(5, intervals("4×1500", "2'30\"", 63), easy(50), longEasy(18)),
-  week(6, threshold(`Soglia 3×8' (rec. 2'). ${WARM}`), easy(50), {
+  week(6, threshold(`Soglia 3×8', recupero 2' ${REC}. ${WARM}`), easy(50), {
     kind: "long_rm",
     description: "20 km, ultimi 4 a RM (5:40/km)",
     km: 20,
     rmKm: 4,
   }),
   week(7, intervals("5×1500", "2'30\"", 73), easy(50), longEasy(22)),
-  week(8, threshold(`Soglia 3×10' (rec. 2'). ${WARM}`), easy(55), {
+  week(8, threshold(`Soglia 3×10', recupero 2' ${REC}. ${WARM}`), easy(55), {
     kind: "long_rm",
     description: "24 km con 8 a RM (5:40/km)",
     km: 24,
     rmKm: 8,
   }),
   week(9, intervals("4×1000", "2'", 51, "Scarico: "), easy(40), longEasy(16)),
-  week(10, threshold(`Soglia 2×15' (rec. 3'). ${WARM}`, { hard: true }), easy(55), longEasy(26)),
+  week(10, threshold(`Soglia 2×15', recupero 3' ${REC}. ${WARM}`, { hard: true }), easy(55), longEasy(26)),
   week(11, intervals("4×1000", "2'", 51, "Senza forzare: domenica c'è la mezza. "), easy(45), {
     kind: "half_test",
     description: "Mezza di prova: obiettivo ≤1:54 (5:24/km)",
@@ -142,7 +144,7 @@ export const PLAN_WEEKS: readonly Week[] = [
   }),
   week(14, {
     kind: "rm_blocks",
-    description: `3×3 km a RM (rec. 3'). ${WARM}`,
+    description: `3×3 km a RM, recupero 3' ${REC}. ${WARM}`,
     rmKm: 9,
   }, easy(45), {
     kind: "long_rm",
