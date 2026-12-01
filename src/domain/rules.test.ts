@@ -22,7 +22,7 @@ import {
 } from "./rules";
 import type { CheckIn, Profile, Session } from "./types";
 
-const hills = PLAN_WEEKS[2].sessions.find((s) => s.weekday === "mar")!;
+const hills = PLAN_WEEKS[3].sessions.find((s) => s.weekday === "mar")!; // 4×1000
 const easy: Session = { weekday: "gio", kind: "easy", description: "45' easy", durationMin: 45 };
 const ci = (over: Partial<CheckIn>): CheckIn => ({ date: "2026-12-08", pain: 0, ...over });
 
@@ -71,7 +71,7 @@ describe("R2 gambe pesanti / tibie doloranti", () => {
     expect(shouldDowngradeQuality(hills, ci({}))).toBe(false);
   });
   it("test e gara non vengono sostituiti in automatico", () => {
-    const test = PLAN_WEEKS[1].sessions.find((s) => s.kind === "threshold_test")!;
+    const test = PLAN_WEEKS[2].sessions.find((s) => s.kind === "threshold_test")!;
     expect(shouldDowngradeQuality(test, ci({ heavyLegs: true }))).toBe(false);
   });
   it("la sostituzione è un easy breve nello stesso giorno", () => {
@@ -211,5 +211,42 @@ describe("R8 easy facoltativa del venerdì", () => {
   });
   it("la seduta è facoltativa, easy, nello stesso giorno", () => {
     expect(extraEasySession("ven")).toMatchObject({ kind: "easy", optional: true, weekday: "ven", durationMin: 35 });
+  });
+});
+
+import { FIVE_K_HR_TO_LTHR, FIVE_K_PACE_TO_THRESHOLD, recalcFromFiveK, thresholdInputFromFiveK, validateFiveKTest } from "./rules";
+describe("test sui 5 km", () => {
+  it("le costanti sono quelle dichiarate: Riegel 2^0,06 e 97% della FC media", () => {
+    expect(FIVE_K_PACE_TO_THRESHOLD).toBeCloseTo(1.0425, 4);
+    expect(FIVE_K_HR_TO_LTHR).toBe(0.97);
+  });
+  it("24:00 con FC media 168 → soglia 5:00/km e LTHR 163", () => {
+    expect(thresholdInputFromFiveK({ timeSec: 1440, avgHr: 168 })).toEqual({ last20AvgHr: 163, last20PaceSecPerKm: 300 });
+  });
+  it("ricalcolo completo: zone da LTHR 163, easy = soglia + 60–90 s", () => {
+    const r = recalcFromFiveK({ timeSec: 1440, avgHr: 168 });
+    expect(r.lthr).toBe(163);
+    expect(r.thresholdPaceSecPerKm).toBe(300);
+    expect(r.fiveKPaceSecPerKm).toBe(288);
+    expect(r.zones).toHaveLength(5);
+    expect(r.easy).toEqual({ fast: 360, slow: 390 });
+  });
+  it("più veloce sui 5 km → ritmo di soglia più veloce; FC più alta → LTHR più alta", () => {
+    const slow = thresholdInputFromFiveK({ timeSec: 1620, avgHr: 170 });
+    const fast = thresholdInputFromFiveK({ timeSec: 1380, avgHr: 170 });
+    expect(fast.last20PaceSecPerKm).toBeLessThan(slow.last20PaceSecPerKm);
+    expect(thresholdInputFromFiveK({ timeSec: 1440, avgHr: 180 }).last20AvgHr).toBeGreaterThan(thresholdInputFromFiveK({ timeSec: 1440, avgHr: 170 }).last20AvgHr);
+  });
+  it("la soglia è più lenta del ritmo dei 5 km (circa +4%)", () => {
+    const t = thresholdInputFromFiveK({ timeSec: 1500, avgHr: 170 });
+    expect(t.last20PaceSecPerKm / 300).toBeGreaterThan(1.03);
+    expect(t.last20PaceSecPerKm / 300).toBeLessThan(1.06);
+  });
+  it("valori non plausibili: errore chiaro", () => {
+    expect(validateFiveKTest({ timeSec: 1440, avgHr: 168 })).toBeUndefined();
+    expect(validateFiveKTest({ timeSec: 600, avgHr: 168 })).toMatch(/5 km/);
+    expect(validateFiveKTest({ timeSec: 3600, avgHr: 168 })).toMatch(/5 km/);
+    expect(validateFiveKTest({ timeSec: 1440, avgHr: 60 })).toMatch(/FC/);
+    expect(() => recalcFromFiveK({ timeSec: 100, avgHr: 168 })).toThrow(RangeError);
   });
 });

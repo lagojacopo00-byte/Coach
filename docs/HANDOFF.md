@@ -27,7 +27,7 @@ Comportamento "da coach" (regole in §6): l'app adatta o segnala in base ai log.
 ### Fase 2 (opzionale)
 - Import dei dati Garmin: export .fit/.csv da Garmin Connect, oppure connettore/API
 - Feedback generato via Claude API sui log della settimana ("coach chat")
-- Ricalcolo dei ritmi dopo il test di soglia (§5)
+- Ricalcolo dei ritmi dopo il test (5 km, §5)
 - Grafici: km settimanali pianificati vs fatti, andamento di FC e passo sugli easy
 
 Profilo dev: Jacopo conosce Python, SQL, Tableau e Power BI e lavora con Claude Code. Stack libero: va bene qualcosa di semplice (Vite + React + PWA, oppure Next.js).
@@ -56,7 +56,7 @@ Profilo dev: Jacopo conosce Python, SQL, Tableau e Power BI e lavora con Claude 
 | Evento | Data | Note |
 |---|---|---|
 | Trail 24–25 km, +400 m D+ | dom 29/11/2026 | Da fare easy/Z2, salite camminate, prova integrazione (gel ogni 40–45') |
-| Test soglia 30' | gio 03/12/2026 | Vedi §5 |
+| Test 5 km | lun 07/12/2026 | Vedi §5 (cambiato il 01/12: prima era un test di soglia da 30' di giovedì 3/12) |
 | Mezza di prova | dom 14/02/2027 | Checkpoint: **≤1:54** = sub 4 realistico |
 | **Run Rome The Marathon** | **dom 14/03/2027, ore 8:30** | Obiettivo **sub 4h → 5:41/km** (RM nel piano = 5:40/km) |
 
@@ -68,7 +68,7 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 
 ### Settimana tipo
 - **Lun** – palestra full body A (gambe: squat leggero)
-- **Mar** – corsa di qualità (salite o soglia)
+- **Mar** – corsa di qualità (ripetute a ritmo soglia)
 - **Mer** – palestra full body B (gambe: stacco a gambe tese + bulgari)
 - **Gio** – corsa easy
 - **Ven** – riposo (dalla sett. 5 può comparire una easy facoltativa di 35')
@@ -79,35 +79,35 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 - **easy** = riesci a parlare (talk test). Fino al test di soglia si va a sensazione, non a FC
 - **soglia** = "comodamente duro", circa il ritmo dei 10 km
 - **RM** = ritmo maratona, 5:40/km
-- **salite** = forti ma controllate, pendenza 5–8%, recupero scendendo piano o camminando
+- **ripetute di soglia** = a ritmo soglia/10 km (alto ma controllato), recuperi in corsa lenta o camminando. Dal 01/12 sostituiscono le salite brevi del martedì (scelta di Jacopo: allenare la velocità con ripetute da 1000–2000 m)
 - Ogni qualità comincia con 15' easy di riscaldamento e finisce con 10' di defaticamento
 
 ### Fasi
 | Fase | Date | Focus | Lungo |
 |---|---|---|---|
 | 0 – Avvicinamento | 23–29 nov | Scarico + trail easy | Trail 25 km |
-| 1 – Base | 30 nov – 27 dic | Z2, tibie/polpacci, salite corte | 14 → 18 km |
-| 2 – Sviluppo | 28 dic – 7 feb | Soglia + RM nel lungo, salite 60–90" | 18 → 26 km |
-| 3 – Specifica | 8 – 28 feb | Blocchi a RM, salite 2' a settimane alterne | 28 – 32 km |
+| 1 – Base | 30 nov – 27 dic | Z2, tibie/polpacci, ripetute da 1000 m | 14 → 18 km |
+| 2 – Sviluppo | 28 dic – 7 feb | Soglia (ripetute da 1000–1500 m) + RM nel lungo | 18 → 26 km |
+| 3 – Specifica | 8 – 28 feb | Blocchi a RM, ripetute lunghe da 2000 m | 28 – 32 km |
 | 4 – Scarico | 1 – 14 mar | Volume giù, intensità mantenuta | 20 km → GARA |
 
 ### Programma corse (settimana per settimana)
 | Sett. | Date | Mar (qualità) | Gio (easy) | Dom (lungo) |
 |---|---|---|---|---|
 | 0 | 23–29 nov | 45' easy | 30' easy | Trail 25 km easy, salite camminate |
-| 1 | 30 nov – 6 dic | 40' easy (recupero trail) | Test soglia 30' | 14 km easy |
-| 2 | 7–13 dic | Salite 6×30" | 45' easy | 16 km easy |
-| 3 | 14–20 dic | Salite 8×30" | 45' + 6 allunghi | 18 km easy |
+| 1 | 30 nov – 6 dic | 40' easy (recupero trail) | 40' easy | 14 km easy |
+| 2 | 7–13 dic | **Lun: Test 5 km**; mar 40' easy (dopo il test) | 45' easy | 16 km easy |
+| 3 | 14–20 dic | Soglia 4×1000 (rec. 2'), la prima dopo il test | 45' + 6 allunghi | 18 km easy |
 | 4 | 21–27 dic | Scarico: 40' + 4 allunghi | 35' easy | 14 km easy |
-| 5 | 28 dic – 3 gen | Salite 6×60" | 50' easy | 18 km easy |
+| 5 | 28 dic – 3 gen | Soglia 4×1500 (rec. 2'30") | 50' easy | 18 km easy |
 | 6 | 4–10 gen | Soglia 3×8' (rec. 2') | 50' easy | 20 km, ultimi 4 a RM |
-| 7 | 11–17 gen | Salite 8×60" | 50' easy | 22 km easy |
+| 7 | 11–17 gen | Soglia 5×1500 (rec. 2'30") | 50' easy | 22 km easy |
 | 8 | 18–24 gen | Soglia 3×10' (rec. 2') | 55' easy | 24 km con 8 a RM |
-| 9 | 25–31 gen | Scarico: salite 6×60" | 40' easy | 16 km easy |
+| 9 | 25–31 gen | Scarico: soglia 4×1000 | 40' easy | 16 km easy |
 | 10 | 1–7 feb | Soglia 2×15' (rec. 3') | 55' easy | 26 km easy |
-| 11 | 8–14 feb | Salite 6×90" | 45' easy | Mezza test (≤1:54) |
+| 11 | 8–14 feb | Soglia 4×1000, senza forzare | 45' easy | Mezza test (≤1:54) |
 | 12 | 15–21 feb | 50' easy | 10 km con 6 a RM | 28 km easy |
-| 13 | 22–28 feb | Salite 6×2' | 60' con 8 km a RM | 32 km, ultimi 12 a RM |
+| 13 | 22–28 feb | Soglia 3×2000 (rec. 3') | 60' con 8 km a RM | 32 km, ultimi 12 a RM |
 | 14 | 1–7 mar | 3×3 km a RM (rec. 3') | 45' easy | 20 km con 10 a RM |
 | 15 | 8–14 mar | 40' con 3 km a RM | 25' + 4 allunghi | MARATONA |
 
@@ -125,7 +125,8 @@ Prevenzione tibie/polpacci: calf raise a gamba tesa e a ginocchio piegato, tibia
 ---
 
 ## 5. Test e zone
-- **Test soglia 30'** (gio 3/12): a riposo da 48h, in piano. 15' di riscaldamento, poi 30' al massimo sostenibile in modo costante. **FC media degli ultimi 20' ≈ LTHR** → si ricalcolano le zone sul Garmin (basate su LTHR invece che sulla formula standard). L'app dovrebbe permettere di inserire LTHR e mostrare le zone
+- **Test 5 km** (lun 7/12, al posto del test di soglia da 30'; il lunedì sostituisce Full body A, il martedì è easy e la prima soglia è la settimana dopo): in piano, il più riposato possibile (il giorno prima c'è il lungo, quindi il risultato può uscire un po' prudente). 15' di riscaldamento, poi 5 km il più veloce che riesci a tenere (parti controllato). Si inseriscono **tempo e FC media** di tutto il 5 km e l'app **stima** la soglia: ritmo di soglia = ritmo dei 5 km × 2^0,06 (Riegel, circa il ritmo dei 10 km, ≈ +4,2%), LTHR = 97% della FC media del test. Sono approssimazioni (costanti `FIVE_K_PACE_TO_THRESHOLD` e `FIVE_K_HR_TO_LTHR` in `src/domain/rules.ts`): se la LTHR vera è diversa, si corregge il coefficiente. Poi si imposta la stessa LTHR sul Garmin.
+- **Easy abbinata alla palestra** (dal 01/12): una corsa easy in più in un giorno di palestra, sul tapis roulant, scelta di volta in volta (20/30/40') dalla scheda del giorno; una per settimana, con avvisi su dolore, gambe pesanti e +10% dei km.
 - Se la FC da polso sembra assurda (picchi nei primi minuti) → valutare una fascia toracica
 
 ---
@@ -135,7 +136,7 @@ Prevenzione tibie/polpacci: calf raise a gamba tesa e a ginocchio piegato, tibia
 2. Martedì con **gambe pesanti o tibie doloranti** → la qualità diventa un easy
 3. **Dolore puntiforme sull'osso della tibia** → stop alla corsa, si passa alla bici e si valuta (eventualmente un medico)
 4. Una seduta saltata non si recupera ammassandola: si va avanti col piano
-5. Dopo il test di soglia → ricalcolo dei ritmi di easy e soglia
+5. Dopo il test (5 km) → ricalcolo dei ritmi di easy e soglia
 6. Integrazione: dal trail in poi provare i gel nei lunghi oltre i 90' (1 ogni 40–45')
 7. Checkpoint mezza 14/02: se è oltre 1:54, rivedere il target (es. 4:05–4:10) invece di forzare
 

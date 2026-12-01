@@ -7,17 +7,17 @@ import { replaceState, setSimDate, updateState } from "../data/store";
 import { stopStatus } from "../domain/coach";
 import { formatDuration, parseDuration, shortDate } from "../domain/guidance";
 import { applyOnboarding, onboardingCheckIn, validateOnboarding, type OnboardingInput } from "../domain/profile";
-import { HALF_CHECKPOINT_SEC, halfAdvice } from "../domain/rules";
+import { FIVE_K_HR_TO_LTHR, FIVE_K_PACE_TO_THRESHOLD, HALF_CHECKPOINT_SEC, halfAdvice } from "../domain/rules";
 import {
   addCheckIn,
   applyOnboardingToState,
   clearRunStop,
   initialState,
+  recordFiveKTest,
   recordHalf,
-  recordThresholdTest,
   type AppState,
 } from "../domain/state";
-import { easyPaceRange, formatPace, hrZones, parsePace, thresholdPaceRange } from "../domain/zones";
+import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
 import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, inputCls, Section } from "./ui";
 import { GarminSection } from "./garmin-card";
 import { StravaSection } from "./strava-card";
@@ -139,7 +139,7 @@ function Zones({ state }: { state: AppState }) {
   const p = state.profile;
   if (!p.lthr || !p.thresholdPaceSecPerKm) {
     return (
-      <Section title="Zone e ritmi"><p className="text-sm">Dopo il test soglia (gio 3 dicembre) inserisci i risultati qui sotto: l&apos;app calcola zone FC e ritmi. Fino ad allora si corre a sensazione (talk test).</p></Section>
+      <Section title="Zone e ritmi"><p className="text-sm">Dopo il test sui 5 km (lun 7 dicembre) inserisci il risultato (sezione «Test 5 km»): l&apos;app stima soglia e zone FC e ricalcola i ritmi. Fino ad allora si corre a sensazione (talk test).</p></Section>
     );
   }
   const z = hrZones(p.lthr);
@@ -165,19 +165,20 @@ function Zones({ state }: { state: AppState }) {
 
 function ThresholdTest({ state, today }: { state: AppState; today: string }) {
   const [date, setDate] = useState(today);
+  const [time, setTime] = useState("");
   const [hr, setHr] = useState("");
-  const [pace, setPace] = useState("");
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
 
   function save() {
-    const paceSec = parsePace(pace);
-    if (!paceSec) return setError("Passo non valido: usa m:ss (es. 5:25).");
+    const timeSec = parseDuration(time);
+    if (!timeSec) return setError("Tempo non valido: scrivi solo le cifre (es. 2400 diventa 24:00).");
     try {
       let msg = "";
       updateState((s) => {
-        const r = recordThresholdTest(s, { date, last20AvgHr: Number(hr), last20PaceSecPerKm: paceSec });
-        msg = `LTHR ${r.recalculation.lthr} bpm · soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km. Aggiorna la LTHR sul Garmin.`;
+        const r = recordFiveKTest(s, { date, timeSec, avgHr: Number(hr) });
+        const five = Math.round(timeSec / 5);
+        msg = `5 km a ${formatPace(five)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km. Metti la stessa LTHR sul Garmin.`;
         return r.state;
       });
       setError(undefined);
@@ -189,21 +190,28 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
   }
 
   return (
-    <Section title="Test soglia 30&apos; · ricalcolo ritmi">
-        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">Riposo da 48h, in piano, 15&apos; di riscaldamento e 30&apos; al massimo sostenibile costante. Inserisci FC e passo medi degli <b>ultimi 20&apos;</b>.</p>
+    <Section title="Test 5 km · ricalcolo ritmi">
+        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">A riposo da 48h, in piano: 15&apos; di riscaldamento, poi 5 km il più veloce che riesci a tenere. Inserisci il <b>tempo</b> e la <b>FC media</b> di tutto il 5 km.</p>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <Field label="Data"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="FC media ultimi 20'"><input inputMode="numeric" className={inputCls} value={hr} onChange={(e) => setHr(e.target.value)} placeholder="bpm" /></Field>
-            <Field label="Passo medio ultimi 20'" hint="Solo cifre: 525 diventa 5:25"><TimeInput maxDigits={4} value={pace} onChange={setPace} placeholder="5:25" /></Field>
+            <Field label="Tempo dei 5 km" hint="Solo cifre: 2400 diventa 24:00"><TimeInput maxDigits={4} value={time} onChange={setTime} placeholder="24:00" /></Field>
+            <Field label="FC media"><input inputMode="numeric" className={inputCls} value={hr} onChange={(e) => setHr(e.target.value)} placeholder="bpm" /></Field>
           </div>
           {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
           <button type="submit" className={`${btnPrimary} w-full`}>Ricalcola zone e ritmi</button>
           {done ? <p className="rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">{done}</p> : null}
         </form>
+        <p className="mt-3 text-xs text-zinc-500">
+          Sono stime: il ritmo di soglia è il ritmo dei 5 km +{((FIVE_K_PACE_TO_THRESHOLD - 1) * 100).toFixed(1).replace(".", ",")}% (formula di Riegel, circa il ritmo dei 10 km), la LTHR è il {Math.round(FIVE_K_HR_TO_LTHR * 100)}% della FC media (un 5 km a tutta sta sopra la soglia). Se la tua LTHR vera è diversa, dimmelo e correggo il coefficiente.
+        </p>
         {state.thresholdTests.length > 0 ? (
           <ul className="mt-3 space-y-1 text-xs text-zinc-500">
-            {state.thresholdTests.map((t) => <li key={t.date}>{shortDate(t.date)}: {t.last20AvgHr} bpm · {formatPace(t.last20PaceSecPerKm)}/km</li>)}
+            {state.thresholdTests.map((t) => (
+              <li key={t.date}>
+                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km
+              </li>
+            ))}
           </ul>
         ) : null}
       </Section>

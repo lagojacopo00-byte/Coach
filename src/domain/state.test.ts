@@ -144,3 +144,27 @@ describe("corsa senza dati", () => {
     expect(addRun(initialState(), run({ km: 0, durationSec: 1800 })).runs[0].durationSec).toBe(1800);
   });
 });
+
+import { recordFiveKTest } from "./state";
+describe("test 5 km nello stato", () => {
+  it("aggiorna LTHR e ritmo di soglia del profilo e salva come è stato fatto", () => {
+    const { state, recalculation } = recordFiveKTest(initialState(), { date: "2026-12-03", timeSec: 1440, avgHr: 168 });
+    expect(recalculation.lthr).toBe(163);
+    expect(state.profile.lthr).toBe(163);
+    expect(state.profile.thresholdPaceSecPerKm).toBe(300);
+    expect(state.thresholdTests).toEqual([
+      { date: "2026-12-03", last20AvgHr: 163, last20PaceSecPerKm: 300, method: "5k", fiveKTimeSec: 1440, fiveKAvgHr: 168 },
+    ]);
+  });
+  it("rifare il test nello stesso giorno sostituisce; valori assurdi non toccano nulla", () => {
+    let { state } = recordFiveKTest(initialState(), { date: "2026-12-03", timeSec: 1440, avgHr: 168 });
+    ({ state } = recordFiveKTest(state, { date: "2026-12-03", timeSec: 1400, avgHr: 170 }));
+    expect(state.thresholdTests).toHaveLength(1);
+    expect(() => recordFiveKTest(state, { date: "2026-12-04", timeSec: 10, avgHr: 170 })).toThrow(RangeError);
+    expect(state.thresholdTests).toHaveLength(1);
+  });
+  it("un test da 30' salvato prima (senza method) si legge ancora", () => {
+    const { state } = recordThresholdTest(initialState(), { date: "2026-12-03", last20AvgHr: 172, last20PaceSecPerKm: 330 });
+    expect(parseState(JSON.parse(JSON.stringify(state)))?.thresholdTests[0].method).toBeUndefined();
+  });
+});

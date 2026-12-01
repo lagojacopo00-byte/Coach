@@ -36,6 +36,8 @@ const WARM_COOL_MIN = 25;
  * dalla durata al passo easy. È una stima: serve a confrontare le settimane (R1).
  */
 export function estimateSessionKm(s: Session, easyPace = DEFAULT_EASY_PACE): number {
+  // Palestra con easy abbinata: i km sono quelli della easy.
+  if (s.easyAddon) return (s.easyAddon.durationMin * 60) / easyPace;
   if (!isRunSession(s)) return 0;
   if (s.km !== undefined) return s.km;
   if (s.durationMin !== undefined) return (s.durationMin * 60) / easyPace;
@@ -70,6 +72,8 @@ export interface SessionStatus {
   state: SessionState;
   run?: Run;
   skip?: Skip;
+  /** Easy abbinata alla palestra di quel giorno, con la corsa registrata (se c'è). */
+  addon?: { durationMin: number; run?: Run };
 }
 
 export interface WeekSummary {
@@ -99,6 +103,9 @@ export function weekSummary(
     const run = isRunSession(session) ? weekRuns.find((r) => r.date === date) : undefined;
     const skip = isRunSession(session) && !run ? skips.find((k) => k.date === date) : undefined;
     if (run) used.add(run.id);
+    // La easy abbinata alla palestra si completa con una corsa registrata quello stesso giorno.
+    const addonRun = session.easyAddon ? weekRuns.find((r) => r.date === date) : undefined;
+    if (addonRun) used.add(addonRun.id);
     let state: SessionState;
     if (!isRunSession(session)) state = date < today ? "done" : date === today ? "today" : "upcoming";
     else if (run) state = "done";
@@ -107,15 +114,16 @@ export function weekSummary(
     else if (date < today) state = "missed";
     else if (date === today) state = "today";
     else state = "upcoming";
-    return { session, date, state, run, skip };
+    return { session, date, state, run, skip, ...(session.easyAddon ? { addon: { durationMin: session.easyAddon.durationMin, run: addonRun } } : {}) };
   });
   const runSessions = statuses.filter((s) => isRunSession(s.session) && !s.session.optional);
+  const addons = statuses.filter((s) => s.addon);
   const painRuns = weekRuns.filter((r) => r.pain > 0);
   return {
     plannedKm: plannedWeekKm(week, easyPace),
     actualKm: weekRuns.reduce((sum, r) => sum + r.km, 0),
-    plannedRuns: runSessions.length,
-    doneRuns: statuses.filter((s) => isRunSession(s.session) && s.state === "done" && !s.session.optional).length,
+    plannedRuns: runSessions.length + addons.length,
+    doneRuns: statuses.filter((s) => isRunSession(s.session) && s.state === "done" && !s.session.optional).length + addons.filter((s) => s.addon?.run).length,
     statuses,
     extraRuns: weekRuns.filter((r) => !used.has(r.id)),
     maxPain: weekRuns.reduce((m, r) => Math.max(m, r.pain), 0),

@@ -6,9 +6,11 @@ import { easyPaceOf } from "../domain/coach";
 import { detailText, formatRunSummary, KIND_LABEL, paceHint, sessionBrief, shortDate, WEEKDAY_LABEL, WEEKDAY_SHORT } from "../domain/guidance";
 import { gelAdvice } from "../domain/rules";
 import Link from "next/link";
+import { GYM_EASY_MINUTES } from "../domain/addon";
+import { easyAddonWarnings } from "../domain/coach";
 import { workoutOn } from "../domain/gym";
 import { applySwaps, swapTargets } from "../domain/moves";
-import { addSkip, gymPlanOf, moveDay, removeRun, removeSkip, type AppState } from "../domain/state";
+import { addGymEasy, addSkip, gymPlanOf, moveDay, removeGymEasy, removeRun, removeSkip, type AppState } from "../domain/state";
 import { logVolume } from "../domain/gym";
 import { isRunSession, type SessionStatus } from "../domain/summary";
 import { SKIP_REASONS, type Adjustment, type IsoDate, type SkipReason, type Weekday } from "../domain/types";
@@ -21,7 +23,7 @@ import { activitiesOn, type ImportedActivity } from "../domain/strava";
 import { addDays, weekForDate } from "../domain/week";
 import { useGarminStatus } from "./garmin-card";
 import { useStravaStatus } from "./strava-card";
-import { btnDanger, btnPrimary, btnSecondary } from "./ui";
+import { btnDanger, btnPrimary, btnSecondary, CheckBadge } from "./ui";
 
 const REASON_LABEL: Record<SkipReason, string> = {
   stanco: "Stanco",
@@ -82,6 +84,7 @@ export function SessionPanel({
       {gel ? <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{gel.message}</p> : null}
 
       {session.kind === "gym" ? <GymBlock state={state} date={date} weekday={session.from ?? session.weekday} /> : null}
+      {session.kind === "gym" ? <EasyAddonBlock status={status} state={state} today={today} /> : null}
 
       {!isRun ? null : mode === "done" ? (
         <div className="mt-4">
@@ -290,6 +293,87 @@ function MoveChips({ status, state, today, onMoved }: { status: SessionStatus; s
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Easy abbinata alla palestra (tapis roulant): aggiungila, registrala, toglila. */
+function EasyAddonBlock({ status, state, today }: { status: SessionStatus; state: AppState; today: IsoDate }) {
+  const { session, date, addon } = status;
+  const week = weekForDate(date);
+  const [mode, setMode] = useState<"idle" | "form">("idle");
+  const [error, setError] = useState<string | undefined>();
+  if (!week) return null;
+  const baseDay = session.from ?? session.weekday;
+  const pace = easyPaceOf(state.profile);
+  const km = (min: number) => Math.round(((min * 60) / pace) * 10) / 10;
+
+  if (addon) {
+    const warnings = addon.run ? [] : easyAddonWarnings(week, state, today, addon.durationMin);
+    return (
+      <div className="mt-4 rounded-2xl border border-zinc-200 p-3 dark:border-zinc-800">
+        <p className="font-semibold">Easy sul tapis roulant · {addon.durationMin}&apos;</p>
+        {mode === "form" ? (
+          <div className="mt-3">
+            <RunForm date={date} defaultKind="easy" plannedKm={km(addon.durationMin)} existing={addon.run} onSaved={() => setMode("idle")} onCancel={() => setMode("idle")} />
+          </div>
+        ) : addon.run ? (
+          <>
+            <p className="mt-2 flex items-center gap-2 text-sm"><CheckBadge /> {formatRunSummary(addon.run)}</p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" className={`${btnSecondary} flex-1`} onClick={() => setMode("form")}>Modifica</button>
+              <button type="button" className={`${btnDanger} flex-1`} onClick={() => { const id = addon.run!.id; if (window.confirm("Eliminare questa corsa?")) updateState((s) => removeRun(s, id)); }}>Elimina</button>
+            </div>
+          </>
+        ) : (
+          <>
+            {warnings.length > 0 ? (
+              <ul className="mt-2 space-y-1 text-sm text-amber-800 dark:text-amber-300">
+                {warnings.map((w) => <li key={w}>{w}</li>)}
+              </ul>
+            ) : null}
+            <div className="mt-3 flex gap-2">
+              <button type="button" className={`${btnPrimary} flex-[2]`} onClick={() => setMode("form")}>Registra la easy</button>
+              <button type="button" className={`${btnSecondary} flex-1`} onClick={() => updateState((s) => removeGymEasy(s, week.index))}>Togli</button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // Niente easy abbinata: si può aggiungere solo a una palestra di oggi o futura, non ancora fatta.
+  if (date < today || state.gymLogs.some((l) => l.date === date) || state.runs.some((r) => r.date === date)) return null;
+  const warnings = easyAddonWarnings(week, state, today, GYM_EASY_MINUTES[1]);
+  return (
+    <div className="mt-4">
+      <p className="mb-2 text-sm font-semibold">Aggiungi una easy (tapis roulant)</p>
+      <div className="flex gap-2">
+        {GYM_EASY_MINUTES.map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={`${btnSecondary} flex-1`}
+            aria-label={`Aggiungi easy da ${m} minuti`}
+            onClick={() => {
+              try {
+                updateState((s) => addGymEasy(s, week.index, baseDay, m, today));
+                setError(undefined);
+              } catch (e) {
+                setError(e instanceof Error ? e.message : "Non si può aggiungere.");
+              }
+            }}
+          >
+            {m}&apos;
+          </button>
+        ))}
+      </div>
+      {warnings.length > 0 ? (
+        <ul className="mt-2 space-y-1 text-sm text-amber-800 dark:text-amber-300">
+          {warnings.map((w) => <li key={w}>Attenzione: {w}</li>)}
+        </ul>
+      ) : null}
+      {error ? <p role="alert" className="mt-2 text-sm font-medium text-red-600">{error}</p> : null}
     </div>
   );
 }

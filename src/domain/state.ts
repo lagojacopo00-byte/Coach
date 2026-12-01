@@ -1,14 +1,21 @@
 import { defaultGymPlan, draftToLog, validateGymLog, validateGymPlan, type GymDraft, type GymLog, type Workout } from "./gym";
-import { applyRecalculation, recalcFromThresholdTest, type Recalculation, type ThresholdTestInput } from "./rules";
+import { applyRecalculation, recalcFromThresholdTest, thresholdInputFromFiveK, type FiveKTestInput, type Recalculation, type ThresholdTestInput } from "./rules";
 import { defaultProfile, type OnboardingInput } from "./profile";
+import { GYM_EASY_MAX, GYM_EASY_MIN, type GymEasy } from "./addon";
 import { applySwaps, whyNotSwap, type DaySwap } from "./moves";
 import { PLAN_WEEKS } from "./plan.seed";
+import { dateOfWeekday } from "./week";
 import type { CheckIn, IsoDate, Profile, Run, Skip, Weekday } from "./types";
 
 export const STATE_VERSION = 1;
 
 export interface ThresholdTestRecord extends ThresholdTestInput {
   date: IsoDate;
+  /** Come è stato fatto: test da 30' o 5 km (se manca, 30'). */
+  method?: "30min" | "5k";
+  /** Solo per il 5 km: tempo e FC media come inseriti. */
+  fiveKTimeSec?: number;
+  fiveKAvgHr?: number;
 }
 
 export interface HalfRecord {
@@ -41,6 +48,8 @@ export interface AppState {
   gymLogs: GymLog[];
   /** Giorni spostati dall'utente (scambi di due giorni nella stessa settimana). */
   swaps: DaySwap[];
+  /** Easy abbinate a un giorno di palestra (una per settimana). */
+  gymEasies: GymEasy[];
   /** Allenamenti di palestra in corso: salvati a ogni modifica. */
   gymDrafts: GymDraft[];
 }
@@ -54,6 +63,7 @@ export function initialState(): AppState {
     skips: [],
     gymLogs: [],
     swaps: [],
+    gymEasies: [],
     gymDrafts: [],
     checklistDone: [],
     onboardingDone: false,
@@ -114,6 +124,15 @@ export function recordThresholdTest(
   };
 }
 
+/** R5 col test sui 5 km: stima soglia e LTHR da tempo e FC media, aggiorna profilo e storico. */
+export function recordFiveKTest(
+  s: AppState,
+  t: FiveKTestInput & { date: IsoDate },
+): { state: AppState; recalculation: Recalculation } {
+  const input = thresholdInputFromFiveK(t);
+  return recordThresholdTest(s, { date: t.date, ...input, method: "5k", fiveKTimeSec: t.timeSec, fiveKAvgHr: t.avgHr });
+}
+
 export function recordHalf(s: AppState, h: HalfRecord): AppState {
   if (!(h.timeSec > 0)) throw new RangeError("Tempo non valido");
   return { ...s, halfResult: h };
@@ -168,6 +187,7 @@ export function parseState(raw: unknown): AppState | undefined {
     gymLogs: Array.isArray(o.gymLogs) ? o.gymLogs : [],
     gymDrafts: Array.isArray(o.gymDrafts) ? o.gymDrafts : [],
     swaps: Array.isArray(o.swaps) ? o.swaps : [],
+    gymEasies: Array.isArray(o.gymEasies) ? o.gymEasies : [],
     onboardingDone: o.onboardingDone === true,
   } as AppState;
 }
@@ -255,4 +275,26 @@ export function resetWeekMoves(s: AppState, weekIndex: number): AppState {
 export function undoLastMove(s: AppState, weekIndex: number): AppState {
   const idx = s.swaps.map((x) => x.weekIndex).lastIndexOf(weekIndex);
   return idx < 0 ? s : { ...s, swaps: s.swaps.filter((_, i) => i !== idx) };
+}
+
+/**
+ * Abbina una easy (tapis roulant) alla palestra del giorno `weekday` (giorno del piano base). Una per settimana:
+ * se ce n'era già un'altra, la sostituisce. Solo su palestre di oggi o future, non ancora fatte.
+ */
+export function addGymEasy(s: AppState, weekIndex: number, weekday: Weekday, durationMin: number, today: IsoDate): AppState {
+  const base = PLAN_WEEKS[weekIndex];
+  if (!base) throw new RangeError("Settimana non valida.");
+  if (!(Number.isInteger(durationMin) && durationMin >= GYM_EASY_MIN && durationMin <= GYM_EASY_MAX))
+    throw new RangeError(`La easy dura tra ${GYM_EASY_MIN} e ${GYM_EASY_MAX} minuti.`);
+  const moved = applySwaps(base, s.swaps.filter((x) => x.weekIndex === weekIndex));
+  const session = moved.sessions.find((x) => (x.from ?? x.weekday) === weekday && x.kind === "gym");
+  if (!session) throw new RangeError("La easy si abbina a un giorno di palestra.");
+  const date = dateOfWeekday(base, session.weekday);
+  if (date < today) throw new RangeError("Quel giorno è già passato.");
+  if (s.gymLogs.some((l) => l.date === date) || s.runs.some((r) => r.date === date)) throw new RangeError("Quel giorno è già fatto.");
+  return { ...s, gymEasies: [...s.gymEasies.filter((e) => e.weekIndex !== weekIndex), { weekIndex, weekday, durationMin }] };
+}
+
+export function removeGymEasy(s: AppState, weekIndex: number): AppState {
+  return { ...s, gymEasies: s.gymEasies.filter((e) => e.weekIndex !== weekIndex) };
 }

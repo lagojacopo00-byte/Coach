@@ -55,12 +55,13 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
     expect(on(3, "gio")).toEqual({ main: "45'", sub: "+6 allunghi" });
     expect(on(4, "mar")).toEqual({ main: "40'", sub: "+4 allunghi" });
   });
-  it("salite e soglia: le ripetute", () => {
-    expect(on(2, "mar").main).toBe('6×30"');
-    expect(on(11, "mar").main).toBe('6×90"');
-    expect(on(13, "mar").main).toBe("6×2'");
-    expect(on(6, "mar").main).toBe("3×8'");
-    expect(on(10, "mar").main).toBe("2×15'");
+  it("soglia: ripetute a distanza (1000, 1500, 2000 m) e a tempo", () => {
+    const m = (w: number) => on(w, "mar").main;
+    expect([m(3), m(5), m(7), m(9), m(11), m(13)]).toEqual(["4×1000", "4×1500", "5×1500", "4×1000", "4×1000", "3×2000"]);
+    expect(m(2)).toBe("40'"); // il giorno dopo il test: easy
+    expect(m(6)).toBe("3×8'");
+    expect(m(8)).toBe("3×10'");
+    expect(m(10)).toBe("2×15'");
   });
   it("lunghi, con i km a RM", () => {
     expect(on(1, "dom")).toEqual({ main: "14 km" });
@@ -71,7 +72,7 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
     expect(on(0, "dom").main).toBe("25 km");
     expect(on(11, "dom").main).toBe("21,1 km");
     expect(on(15, "dom").main).toBe("42,2 km");
-    expect(on(1, "gio").main).toBe("30'");
+    expect(on(2, "lun")).toEqual({ main: "5 km" }); // test 5 km del 7/12
   });
   it("blocchi a RM nei tre formati del piano", () => {
     expect(on(12, "gio")).toEqual({ main: "10 km", sub: "6 a RM" });
@@ -79,7 +80,7 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
     expect(on(14, "mar")).toEqual({ main: "3×3 km", sub: "a RM" });
   });
   it("palestra e riposo non hanno dati", () => {
-    expect(on(2, "lun").main).toBe("");
+    expect(on(3, "lun").main).toBe("");
     expect(on(2, "ven").main).toBe("");
   });
   it("ogni seduta di ogni settimana ha un'etichetta breve e i corse hanno un dato", () => {
@@ -95,7 +96,7 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
 import { detailText } from "./guidance";
 describe("detailText", () => {
   it("toglie la ripetizione nelle salite, lascia il resto", () => {
-    const hills = PLAN_WEEKS[2].sessions.find((x) => x.kind === "hills")!;
+    const hills = { weekday: "mar" as const, kind: "hills" as const, description: "Salite 6×30\". 15' easy di riscaldamento, 10' di defaticamento" };
     expect(detailText(hills)).toBe("15' easy di riscaldamento, 10' di defaticamento");
     const thr = PLAN_WEEKS[6].sessions.find((x) => x.kind === "threshold")!;
     expect(detailText(thr)).toBe(thr.description);
@@ -152,5 +153,38 @@ describe("riepilogo di una corsa", () => {
     expect(formatRunSummary({ km: 6, durationSec: 0 })).toBe("6,0 km");
     expect(formatRunSummary({ km: 0, durationSec: 1800 })).toBe("30:00");
     expect(formatRunSummary({ km: 0, durationSec: 0 })).toBe("senza km e tempo");
+  });
+});
+
+describe("piano: martedì a soglia al posto delle salite brevi", () => {
+  const tue = (w: number) => PLAN_WEEKS[w].sessions.find((x) => x.weekday === "mar")!;
+  it("nel piano non ci sono più salite", () => {
+    for (const w of PLAN_WEEKS) expect(w.sessions.some((s) => s.kind === "hills"), `sett. ${w.index}`).toBe(false);
+  });
+  it("le settimane con ripetute hanno una durata stimata (serve alla stima dei km)", () => {
+    for (const w of [3, 5, 7, 9, 11, 13]) {
+      expect(tue(w).kind).toBe("threshold");
+      expect(tue(w).durationMin, `sett. ${w}`).toBeGreaterThan(45);
+    }
+  });
+  it("la progressione sale e lo scarico torna indietro", () => {
+    const reps = (w: number) => /(\d+)×(\d+)/.exec(tue(w).description)!.slice(1).map(Number);
+    expect(reps(3)).toEqual([4, 1000]);
+    expect(reps(5)).toEqual([4, 1500]);
+    expect(reps(7)).toEqual([5, 1500]);
+    expect(tue(9).description).toMatch(/Scarico/);
+    expect(tue(11).description).toMatch(/domenica c'è la mezza/);
+    expect(reps(13)).toEqual([3, 2000]);
+  });
+  it("qualità dura solo nelle settimane 10 (2×15') e 13 (3×2000)", () => {
+    expect(PLAN_WEEKS.filter((w) => tue(w.index).hard).map((w) => w.index)).toEqual([10, 13]);
+  });
+  it("il test del 7/12 è un 5 km", () => {
+    const t = PLAN_WEEKS[2].sessions.find((x) => x.kind === "threshold_test")!;
+    expect(t.weekday).toBe("lun");
+    expect(tue(2).kind).toBe("easy");
+    expect(PLAN_WEEKS[1].sessions.some((x) => x.kind === "threshold_test")).toBe(false);
+    expect(t.km).toBe(5);
+    expect(t.description).toMatch(/Test 5 km/);
   });
 });

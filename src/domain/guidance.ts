@@ -32,7 +32,7 @@ export function paceHint(session: Session, profile: Profile): string | undefined
     case "half_test":
       return "Obiettivo ≤1:54:00 (5:24/km). Parti controllato, gel e acqua come in gara.";
     case "threshold_test":
-      return "La FC media degli ultimi 20' è la tua LTHR: poi inseriscila in Profilo per ricalcolare zone e ritmi.";
+      return "5 km il più veloce che riesci a tenere, in piano. Poi inserisci tempo e FC media in Profilo: l'app ricalcola zone e ritmi.";
     case "bike":
       return "Bici Z2, sforzo facile e conversazionale.";
     default:
@@ -47,7 +47,7 @@ export const KIND_LABEL: Record<string, string> = {
   long: "Lungo",
   long_rm: "Lungo con RM",
   rm_blocks: "Blocchi a RM",
-  threshold_test: "Test soglia",
+  threshold_test: "Test 5 km",
   trail: "Trail",
   half_test: "Mezza di prova",
   race: "MARATONA",
@@ -121,7 +121,7 @@ export function sessionBrief(s: Session): SessionBrief {
       return { main: reps ? reps[1] : "" };
     }
     case "threshold": {
-      const reps = /(\d+×\d+')/.exec(s.description);
+      const reps = /(\d+×\d+'?)/.exec(s.description);
       return { main: reps ? reps[1] : "" };
     }
     case "long":
@@ -137,7 +137,10 @@ export function sessionBrief(s: Session): SessionBrief {
       const reps = /(\d+×\d+ km)/.exec(s.description);
       return { main: reps ? reps[1] : "", sub: "a RM" };
     }
+    case "gym":
+      return s.easyAddon ? { main: "", sub: `+ easy ${s.easyAddon.durationMin}'` } : { main: "" };
     case "threshold_test":
+      return { main: s.km !== undefined ? fmtKm(s.km) : min };
     case "bike":
       return { main: min };
     default:

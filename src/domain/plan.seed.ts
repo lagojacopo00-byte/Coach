@@ -9,9 +9,9 @@ export const RACE_DATE: IsoDate = "2027-03-14";
 
 export const PHASES: readonly Phase[] = [
   { id: 0, name: "Avvicinamento", focus: "Scarico + trail easy", start: "2026-11-23", end: "2026-11-29" },
-  { id: 1, name: "Base", focus: "Z2, tibie/polpacci, salite corte", start: "2026-11-30", end: "2026-12-27" },
-  { id: 2, name: "Sviluppo", focus: "Soglia + RM nel lungo, salite 60–90\"", start: "2026-12-28", end: "2027-02-07" },
-  { id: 3, name: "Specifica", focus: "Blocchi a RM, salite 2' a settimane alterne", start: "2027-02-08", end: "2027-02-28" },
+  { id: 1, name: "Base", focus: "Z2, tibie/polpacci, ripetute da 1000 m", start: "2026-11-30", end: "2026-12-27" },
+  { id: 2, name: "Sviluppo", focus: "Soglia (ripetute da 1000–1500 m) + RM nel lungo", start: "2026-12-28", end: "2027-02-07" },
+  { id: 3, name: "Specifica", focus: "Blocchi a RM, ripetute lunghe da 2000 m", start: "2027-02-08", end: "2027-02-28" },
   { id: 4, name: "Scarico", focus: "Volume giù, intensità mantenuta", start: "2027-03-01", end: "2027-03-14" },
 ];
 
@@ -48,10 +48,11 @@ const REST_SAB: Session = { weekday: "sab", kind: "rest", description: "Riposo" 
 type Spec = Omit<Session, "weekday">;
 
 /** Costruisce la settimana: palestra lun/mer (gambe spezzate), riposo ven/sab, corse mar/gio/dom. */
-function week(index: number, mar: Spec, gio: Spec, dom: Spec, opts: { gym?: boolean } = {}): Week {
+function week(index: number, mar: Spec, gio: Spec, dom: Spec, opts: { gym?: boolean; mon?: Spec } = {}): Week {
   const gym = opts.gym ?? true;
   const sessions: Session[] = [
-    ...(gym ? [GYM_LUN] : []),
+    // `mon` sostituisce la palestra del lunedì (es. il test 5 km).
+    ...(opts.mon ? [{ weekday: "lun" as const, ...opts.mon }] : gym ? [GYM_LUN] : []),
     { weekday: "mar", ...mar },
     gym ? GYM_MER : REST_MER,
     { weekday: "gio", ...gio },
@@ -69,19 +70,19 @@ function week(index: number, mar: Spec, gio: Spec, dom: Spec, opts: { gym?: bool
   };
 }
 
+const WARM = "15' easy di riscaldamento, 10' di defaticamento";
+
 const easy = (min: number, description?: string): Spec => ({
   kind: "easy",
   description: description ?? `${min}' easy`,
   durationMin: min,
 });
-const hills = (reps: string, description: string): Spec => ({
-  kind: "hills",
-  description: `Salite ${reps}. ${description}`,
-});
-const threshold = (description: string): Spec => ({ kind: "threshold", description });
+const threshold = (description: string, extra: Partial<Spec> = {}): Spec => ({ kind: "threshold", description, ...extra });
+/** Ripetute a distanza a ritmo soglia/10 km. `durationMin` comprende riscaldamento, recuperi e defaticamento (serve alla stima dei km). */
+const intervals = (reps: string, rec: string, durationMin: number, note = ""): Spec =>
+  threshold(`Soglia ${reps} (rec. ${rec}). ${note}${WARM}`, { durationMin });
 const longEasy = (km: number): Spec => ({ kind: "long", description: `${km} km easy`, km });
 
-const WARM = "15' easy di riscaldamento, 10' di defaticamento";
 
 export const PLAN_WEEKS: readonly Week[] = [
   week(0, easy(45), easy(30), {
@@ -89,31 +90,35 @@ export const PLAN_WEEKS: readonly Week[] = [
     description: "Trail 25 km easy, salite camminate, prova gel ogni 40–45'",
     km: 25,
   }),
-  week(1, easy(40, "40' easy (recupero trail)"), {
-    kind: "threshold_test",
-    description: "Test soglia 30': a riposo da 48h, in piano. 15' di riscaldamento, 30' al massimo sostenibile costante",
-    durationMin: 30,
-  }, longEasy(14)),
-  week(2, hills("6×30\"", WARM), easy(45), longEasy(16)),
-  week(3, hills("8×30\"", WARM), easy(45, "45' easy + 6 allunghi"), longEasy(18)),
+  week(1, easy(40, "40' easy (recupero trail)"), easy(40), longEasy(14)),
+  // Il test 5 km è lunedì 7/12 (al posto di Full body A): martedì niente qualità, la prima soglia è la settimana dopo.
+  week(2, easy(40, "40' easy (il giorno dopo il test: niente qualità)"), easy(45), longEasy(16), {
+    mon: {
+      kind: "threshold_test",
+      description:
+        "Test 5 km: in piano. 15' di riscaldamento, poi 5 km il più veloce che riesci a tenere (parti controllato), 10' di defaticamento. Il giorno prima c'è il lungo: il risultato potrebbe uscire un po' prudente",
+      km: 5,
+    },
+  }),
+  week(3, intervals("4×1000", "2'", 51, "Prima soglia dopo il test. "), easy(45, "45' easy + 6 allunghi"), longEasy(18)),
   week(4, easy(40, "Scarico: 40' easy + 4 allunghi"), easy(35), longEasy(14)),
-  week(5, hills("6×60\"", WARM), easy(50), longEasy(18)),
+  week(5, intervals("4×1500", "2'30\"", 63), easy(50), longEasy(18)),
   week(6, threshold(`Soglia 3×8' (rec. 2'). ${WARM}`), easy(50), {
     kind: "long_rm",
     description: "20 km, ultimi 4 a RM (5:40/km)",
     km: 20,
     rmKm: 4,
   }),
-  week(7, hills("8×60\"", WARM), easy(50), longEasy(22)),
+  week(7, intervals("5×1500", "2'30\"", 73), easy(50), longEasy(22)),
   week(8, threshold(`Soglia 3×10' (rec. 2'). ${WARM}`), easy(55), {
     kind: "long_rm",
     description: "24 km con 8 a RM (5:40/km)",
     km: 24,
     rmKm: 8,
   }),
-  week(9, hills("6×60\"", `Scarico. ${WARM}`), easy(40), longEasy(16)),
-  week(10, threshold(`Soglia 2×15' (rec. 3'). ${WARM}`), easy(55), longEasy(26)),
-  week(11, hills("6×90\"", WARM), easy(45), {
+  week(9, intervals("4×1000", "2'", 51, "Scarico: "), easy(40), longEasy(16)),
+  week(10, threshold(`Soglia 2×15' (rec. 3'). ${WARM}`, { hard: true }), easy(55), longEasy(26)),
+  week(11, intervals("4×1000", "2'", 51, "Senza forzare: domenica c'è la mezza. "), easy(45), {
     kind: "half_test",
     description: "Mezza di prova: obiettivo ≤1:54 (5:24/km)",
     km: 21.1,
@@ -124,7 +129,7 @@ export const PLAN_WEEKS: readonly Week[] = [
     km: 10,
     rmKm: 6,
   }, longEasy(28)),
-  week(13, hills("6×2'", WARM), {
+  week(13, { ...intervals("3×2000", "3'", 63), hard: true }, {
     kind: "rm_blocks",
     description: "60' con 8 km a RM (5:40/km)",
     durationMin: 60,

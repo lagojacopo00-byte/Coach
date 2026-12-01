@@ -18,6 +18,7 @@ import {
 import { allCheckIns, type AppState } from "./state";
 import { actualWeekKm, DEFAULT_EASY_PACE, isRunSession, plannedWeekKm, weekSummary } from "./summary";
 import { easyPaceRange } from "./zones";
+import { attachAddons } from "./addon";
 import { applySwaps, type DaySwap } from "./moves";
 import type { Adjustment, Advice, CheckIn, IsoDate, Profile, Week } from "./types";
 import { dateOfWeekday, diffDays, weekForDate } from "./week";
@@ -73,8 +74,10 @@ export function extraEasyReport(base: Week, state: AppState, today: IsoDate): Re
  */
 export function effectiveWeek(baseWeek: Week, state: AppState, today?: IsoDate): EffectiveWeek {
   // Prima gli spostamenti dell'utente, poi le regole del coach sul piano già spostato.
+  // La easy abbinata alla palestra si attacca al giorno del piano base, così segue la palestra se la sposti.
+  const withAddons = attachAddons(baseWeek, state.gymEasies);
   const moves = state.swaps.filter((x) => x.weekIndex === baseWeek.index);
-  const base = moves.length > 0 ? applySwaps(baseWeek, moves) : baseWeek;
+  const base = moves.length > 0 ? applySwaps(withAddons, moves) : withAddons;
   const checkIns = allCheckIns(state);
   const checkInOn = (d: IsoDate): CheckIn | undefined => checkIns.find((c) => c.date === d);
   const stop = stopStatus(state);
@@ -100,6 +103,20 @@ export function effectiveWeek(baseWeek: Week, state: AppState, today?: IsoDate):
         reason: "Easy facoltativa: nessun dolore a tibie/polpacci, gambe ok e carico entro il +10%.",
       });
       return replacement;
+    }
+    if (session.easyAddon && stop.active && stop.since !== undefined && date >= stop.since) {
+      const { easyAddon: _easy, ...gymOnly } = session;
+      void _easy;
+      adjustments.push({
+        rule: "R3",
+        weekIndex: base.index,
+        weekday: session.weekday,
+        date,
+        original: session,
+        replacement: gymOnly,
+        reason: "Dolore puntiforme sulla tibia: la easy in palestra salta, corsa sospesa fino a valutazione professionale.",
+      });
+      return gymOnly;
     }
     if (alreadyRun || !isRunSession(session)) return session;
 
@@ -197,7 +214,7 @@ export function adviceForWeek(base: Week, state: AppState, today: IsoDate): Advi
       out.push({
         rule: "R2",
         level: "warning",
-        title: "Test soglia: valuta di spostarlo",
+        title: "Test 5 km: valuta di spostarlo",
         message: "Con gambe pesanti o tibie doloranti il test non è affidabile (serve riposo da 48h). Spostalo di 1–2 giorni.",
       });
     }
@@ -211,22 +228,22 @@ export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
   const stop = stopStatus(state);
   if (stop.active) out.push(tibiaStopAdvice());
 
-  const testDay = "2026-12-03";
+  const testDay = "2026-12-07";
   if (state.thresholdTests.length === 0) {
     const d = diffDays(today, testDay);
     if (d >= 0 && d <= 7) {
       out.push({
         rule: "R5",
         level: "info",
-        title: d === 0 ? "Oggi: test soglia 30'" : `Test soglia tra ${d} giorni`,
-        message: "Dopo il test inserisci FC media e passo degli ultimi 20': l'app ricalcola zone e ritmi.",
+        title: d === 0 ? "Oggi: test 5 km" : `Test 5 km tra ${d} giorni`,
+        message: "Dopo il test inserisci tempo e FC media del 5 km: l'app stima soglia e zone e ricalcola i ritmi.",
       });
     } else if (d < 0) {
       out.push({
         rule: "R5",
         level: "warning",
-        title: "Test soglia da registrare",
-        message: "Inserisci il risultato del test (Profilo → Test soglia) per ricalcolare zone e ritmi.",
+        title: "Test 5 km da registrare",
+        message: "Inserisci il risultato del test (Profilo → Test 5 km) per ricalcolare zone e ritmi.",
       });
     }
   }
@@ -241,4 +258,22 @@ export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
     });
   }
   return out;
+}
+
+/**
+ * Avvisi (non blocchi) per una easy in palestra: dolore a tibie/polpacci, gambe pesanti, +10% dei km,
+ * settimane di scarico/mezza/tapering. `seedWeek` è la settimana del piano base, senza la easy.
+ */
+export function easyAddonWarnings(seedWeek: Week, state: AppState, today: IsoDate, durationMin: number): string[] {
+  const pace = easyPaceOf(state.profile);
+  return extraEasyStatus({
+    weekIndex: seedWeek.index,
+    ignoreStartWeek: true,
+    today,
+    checkIns: allCheckIns(state),
+    stopActive: stopStatus(state).active,
+    plannedKm: plannedWeekKm(seedWeek, pace),
+    baseKm: baseWeeklyKm(state, seedWeek),
+    extraKm: (durationMin * 60) / pace,
+  }).reasons;
 }

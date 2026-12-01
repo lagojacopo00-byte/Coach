@@ -81,7 +81,8 @@ export function OggiView() {
         const phase = displayWeek ? PHASES.find((p) => p.id === displayWeek.phase) : undefined;
         const openStatus = statuses.find((s) => s.date === open);
         // Fatto: una corsa registrata, oppure (per la palestra) un allenamento salvato quel giorno.
-        const isDone = (s: SessionStatus) => (s.session.kind === "gym" ? state.gymLogs.some((l) => l.date === s.date) : isRunSession(s.session) && s.state === "done");
+        const isDone = (s: SessionStatus) =>
+          s.session.kind === "gym" ? state.gymLogs.some((l) => l.date === s.date) && (!s.addon || s.addon.run !== undefined) : isRunSession(s.session) && s.state === "done";
 
         return (
           <>

@@ -54,8 +54,8 @@ export const CHECKLIST_SEED: readonly ChecklistItem[] = [
   {
     id: "fascia-cardio",
     title: "Valutare una fascia cardio toracica",
-    detail: "Se la FC da polso sembra assurda (picchi nei primi minuti), la fascia è più affidabile. Meglio averla prima del test soglia del 3/12.",
-    due: "2026-12-03",
+    detail: "Se la FC da polso sembra assurda (picchi nei primi minuti), la fascia è più affidabile. Meglio averla prima del test 5 km del 7/12.",
+    due: "2026-12-07",
     weekIndex: 1,
   },
   {

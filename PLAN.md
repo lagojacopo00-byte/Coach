@@ -56,8 +56,9 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 ## Blocchi
 - F3 Supabase: serve un progetto Supabase (URL + anon key) creato da Jacopo; la task è "supervisionata" e tocca dati sensibili (salute). Fino ad allora i dati stanno su localStorage, con backup manuale.
 - R1: il piano base supera il +10% nelle sett. 2, 6, 8, 12, 15 (dopo settimane leggere o con la gara). Il seed non si tocca: l'app avvisa solo sui km reali. Da rivedere con Jacopo.
-- Dopo i test fisici (soglia 3/12, mezza 14/02) i risultati si inseriscono in Profilo: ricalcolano zone/ritmi (R5) e valutano il target (R7). Eventuali modifiche al piano base vanno fatte a mano su `plan.seed.ts`.
+- Dopo i test fisici (test 5 km lun 7/12, mezza 14/02) i risultati si inseriscono in Profilo: ricalcolano zone/ritmi (R5) e valutano il target (R7). Eventuali modifiche al piano base vanno fatte a mano su `plan.seed.ts`.
 
 - [x] Revisione UI (24/11): Oggi con la settimana e le V verdi; Settimane con leggenda in fondo; Corse con aggiungi/km settimanali/analisi/elenco colorato/dati interessanti; Profilo a sezioni chiuse
 
 - [x] Sposta i giorni della settimana e via i titoli delle pagine
+- [x] Martedì a ripetute di soglia (4×1000, 5×1000, 4×1500, 5×1500, 3×2000) al posto delle salite brevi; test sui 5 km (lun 7/12) con stima di soglia e LTHR; easy abbinabile a un giorno di palestra (tapis roulant)

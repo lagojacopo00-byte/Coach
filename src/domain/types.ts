@@ -48,6 +48,10 @@ export interface Session {
   optional?: boolean;
   /** Giorno del piano base da cui la seduta è stata spostata (se l'utente l'ha spostata). */
   from?: Weekday;
+  /** Qualità "dura": in palestra, quel giorno lo squat scende a 2 serie. */
+  hard?: boolean;
+  /** Easy abbinata alla palestra (tapis roulant): una corsa in più quel giorno. */
+  easyAddon?: { durationMin: number };
 }
 
 export interface Week {
