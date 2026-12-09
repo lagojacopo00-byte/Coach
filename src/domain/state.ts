@@ -272,7 +272,8 @@ export function finishGymDraft(s: AppState, date: IsoDate, workoutId: string): A
 }
 
 /**
- * Sposta un giorno: scambia `a` e `b` nella settimana. Solo oggi e giorni futuri, mai giorni già fatti.
+ * Sposta un giorno: scambia `a` e `b` nella settimana, anche giorni passati (es. il test saltato lunedì che fai oggi).
+ * Mai giorni già fatti. Un "non fatto" sui due giorni cade: l'allenamento è stato rimesso in gioco.
  * Lancia RangeError con il motivo se non si può.
  */
 export function moveDay(s: AppState, weekIndex: number, a: Weekday, b: Weekday, today: IsoDate): AppState {
@@ -281,7 +282,8 @@ export function moveDay(s: AppState, weekIndex: number, a: Weekday, b: Weekday, 
   const current = applySwaps(base, s.swaps.filter((x) => x.weekIndex === weekIndex));
   const why = whyNotSwap({ week: current, today, runs: s.runs, gymLogs: s.gymLogs, skips: s.skips }, a, b);
   if (why) throw new RangeError(why);
-  return { ...s, swaps: [...s.swaps, { weekIndex, a, b }] };
+  const dates = [dateOfWeekday(base, a), dateOfWeekday(base, b)];
+  return { ...s, swaps: [...s.swaps, { weekIndex, a, b }], skips: s.skips.filter((k) => !dates.includes(k.date)) };
 }
 
 /** Torna al piano base per quella settimana. */
