@@ -203,7 +203,7 @@ export function recalcFromFiveK(t: FiveKTestInput): FiveKRecalculation {
   return { ...recalcFromThresholdTest(thresholdInputFromFiveK(t)), fiveKPaceSecPerKm: Math.round(t.timeSec / 5) };
 }
 
-/* ---- Test da 20' a tutta: la soglia si STIMA dal ritmo e dalla FC media, con correzioni per dislivello e malattia ---- */
+/* ---- Test da 20' a tutta: la soglia si STIMA dal ritmo e dalla FC media, con correzione per dislivello ---- */
 
 /**
  * Un 20' a tutta è più veloce del ritmo di soglia: dal ritmo dei 20' al ritmo dei 10 km (≈ soglia) con Riegel
@@ -219,11 +219,6 @@ export const TWENTY_MIN_HR_TO_LTHR = 0.95;
  */
 export const ELEVATION_SEC_PER_GAIN_PER_KM = 0.6;
 export const ELEVATION_MAX_CORRECTION_SEC = 30;
-/**
- * Da malati la FC a parità di ritmo è più alta (circa +5 bpm): una LTHR presa da lì sarebbe troppo alta e le zone
- * "facili" diventerebbero troppo dure. Per stare dalla parte sicura la abbasso del 3%.
- */
-export const ILL_HR_FACTOR = 0.97;
 
 export interface TwentyMinInput {
   /** FC media dei 20'. */
@@ -232,8 +227,6 @@ export interface TwentyMinInput {
   paceSecPerKm: number;
   /** Dislivello positivo fatto nei 20' (m). */
   elevationGainM?: number;
-  /** Stavi male (influenza, febbre…) quando l'hai fatto. */
-  ill?: boolean;
 }
 
 export function validateTwentyMinTest(t: TwentyMinInput): string | undefined {
@@ -247,7 +240,7 @@ export interface TwentyMinEstimate {
   input: ThresholdTestInput;
   /** Ritmo dei 20' dopo la correzione per il dislivello (s/km). */
   correctedPaceSecPerKm: number;
-  /** "bassa" se stavi male o il dislivello era alto: il test va rifatto prima di fidarsi. */
+  /** "bassa" se il dislivello era alto: il test va confermato prima di fidarsi. */
   reliability: "alta" | "bassa";
   /** Cosa ho corretto, in italiano. */
   notes: string[];
@@ -265,12 +258,7 @@ export function estimateFromTwentyMin(t: TwentyMinInput): TwentyMinEstimate {
   const corrected = t.paceSecPerKm - correction;
   if (correction > 0) notes.push(`dislivello (${gain} m): tolti ${correction} s/km al ritmo`);
   if (gainPerKm >= 15) reliability = "bassa";
-  let hr = t.avgHr * TWENTY_MIN_HR_TO_LTHR;
-  if (t.ill) {
-    hr *= ILL_HR_FACTOR;
-    reliability = "bassa";
-    notes.push("stavi male: la FC è gonfiata, LTHR abbassata del 3% per prudenza");
-  }
+  const hr = t.avgHr * TWENTY_MIN_HR_TO_LTHR;
   return {
     input: { last20AvgHr: Math.round(hr), last20PaceSecPerKm: Math.round(corrected * TWENTY_MIN_PACE_TO_THRESHOLD) },
     correctedPaceSecPerKm: corrected,

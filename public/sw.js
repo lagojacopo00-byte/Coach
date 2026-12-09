@@ -1,7 +1,7 @@
 /* Service worker minimale: l'app funziona offline dopo la prima visita.
  * Strategia: rete prima per le pagine (così gli aggiornamenti arrivano), cache come ripiego;
  * cache prima per gli asset statici immutabili di Next. */
-const CACHE = "coach-v1";
+const CACHE = "coach-v2";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/"])).then(() => self.skipWaiting()));
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-store" })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
