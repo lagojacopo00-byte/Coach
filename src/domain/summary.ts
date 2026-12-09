@@ -101,13 +101,15 @@ export function weekSummary(
   const statuses: SessionStatus[] = week.sessions.map((session) => {
     const date = dateOfWeekday(week, session.weekday);
     const run = isRunSession(session) ? weekRuns.find((r) => r.date === date) : undefined;
-    const skip = isRunSession(session) && !run ? skips.find((k) => k.date === date) : undefined;
+    // Si può segnare come non fatto qualsiasi allenamento (non il riposo): corsa, palestra, bici.
+    const skip = session.kind !== "rest" && !run ? skips.find((k) => k.date === date) : undefined;
     if (run) used.add(run.id);
     // La easy abbinata alla palestra si completa con una corsa registrata quello stesso giorno.
     const addonRun = session.easyAddon ? weekRuns.find((r) => r.date === date) : undefined;
     if (addonRun) used.add(addonRun.id);
     let state: SessionState;
-    if (!isRunSession(session)) state = date < today ? "done" : date === today ? "today" : "upcoming";
+    if (!isRunSession(session) && skip) state = "skipped";
+    else if (!isRunSession(session)) state = date < today ? "done" : date === today ? "today" : "upcoming";
     else if (run) state = "done";
     else if (session.optional) state = date === today ? "today" : "optional";
     else if (skip) state = "skipped";

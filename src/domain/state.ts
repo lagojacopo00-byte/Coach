@@ -1,5 +1,5 @@
 import { defaultGymPlan, draftToLog, validateGymLog, validateGymPlan, type GymDraft, type GymLog, type Workout } from "./gym";
-import { applyRecalculation, recalcFromThresholdTest, thresholdInputFromFiveK, type FiveKTestInput, type Recalculation, type ThresholdTestInput } from "./rules";
+import { applyRecalculation, estimateFromTwentyMin, recalcFromThresholdTest, thresholdInputFromFiveK, type FiveKTestInput, type Recalculation, type TwentyMinInput, type ThresholdTestInput } from "./rules";
 import { defaultProfile, type OnboardingInput } from "./profile";
 import { GYM_EASY_MAX, GYM_EASY_MIN, type GymEasy } from "./addon";
 import { applySwaps, whyNotSwap, type DaySwap } from "./moves";
@@ -12,10 +12,12 @@ export const STATE_VERSION = 1;
 export interface ThresholdTestRecord extends ThresholdTestInput {
   date: IsoDate;
   /** Come è stato fatto: test da 30' o 5 km (se manca, 30'). */
-  method?: "30min" | "5k";
+  method?: "30min" | "5k" | "20min";
   /** Solo per il 5 km: tempo e FC media come inseriti. */
   fiveKTimeSec?: number;
   fiveKAvgHr?: number;
+  /** Solo per il 20': come inserito, con l'affidabilità stimata. */
+  twentyMin?: { avgHr: number; paceSecPerKm: number; elevationGainM?: number; ill?: boolean; reliability: "alta" | "bassa" };
 }
 
 export interface HalfRecord {
@@ -93,6 +95,11 @@ export function addSkip(s: AppState, skip: Skip): AppState {
   return { ...s, skips: [...s.skips.filter((k) => k.date !== skip.date), skip].sort(byDate) };
 }
 
+/** Toglie i "malattia" da oggi in poi (ti sei ripreso prima, o hai segnato troppi giorni). */
+export function clearFutureSick(s: AppState, today: IsoDate): AppState {
+  return { ...s, skips: s.skips.filter((k) => !(k.reason === "malattia" && k.date >= today)) };
+}
+
 export function removeSkip(s: AppState, date: IsoDate): AppState {
   return { ...s, skips: s.skips.filter((k) => k.date !== date) };
 }
@@ -131,6 +138,21 @@ export function recordFiveKTest(
 ): { state: AppState; recalculation: Recalculation } {
   const input = thresholdInputFromFiveK(t);
   return recordThresholdTest(s, { date: t.date, ...input, method: "5k", fiveKTimeSec: t.timeSec, fiveKAvgHr: t.avgHr });
+}
+
+/** R5 col test da 20': stima soglia e LTHR correggendo per dislivello e malattia; con affidabilità bassa il test va rifatto. */
+export function recordTwentyMinTest(
+  s: AppState,
+  t: TwentyMinInput & { date: IsoDate },
+): { state: AppState; recalculation: Recalculation; reliability: "alta" | "bassa"; notes: string[] } {
+  const est = estimateFromTwentyMin(t);
+  const { state, recalculation } = recordThresholdTest(s, {
+    date: t.date,
+    ...est.input,
+    method: "20min",
+    twentyMin: { avgHr: t.avgHr, paceSecPerKm: t.paceSecPerKm, ...(t.elevationGainM ? { elevationGainM: t.elevationGainM } : {}), ...(t.ill ? { ill: true } : {}), reliability: est.reliability },
+  });
+  return { state, recalculation, reliability: est.reliability, notes: est.notes };
 }
 
 export function recordHalf(s: AppState, h: HalfRecord): AppState {
@@ -218,7 +240,8 @@ export function saveGymLog(s: AppState, log: GymLog): AppState {
   const error = validateGymLog(log);
   if (error) throw new RangeError(error);
   const others = s.gymLogs.filter((l) => l.id !== log.id && !(l.date === log.date && l.workoutId === log.workoutId));
-  return { ...s, gymLogs: [...others, log].sort(byDate) };
+  // Se l'avevi segnata come non fatta e poi l'hai fatta, il "non fatto" cade.
+  return { ...s, gymLogs: [...others, log].sort(byDate), skips: s.skips.filter((k) => k.date !== log.date) };
 }
 
 export function removeGymLog(s: AppState, id: string): AppState {

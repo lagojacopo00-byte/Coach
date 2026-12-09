@@ -86,6 +86,8 @@ export function SessionPanel({
       {session.kind === "gym" ? <GymBlock state={state} date={date} weekday={session.from ?? session.weekday} /> : null}
       {session.kind === "gym" ? <EasyAddonBlock status={status} state={state} today={today} /> : null}
 
+      {!isRun && session.kind !== "rest" ? <OtherSkip date={date} skip={skip} logged={state.gymLogs.some((l) => l.date === date)} /> : null}
+
       {!isRun ? null : mode === "done" ? (
         <div className="mt-4">
           <p className="mb-2 font-semibold">Com&apos;è andata?</p>
@@ -149,6 +151,22 @@ export function SessionPanel({
       {isRun && mode === "idle" && canLog && !run ? <ActivityImport date={date} onPick={(a) => { setPrefill(a); setMode("done"); }} /> : null}
     </div>
   );
+}
+
+/** Palestra (o bici): si può segnare "non fatto", anche in anticipo (es. sei malato). */
+function OtherSkip({ date, skip, logged }: { date: IsoDate; skip?: SessionStatus["skip"]; logged: boolean }) {
+  const [asking, setAsking] = useState(false);
+  if (skip)
+    return (
+      <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
+        <p className="flex items-center gap-2 font-semibold"><IconX className="h-5 w-5" /> Non fatta{skip.reason ? ` · ${REASON_LABEL[skip.reason].toLowerCase()}` : ""}</p>
+        <p className="mt-1 text-sm">Non si recupera: si va avanti col piano.</p>
+        <button type="button" className={`${btnSecondary} mt-3 w-full`} onClick={() => updateState((s) => removeSkip(s, date))}>Annulla</button>
+      </div>
+    );
+  if (logged) return null;
+  if (asking) return <SkipForm date={date} onDone={() => setAsking(false)} />;
+  return <button type="button" className={`${btnSecondary} mt-4 w-full`} onClick={() => setAsking(true)}>Non fatto</button>;
 }
 
 function SkipForm({ date, onDone }: { date: IsoDate; onDone: () => void }) {

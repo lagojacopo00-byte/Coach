@@ -15,13 +15,13 @@ import {
   tibiaStopAdvice,
   weeklyCapAdvice,
 } from "./rules";
-import { allCheckIns, type AppState } from "./state";
+import { addSkip, allCheckIns, type AppState } from "./state";
 import { actualWeekKm, DEFAULT_EASY_PACE, isRunSession, plannedWeekKm, weekSummary } from "./summary";
 import { easyPaceRange } from "./zones";
 import { attachAddons } from "./addon";
 import { applySwaps, type DaySwap } from "./moves";
 import type { Adjustment, Advice, CheckIn, IsoDate, Profile, Week } from "./types";
-import { dateOfWeekday, diffDays, weekForDate } from "./week";
+import { addDays, dateOfWeekday, diffDays, weekForDate } from "./week";
 
 /** Passo easy per le stime: punto medio del range easy se c'è il test di soglia, altrimenti il default. */
 export function easyPaceOf(profile: Profile): number {
@@ -222,6 +222,49 @@ export function adviceForWeek(base: Week, state: AppState, today: IsoDate): Advi
   return out;
 }
 
+/** Giorni dopo l'ultima malattia segnata in cui il coach resta prudente (niente aumenti di carico, prima corsa easy). */
+export const ILLNESS_CAUTION_DAYS = 7;
+
+/** Data dell'ultimo giorno segnato "malattia" fino a oggi (o già programmato), se è recente. */
+export function recentIllness(state: AppState, today: IsoDate): IsoDate | undefined {
+  const from = addDays(today, -ILLNESS_CAUTION_DAYS);
+  const days = state.skips.filter((k) => k.reason === "malattia" && k.date >= from).map((k) => k.date).sort();
+  return days[days.length - 1];
+}
+
+/** R9: dopo una malattia si riparte piano. Il coach non è un medico: se i sintomi non passano, serve un professionista. */
+export function illnessAdvice(state: AppState, today: IsoDate): Advice | undefined {
+  if (!recentIllness(state, today)) return undefined;
+  return {
+    rule: "R9",
+    level: "warning",
+    title: "Dopo la malattia si riparte piano",
+    message:
+      "Finché hai febbre o sintomi forti (tosse profonda, dolori diffusi, fiatone anormale) non ti alleni: aspetta almeno 24 ore senza sintomi. La prima corsa dopo è easy a sensazione, senza ripetute né ritmi; se già a metà ti senti peggio, fermati. In palestra niente aumenti di carico per una settimana. Gli allenamenti saltati non si recuperano. Se i sintomi durano o tornano, senti il medico: il coach non è un medico.",
+  };
+}
+
+/**
+ * "Sto male": segna come non fatti (malattia) gli allenamenti dei prossimi `days` giorni, oggi compreso.
+ * Salta solo ciò che non è già fatto né riposo. Ritorna le date segnate. I km previsti del programma non cambiano.
+ */
+export function markSick(state: AppState, today: IsoDate, days: number): { state: AppState; skipped: IsoDate[] } {
+  if (!Number.isInteger(days) || days < 1 || days > 14) throw new RangeError("I giorni vanno da 1 a 14.");
+  let next = state;
+  const skipped: IsoDate[] = [];
+  for (let i = 0; i < days; i++) {
+    const date = addDays(today, i);
+    const week = weekForDate(date);
+    if (!week) continue;
+    const session = effectiveWeek(week, next, today).week.sessions.find((x) => dateOfWeekday(week, x.weekday) === date);
+    if (!session || session.kind === "rest") continue;
+    if (next.runs.some((r) => r.date === date) || next.gymLogs.some((l) => l.date === date)) continue;
+    next = addSkip(next, { date, reason: "malattia" });
+    skipped.push(date);
+  }
+  return { state: next, skipped };
+}
+
 /** Messaggi non legati a una settimana: R3 attivo, R5 (test da fare/fatto), R7 (mezza). */
 export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
   const out: Advice[] = [];
@@ -243,10 +286,13 @@ export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
         rule: "R5",
         level: "warning",
         title: "Test 5 km da registrare",
-        message: "Inserisci il risultato del test (Profilo → Test 5 km) per ricalcolare zone e ritmi.",
+        message: "Inserisci il risultato del test (Profilo → Test: 5 km oppure 20 minuti) per ricalcolare zone e ritmi.",
       });
     }
   }
+
+  const ill = illnessAdvice(state, today);
+  if (ill) out.push(ill);
 
   if (state.halfResult) out.push(halfAdvice(state.halfResult.timeSec));
   else if (today > HALF_DATE && weekForDate(today)) {

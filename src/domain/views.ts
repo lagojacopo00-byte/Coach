@@ -31,8 +31,9 @@ export function weekView(state: AppState, week: Week, today: IsoDate): WeekView 
   const pace = easyPaceOf(state.profile);
   return {
     effective,
-    summary: weekSummary(effective.week, state.runs, today, pace, state.skips),
-    plannedKm: plannedWeekKm(effective.week, pace),
+    // I km previsti restano quelli del programma di partenza: se salti, sposti o il coach cambia una seduta, non si riscrivono.
+    summary: { ...weekSummary(effective.week, state.runs, today, pace, state.skips), plannedKm: plannedWeekKm(week, pace) },
+    plannedKm: plannedWeekKm(week, pace),
     actualKm: actualWeekKm(state.runs, week),
     advices: adviceForWeek(week, state, today),
   };
