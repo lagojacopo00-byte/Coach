@@ -65,9 +65,7 @@ export function whyNotSwap(c: SwapContext, a: Weekday, b: Weekday): string | und
   const sb = c.week.sessions.find((s) => s.weekday === b);
   if ((!sa || sa.kind === "rest") && (!sb || sb.kind === "rest")) return "Due giorni di riposo: non c'è niente da spostare.";
   for (const [d, wd] of [[dateA, a], [dateB, b]] as const) {
-    if (d < c.today) return `${WEEKDAY_LABEL[wd]} è già passato: si spostano solo oggi e i giorni futuri.`;
     if (done(c, d)) return `${WEEKDAY_LABEL[wd]} è già fatto: non si sposta.`;
-    if (c.skips.some((k) => k.date === d)) return `${WEEKDAY_LABEL[wd]} è segnato come non fatto: non si sposta.`;
   }
   return undefined;
 }

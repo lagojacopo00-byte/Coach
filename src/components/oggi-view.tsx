@@ -104,10 +104,10 @@ export function OggiView() {
                 <WeekList
                   items={statuses.map((s) => ({
                     date: s.date,
-                    movable: s.session.kind !== "rest" && s.date >= today && !isDone(s) && s.state !== "skipped",
+                    movable: s.session.kind !== "rest" && !isDone(s),
                     content: <DayRow status={s} done={isDone(s)} adjusted={adjustmentOn(s.date) !== undefined && adjustmentOn(s.date)?.rule !== "R8"} onOpen={() => setOpen(s.date)} />,
                   }))}
-                  onBlocked={(date) => setNote({ text: statuses.find((x) => x.date === date)?.session.kind === "rest" ? "Il riposo non si sposta: sposta l'allenamento che vuoi mettere al suo posto." : "Questo giorno è passato o già fatto: non si sposta." })}
+                  onBlocked={(date) => setNote({ text: statuses.find((x) => x.date === date)?.session.kind === "rest" ? "Il riposo non si sposta: sposta l'allenamento che vuoi mettere al suo posto." : "Questo giorno è già fatto: non si sposta." })}
                   onMove={(from, to) => {
                     if (!displayWeek) return;
                     const fromStatus = statuses.find((x) => x.date === from);

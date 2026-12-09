@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { effectiveWeek } from "./coach";
 import { applySwaps, swapTargets, whyNotSwap, type SwapContext } from "./moves";
 import { PLAN_WEEKS } from "./plan.seed";
-import { addCheckIn, addRun, initialState, moveDay, parseState, resetWeekMoves, saveGymLog } from "./state";
+import { addCheckIn, addRun, addSkip, initialState, moveDay, parseState, resetWeekMoves, saveGymLog } from "./state";
 import { WEEKDAYS } from "./types";
 import { nextRunSession, weekView } from "./views";
 
@@ -56,9 +56,9 @@ describe("whyNotSwap: cosa non si può spostare", () => {
     expect(whyNotSwap(ctx(), "mer", "mer")).toMatch(/due giorni diversi/);
     expect(whyNotSwap(ctx(), "ven", "sab")).toMatch(/niente da spostare/);
   });
-  it("i giorni passati no", () => {
-    expect(whyNotSwap(ctx(), "lun", "ven")).toMatch(/Lunedì è già passato/);
-    expect(whyNotSwap(ctx(), "ven", "lun")).toMatch(/Lunedì è già passato/);
+  it("i giorni passati sì, se non sono già fatti (es. il test saltato lunedì, fatto oggi)", () => {
+    expect(whyNotSwap(ctx(), "lun", "ven")).toBeUndefined();
+    expect(whyNotSwap(ctx(), "ven", "lun")).toBeUndefined();
   });
   it("i giorni già fatti no (corsa o palestra registrata)", () => {
     const run = { id: "r", date: "2026-11-24", kind: "easy" as const, km: 5, durationSec: 1500, pain: 0 };
@@ -66,12 +66,12 @@ describe("whyNotSwap: cosa non si può spostare", () => {
     const gym = { id: "g", date: "2026-11-25", workoutId: "B", entries: [] };
     expect(whyNotSwap(ctx({ gymLogs: [gym] }), "mer", "ven")).toMatch(/Mercoledì è già fatto/);
   });
-  it("un giorno segnato non fatto no", () => {
-    expect(whyNotSwap(ctx({ skips: [{ date: "2026-11-26" }] }), "gio", "ven")).toMatch(/Giovedì è segnato come non fatto/);
+  it("un giorno segnato non fatto si può spostare", () => {
+    expect(whyNotSwap(ctx({ skips: [{ date: "2026-11-26" }] }), "gio", "ven")).toBeUndefined();
   });
   it("swapTargets elenca solo i giorni validi", () => {
-    expect(swapTargets(ctx(), "mer")).toEqual(["mar", "gio", "ven", "sab", "dom"]);
-    expect(swapTargets(ctx({ today: "2026-11-27" }), "ven")).toEqual(["dom"]); // sabato è un altro riposo
+    expect(swapTargets(ctx(), "mer")).toEqual(["lun", "mar", "gio", "ven", "sab", "dom"]);
+    expect(swapTargets(ctx({ today: "2026-11-27" }), "ven")).toEqual(["lun", "mar", "mer", "gio", "dom"]); // sabato è un altro riposo
   });
 });
 
@@ -88,7 +88,7 @@ describe("moveDay nello stato", () => {
     const s0 = initialState();
     moveDay(s0, 0, "mer", "ven", "2026-11-24");
     expect(s0.swaps).toEqual([]);
-    expect(() => moveDay(s0, 0, "lun", "ven", "2026-11-24")).toThrow(/già passato/);
+    expect(() => moveDay(s0, 0, "ven", "sab", "2026-11-24")).toThrow(/niente da spostare/);
     expect(() => moveDay(s0, 99, "mer", "ven", "2026-11-24")).toThrow(RangeError);
   });
   it("scambi in sequenza: ogni scambio vale sul piano già spostato", () => {
@@ -157,5 +157,26 @@ describe("undoLastMove", () => {
     expect(undoLastMove(initialState(), 0).swaps).toEqual([]);
     const other = moveDay(moveDay(initialState(), 0, "mer", "ven", "2026-11-24"), 2, "mer", "ven", "2026-12-08");
     expect(undoLastMove(other, 0).swaps).toEqual([{ weekIndex: 2, a: "mer", b: "ven" }]);
+  });
+});
+
+describe("spostare un allenamento saltato di un giorno passato a oggi", () => {
+  const W2 = PLAN_WEEKS[2]; // lun 7/12 test 5 km (saltato), mer 9/12 palestra B
+  const today = "2026-12-09";
+  it("il test di lunedì si sposta a oggi, si segna fatto e il non fatto cade", () => {
+    let s = addSkip(initialState(), { date: "2026-12-07", reason: "malattia" });
+    s = moveDay(s, 2, "lun", "mer", today);
+    expect(s.skips).toEqual([]);
+    const eff = effectiveWeek(W2, s, today).week;
+    expect(eff.sessions.find((x) => x.weekday === "mer")?.kind).toBe("threshold_test");
+    expect(eff.sessions.find((x) => x.weekday === "lun")?.kind).toBe("gym");
+    const withRun = addRun(s, { id: "t", date: today, kind: "threshold_test", km: 5, durationSec: 1500, pain: 0 });
+    const st = weekView(withRun, W2, today).summary.statuses.find((x) => x.session.weekday === "mer")!;
+    expect(st.state).toBe("done");
+    expect(st.run?.id).toBe("t");
+  });
+  it("un giorno già fatto resta bloccato", () => {
+    const s = addRun(initialState(), { id: "r", date: "2026-12-08", kind: "easy", km: 5, durationSec: 1500, pain: 0 });
+    expect(() => moveDay(s, 2, "mar", "mer", today)).toThrow(/già fatto/);
   });
 });
