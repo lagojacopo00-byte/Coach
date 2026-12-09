@@ -17,6 +17,7 @@ import { KIND_STYLE } from "./kind-style";
 import { Logo } from "./logo";
 import { SessionPanel } from "./session-panel";
 import { Sheet } from "./sheet";
+import { SickPanel } from "./sick-panel";
 import { AdviceList, Card, CheckBadge, H2, Pill, Section } from "./ui";
 import { WithCoach } from "./with-coach";
 
@@ -26,7 +27,7 @@ function DayRow({ status, done, adjusted, onOpen }: { status: SessionStatus; don
   const style = KIND_STYLE[session.kind];
   const muted = session.kind === "gym" || session.kind === "rest";
   const isToday = state === "today";
-  const missed = isRunSession(session) && (state === "skipped" || state === "missed");
+  const missed = (isRunSession(session) && state === "missed") || state === "skipped";
   return (
       <button
         type="button"
@@ -67,6 +68,7 @@ function DayRow({ status, done, adjusted, onOpen }: { status: SessionStatus; don
 
 export function OggiView() {
   const [open, setOpen] = useState<string | undefined>();
+  const [sickOpen, setSickOpen] = useState(false);
   const [note, setNote] = useState<{ text: string; undo?: { weekIndex: number } } | undefined>();
   return (
     <WithCoach>
@@ -133,6 +135,9 @@ export function OggiView() {
                   {wv.actualKm.toFixed(1).replace(".", ",")} km fatti · ~{wv.plannedKm.toFixed(0)} km previsti ·{" "}
                   <Link href="/settimane" className="font-medium text-orange-600 dark:text-orange-400">tutte le settimane</Link>
                 </p>
+                <p className="mt-1 text-center text-sm text-zinc-500">
+                  <button type="button" className="font-medium text-orange-600 dark:text-orange-400" onClick={() => setSickOpen(true)}>Sto male · modifica la settimana</button>
+                </p>
                 {wv.effective.moves.length > 0 ? (
                   <p className="mt-2 text-center text-sm text-zinc-500">
                     Settimana modificata ·{" "}
@@ -169,6 +174,12 @@ export function OggiView() {
               <Section title="Gambe pesanti o dolore?" hint={todayCheckIn && (todayCheckIn.heavyLegs || todayCheckIn.pain > 0) ? "segnalato oggi" : undefined}>
                 <CheckInForm key={today + (todayCheckIn ? "x" : "")} today={today} current={todayCheckIn} />
               </Section>
+            ) : null}
+
+            {sickOpen ? (
+              <Sheet title="Sto male" onClose={() => setSickOpen(false)}>
+                <SickPanel state={state} today={today} />
+              </Sheet>
             ) : null}
 
             {openStatus ? (

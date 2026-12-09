@@ -118,7 +118,7 @@ export const PLAN_WEEKS: readonly Week[] = [
     km: 24,
     rmKm: 8,
   }),
-  week(9, intervals("4×1000", "2'", 51, "Scarico: "), easy(40), longEasy(16)),
+  week(9, { kind: "threshold_test", description: "Test 5 km di controllo (settimana di scarico, gambe fresche): in piano. 15' di riscaldamento, poi 5 km il più veloce che riesci a tenere (parti controllato), 10' di defaticamento. Conferma zone e ritmi dopo il test del 7/12 (o dopo il 20' fatto da malato)", km: 5 }, easy(40), longEasy(16)),
   week(10, threshold(`Soglia 2×15', recupero 3' ${REC}. ${WARM}`, { hard: true }), easy(55), longEasy(26)),
   week(11, intervals("4×1000", "2'", 51, "Senza forzare: domenica c'è la mezza. "), easy(45), {
     kind: "half_test",

@@ -57,7 +57,8 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
   });
   it("soglia: ripetute a distanza (1000, 1500, 2000 m) e a tempo", () => {
     const m = (w: number) => on(w, "mar").main;
-    expect([m(3), m(5), m(7), m(9), m(11), m(13)]).toEqual(["4×1000", "4×1500", "5×1500", "4×1000", "4×1000", "3×2000"]);
+    expect([m(3), m(5), m(7), m(11), m(13)]).toEqual(["4×1000", "4×1500", "5×1500", "4×1000", "3×2000"]);
+    expect(m(9)).toBe("5 km"); // test di controllo nello scarico
     expect(m(2)).toBe("40'"); // il giorno dopo il test: easy
     expect(m(6)).toBe("3×8'");
     expect(m(8)).toBe("3×10'");
@@ -162,7 +163,7 @@ describe("piano: martedì a soglia al posto delle salite brevi", () => {
     for (const w of PLAN_WEEKS) expect(w.sessions.some((s) => s.kind === "hills"), `sett. ${w.index}`).toBe(false);
   });
   it("le settimane con ripetute hanno una durata stimata (serve alla stima dei km)", () => {
-    for (const w of [3, 5, 7, 9, 11, 13]) {
+    for (const w of [3, 5, 7, 11, 13]) {
       expect(tue(w).kind).toBe("threshold");
       expect(tue(w).durationMin, `sett. ${w}`).toBeGreaterThan(45);
     }
@@ -172,7 +173,8 @@ describe("piano: martedì a soglia al posto delle salite brevi", () => {
     expect(reps(3)).toEqual([4, 1000]);
     expect(reps(5)).toEqual([4, 1500]);
     expect(reps(7)).toEqual([5, 1500]);
-    expect(tue(9).description).toMatch(/Scarico/);
+    expect(tue(9)).toMatchObject({ kind: "threshold_test", km: 5 });
+    expect(tue(9).description).toMatch(/controllo/);
     expect(tue(11).description).toMatch(/domenica c'è la mezza/);
     expect(reps(13)).toEqual([3, 2000]);
   });
@@ -192,7 +194,7 @@ describe("piano: martedì a soglia al posto delle salite brevi", () => {
 describe("recuperi tra le ripetute", () => {
   const tue = (w: number) => PLAN_WEEKS[w].sessions.find((x) => x.weekday === "mar")!;
   it("ogni soglia dice quanto dura il recupero e che si trotta (non fermo, non camminando)", () => {
-    for (const w of [3, 5, 6, 7, 8, 9, 10, 11, 13]) {
+    for (const w of [3, 5, 6, 7, 8, 10, 11, 13]) {
       expect(tue(w).description, `sett. ${w}`).toMatch(/recupero \d+'(\d+")? trotando pianissimo.*senza fermarti e senza camminare/);
     }
     expect(PLAN_WEEKS[14].sessions.find((x) => x.weekday === "mar")!.description).toMatch(/recupero 3' trotando/);

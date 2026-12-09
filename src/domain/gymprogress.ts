@@ -1,4 +1,4 @@
-import { stopStatus } from "./coach";
+import { recentIllness, stopStatus } from "./coach";
 import { effectiveSets, lastSets, suggestNext, type Exercise, type GymLog, type GymSet, type GymWeekContext } from "./gym";
 import { allCheckIns, type AppState } from "./state";
 import type { IsoDate } from "./types";
@@ -23,6 +23,8 @@ export type FatigueLevel = "ok" | "moderate" | "high";
 export interface LegsFatigue {
   level: FatigueLevel;
   reasons: string[];
+  /** Malattia recente: niente aumenti di carico su nessun esercizio. */
+  illness?: boolean;
 }
 
 const HEAVY_WINDOW_DAYS = 14;
@@ -51,7 +53,10 @@ export function legsFatigue(state: AppState, date: IsoDate): LegsFatigue {
   if (state.runs.some((r) => r.km >= LONG_RUN_KM && r.date >= addDays(date, -LONG_RUN_DAYS) && r.date < date))
     moderate.push("lungo di pochi giorni fa");
 
-  if (high.length > 0) return { level: "high", reasons: [...high, ...moderate] };
+  const illness = recentIllness(state, date) !== undefined;
+  if (illness) high.push("malattia recente: si riparte piano");
+
+  if (high.length > 0) return { level: "high", reasons: [...high, ...moderate], ...(illness ? { illness: true } : {}) };
   if (moderate.length > 0) return { level: "moderate", reasons: moderate };
   return { level: "ok", reasons: [] };
 }
@@ -129,6 +134,11 @@ export function prescribe(ex: Exercise, ctx: GymWeekContext, fatigue: LegsFatigu
     if (ctx.hardQuality && ex.id === "squat") { blockIncrease = true; reasons.push("qualità dura il martedì: squat leggero"); }
     if (fatigue.level === "high") { blockIncrease = true; blockSetGrowth = true; reasons.push(...fatigue.reasons); }
     if (fatigue.level === "moderate") { blockSetGrowth = true; reasons.push(...fatigue.reasons); }
+  }
+  if (fatigue.illness) {
+    blockIncrease = true;
+    blockSetGrowth = true;
+    if (!reasons.includes("malattia recente: si riparte piano")) reasons.push("malattia recente: si riparte piano");
   }
   if (!ctx.consistent) blockSetGrowth = true;
 

@@ -7,7 +7,7 @@ import { replaceState, setSimDate, updateState } from "../data/store";
 import { stopStatus } from "../domain/coach";
 import { formatDuration, parseDuration, shortDate } from "../domain/guidance";
 import { applyOnboarding, onboardingCheckIn, validateOnboarding, type OnboardingInput } from "../domain/profile";
-import { FIVE_K_HR_TO_LTHR, FIVE_K_PACE_TO_THRESHOLD, HALF_CHECKPOINT_SEC, halfAdvice } from "../domain/rules";
+import { ELEVATION_SEC_PER_GAIN_PER_KM, FIVE_K_HR_TO_LTHR, FIVE_K_PACE_TO_THRESHOLD, HALF_CHECKPOINT_SEC, halfAdvice, ILL_HR_FACTOR, TWENTY_MIN_HR_TO_LTHR, TWENTY_MIN_PACE_TO_THRESHOLD } from "../domain/rules";
 import {
   addCheckIn,
   applyOnboardingToState,
@@ -15,6 +15,7 @@ import {
   initialState,
   recordFiveKTest,
   recordHalf,
+  recordTwentyMinTest,
   type AppState,
 } from "../domain/state";
 import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
@@ -164,23 +165,36 @@ function Zones({ state }: { state: AppState }) {
 }
 
 function ThresholdTest({ state, today }: { state: AppState; today: string }) {
+  const [method, setMethod] = useState<"5k" | "20min">("5k");
   const [date, setDate] = useState(today);
   const [time, setTime] = useState("");
   const [hr, setHr] = useState("");
+  const [gain, setGain] = useState("");
+  const [ill, setIll] = useState(false);
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
 
   function save() {
-    const timeSec = parseDuration(time);
-    if (!timeSec) return setError("Tempo non valido: scrivi solo le cifre (es. 2400 diventa 24:00).");
     try {
       let msg = "";
-      updateState((s) => {
-        const r = recordFiveKTest(s, { date, timeSec, avgHr: Number(hr) });
-        const five = Math.round(timeSec / 5);
-        msg = `5 km a ${formatPace(five)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km. Metti la stessa LTHR sul Garmin.`;
-        return r.state;
-      });
+      if (method === "5k") {
+        const timeSec = parseDuration(time);
+        if (!timeSec) return setError("Tempo non valido: scrivi solo le cifre (es. 2400 diventa 24:00).");
+        updateState((s) => {
+          const r = recordFiveKTest(s, { date, timeSec, avgHr: Number(hr) });
+          const five = Math.round(timeSec / 5);
+          msg = `5 km a ${formatPace(five)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km. Metti la stessa LTHR sul Garmin.`;
+          return r.state;
+        });
+      } else {
+        const paceSec = parseDuration(time);
+        if (!paceSec) return setError("Ritmo non valido: scrivi solo le cifre (es. 530 diventa 5:30).");
+        updateState((s) => {
+          const r = recordTwentyMinTest(s, { date, paceSecPerKm: paceSec, avgHr: Number(hr), ...(gain.trim() ? { elevationGainM: Number(gain.replace(",", ".")) } : {}), ...(ill ? { ill: true } : {}) });
+          msg = `20' a ${formatPace(paceSec)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km.${r.notes.length > 0 ? ` Correzioni: ${r.notes.join("; ")}.` : ""}${r.reliability === "bassa" ? " Affidabilità bassa: valori provvisori, da confermare con un test di controllo (5 km, settimana 9)." : ""}`;
+          return r.state;
+        });
+      }
       setError(undefined);
       setDone(msg);
     } catch (e) {
@@ -189,27 +203,50 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
     }
   }
 
+  const tab = (m: "5k" | "20min", label: string) => (
+    <button type="button" aria-pressed={method === m} onClick={() => { setMethod(m); setError(undefined); setDone(undefined); setTime(""); }} className={`min-h-11 flex-1 rounded-xl border px-3 text-sm font-medium ${method === m ? "border-orange-500 bg-orange-500 text-white" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900"}`}>{label}</button>
+  );
+
   return (
-    <Section title="Test 5 km · ricalcolo ritmi">
-        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">A riposo da 48h, in piano: 15&apos; di riscaldamento, poi 5 km il più veloce che riesci a tenere. Inserisci il <b>tempo</b> e la <b>FC media</b> di tutto il 5 km.</p>
+    <Section title="Test · ricalcolo ritmi">
+        <div className="mb-3 flex gap-2" role="group" aria-label="Tipo di test">{tab("5k", "5 km")}{tab("20min", "20 minuti")}</div>
+        {method === "5k" ? (
+          <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">A riposo da 48h, in piano: 15&apos; di riscaldamento, poi 5 km il più veloce che riesci a tenere. Inserisci il <b>tempo</b> e la <b>FC media</b> di tutto il 5 km.</p>
+        ) : (
+          <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">20&apos; a tutta dopo il riscaldamento. Inserisci il <b>ritmo medio</b> e la <b>FC media</b> dei 20&apos;; se c&apos;era dislivello scrivi il <b>D+</b>, se stavi male spunta la casella: l&apos;app corregge i valori e ti dice quanto fidarti.</p>
+        )}
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <Field label="Data"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Tempo dei 5 km" hint="Solo cifre: 2400 diventa 24:00"><TimeInput maxDigits={4} value={time} onChange={setTime} placeholder="24:00" /></Field>
+            {method === "5k" ? (
+              <Field label="Tempo dei 5 km" hint="Solo cifre: 2400 diventa 24:00"><TimeInput maxDigits={4} value={time} onChange={setTime} placeholder="24:00" /></Field>
+            ) : (
+              <Field label="Ritmo medio dei 20'" hint="Solo cifre: 530 diventa 5:30"><TimeInput maxDigits={4} value={time} onChange={setTime} placeholder="5:30" /></Field>
+            )}
             <Field label="FC media"><input inputMode="numeric" className={inputCls} value={hr} onChange={(e) => setHr(e.target.value)} placeholder="bpm" /></Field>
           </div>
+          {method === "20min" ? (
+            <>
+              <Field label="Dislivello positivo (D+)" hint="Metri saliti durante i 20'. Vuoto se in piano."><input inputMode="decimal" className={inputCls} value={gain} onChange={(e) => setGain(e.target.value)} placeholder="m" /></Field>
+              <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+                <input type="checkbox" className="h-5 w-5" checked={ill} onChange={(e) => setIll(e.target.checked)} /> Stavo male (influenza, febbre…)
+              </label>
+            </>
+          ) : null}
           {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
           <button type="submit" className={`${btnPrimary} w-full`}>Ricalcola zone e ritmi</button>
           {done ? <p className="rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">{done}</p> : null}
         </form>
         <p className="mt-3 text-xs text-zinc-500">
-          Sono stime: il ritmo di soglia è il ritmo dei 5 km +{((FIVE_K_PACE_TO_THRESHOLD - 1) * 100).toFixed(1).replace(".", ",")}% (formula di Riegel, circa il ritmo dei 10 km), la LTHR è il {Math.round(FIVE_K_HR_TO_LTHR * 100)}% della FC media (un 5 km a tutta sta sopra la soglia). Se la tua LTHR vera è diversa, dimmelo e correggo il coefficiente.
+          {method === "5k"
+            ? `Sono stime: il ritmo di soglia è il ritmo dei 5 km +${((FIVE_K_PACE_TO_THRESHOLD - 1) * 100).toFixed(1).replace(".", ",")}% (formula di Riegel, circa il ritmo dei 10 km), la LTHR è il ${Math.round(FIVE_K_HR_TO_LTHR * 100)}% della FC media (un 5 km a tutta sta sopra la soglia). Se la tua LTHR vera è diversa, dimmelo e correggo il coefficiente.`
+            : `Sono stime: soglia = ritmo dei 20' +${Math.round((TWENTY_MIN_PACE_TO_THRESHOLD - 1) * 100)}% (circa il ritmo dei 10 km), LTHR = ${Math.round(TWENTY_MIN_HR_TO_LTHR * 100)}% della FC media. Il dislivello toglie ${String(ELEVATION_SEC_PER_GAIN_PER_KM).replace(".", ",")} s/km per ogni metro di D+ per km; da malati la LTHR scende del ${Math.round((1 - ILL_HR_FACTOR) * 100)}% perché la FC è gonfiata.`}
         </p>
         {state.thresholdTests.length > 0 ? (
           <ul className="mt-3 space-y-1 text-xs text-zinc-500">
             {state.thresholdTests.map((t) => (
               <li key={t.date}>
-                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km
+                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : t.method === "20min" && t.twentyMin ? `20' a ${formatPace(t.twentyMin.paceSecPerKm)}/km, ${t.twentyMin.avgHr} bpm${t.twentyMin.elevationGainM ? `, D+ ${t.twentyMin.elevationGainM} m` : ""}${t.twentyMin.ill ? ", da malato" : ""} → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km{t.twentyMin?.reliability === "bassa" ? " · provvisorio" : ""}
               </li>
             ))}
           </ul>
