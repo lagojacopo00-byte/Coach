@@ -17,7 +17,7 @@ export interface ThresholdTestRecord extends ThresholdTestInput {
   fiveKTimeSec?: number;
   fiveKAvgHr?: number;
   /** Solo per il 20': come inserito, con l'affidabilità stimata. */
-  twentyMin?: { avgHr: number; paceSecPerKm: number; elevationGainM?: number; ill?: boolean; reliability: "alta" | "bassa" };
+  twentyMin?: { avgHr: number; paceSecPerKm: number; elevationGainM?: number; reliability: "alta" | "bassa" };
 }
 
 export interface HalfRecord {
@@ -95,11 +95,6 @@ export function addSkip(s: AppState, skip: Skip): AppState {
   return { ...s, skips: [...s.skips.filter((k) => k.date !== skip.date), skip].sort(byDate) };
 }
 
-/** Toglie i "malattia" da oggi in poi (ti sei ripreso prima, o hai segnato troppi giorni). */
-export function clearFutureSick(s: AppState, today: IsoDate): AppState {
-  return { ...s, skips: s.skips.filter((k) => !(k.reason === "malattia" && k.date >= today)) };
-}
-
 export function removeSkip(s: AppState, date: IsoDate): AppState {
   return { ...s, skips: s.skips.filter((k) => k.date !== date) };
 }
@@ -140,7 +135,7 @@ export function recordFiveKTest(
   return recordThresholdTest(s, { date: t.date, ...input, method: "5k", fiveKTimeSec: t.timeSec, fiveKAvgHr: t.avgHr });
 }
 
-/** R5 col test da 20': stima soglia e LTHR correggendo per dislivello e malattia; con affidabilità bassa il test va rifatto. */
+/** R5 col test da 20': stima soglia e LTHR correggendo per dislivello; con affidabilità bassa il test va confermato. */
 export function recordTwentyMinTest(
   s: AppState,
   t: TwentyMinInput & { date: IsoDate },
@@ -150,7 +145,7 @@ export function recordTwentyMinTest(
     date: t.date,
     ...est.input,
     method: "20min",
-    twentyMin: { avgHr: t.avgHr, paceSecPerKm: t.paceSecPerKm, ...(t.elevationGainM ? { elevationGainM: t.elevationGainM } : {}), ...(t.ill ? { ill: true } : {}), reliability: est.reliability },
+    twentyMin: { avgHr: t.avgHr, paceSecPerKm: t.paceSecPerKm, ...(t.elevationGainM ? { elevationGainM: t.elevationGainM } : {}), reliability: est.reliability },
   });
   return { state, recalculation, reliability: est.reliability, notes: est.notes };
 }

@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { PLAN_WEEKS } from "./plan.seed";
+import { estimateFromTwentyMin, validateTwentyMinTest } from "./rules";
+import { addSkip, initialState, recordTwentyMinTest, saveGymLog } from "./state";
+import { weekView } from "./views";
+
+const W2 = PLAN_WEEKS[2]; // 7–13 dic
+const today = "2026-12-09";
+
+describe("test da 20' con dislivello", () => {
+  it("in piano: soglia = ritmo +5%, LTHR = 95% della FC", () => {
+    const e = estimateFromTwentyMin({ avgHr: 170, paceSecPerKm: 300 });
+    expect(e.input).toEqual({ last20AvgHr: Math.round(170 * 0.95), last20PaceSecPerKm: 315 });
+    expect(e.reliability).toBe("alta");
+    expect(e.notes).toEqual([]);
+  });
+  it("il dislivello toglie secondi al ritmo, con un tetto", () => {
+    const flat = estimateFromTwentyMin({ avgHr: 170, paceSecPerKm: 330 });
+    const hilly = estimateFromTwentyMin({ avgHr: 170, paceSecPerKm: 330, elevationGainM: 60 });
+    expect(hilly.correctedPaceSecPerKm).toBeLessThan(330);
+    expect(hilly.input.last20PaceSecPerKm).toBeLessThan(flat.input.last20PaceSecPerKm);
+    expect(hilly.notes.join(" ")).toMatch(/dislivello/);
+    const extreme = estimateFromTwentyMin({ avgHr: 170, paceSecPerKm: 330, elevationGainM: 400 });
+    expect(extreme.reliability).toBe("bassa");
+    expect(330 - extreme.correctedPaceSecPerKm).toBeLessThanOrEqual(30);
+  });
+  it("valori non plausibili", () => {
+    expect(validateTwentyMinTest({ avgHr: 50, paceSecPerKm: 330 })).toMatch(/FC/);
+    expect(validateTwentyMinTest({ avgHr: 170, paceSecPerKm: 100 })).toMatch(/Passo/);
+    expect(validateTwentyMinTest({ avgHr: 170, paceSecPerKm: 330, elevationGainM: -1 })).toMatch(/Dislivello/);
+  });
+  it("si registra, aggiorna il profilo e lo storico", () => {
+    const r = recordTwentyMinTest(initialState(), { date: today, avgHr: 172, paceSecPerKm: 330, elevationGainM: 40 });
+    expect(r.state.profile.lthr).toBe(r.recalculation.lthr);
+    expect(r.state.thresholdTests[0]).toMatchObject({ date: today, method: "20min", twentyMin: { avgHr: 172, paceSecPerKm: 330 } });
+  });
+});
+
+describe("allenamento non fatto, anche in palestra", () => {
+  it("la palestra segnata non fatta è 'skipped'", () => {
+    const s = addSkip(initialState(), { date: "2026-12-09", reason: "stanco" });
+    const st = weekView(s, W2, today).summary.statuses.find((x) => x.session.weekday === "mer")!;
+    expect(st.session.kind).toBe("gym");
+    expect(st.state).toBe("skipped");
+  });
+  it("se poi la palestra si fa, il 'non fatto' cade", () => {
+    let s = addSkip(initialState(), { date: "2026-12-09" });
+    s = saveGymLog(s, { id: "g", date: "2026-12-09", workoutId: "B", entries: [{ exerciseId: "rdl", name: "x", sets: [{ weightKg: 40, reps: 5 }] }] });
+    expect(s.skips).toEqual([]);
+  });
+  it("i km previsti restano quelli del programma se salti, sposti o aggiungi la easy", () => {
+    const base = weekView(initialState(), W2, today).plannedKm;
+    let s = addSkip(initialState(), { date: "2026-12-10" });
+    expect(weekView(s, W2, today).plannedKm).toBe(base);
+    expect(weekView(s, W2, today).summary.plannedKm).toBe(base);
+    s = { ...s, gymEasies: [{ weekIndex: 2, weekday: "mer", durationMin: 40 }] };
+    expect(weekView(s, W2, today).plannedKm).toBe(base);
+  });
+});

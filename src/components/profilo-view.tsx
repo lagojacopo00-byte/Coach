@@ -7,7 +7,7 @@ import { replaceState, setSimDate, updateState } from "../data/store";
 import { stopStatus } from "../domain/coach";
 import { formatDuration, parseDuration, shortDate } from "../domain/guidance";
 import { applyOnboarding, onboardingCheckIn, validateOnboarding, type OnboardingInput } from "../domain/profile";
-import { ELEVATION_SEC_PER_GAIN_PER_KM, FIVE_K_HR_TO_LTHR, FIVE_K_PACE_TO_THRESHOLD, HALF_CHECKPOINT_SEC, halfAdvice, ILL_HR_FACTOR, TWENTY_MIN_HR_TO_LTHR, TWENTY_MIN_PACE_TO_THRESHOLD } from "../domain/rules";
+import { ELEVATION_SEC_PER_GAIN_PER_KM, FIVE_K_HR_TO_LTHR, FIVE_K_PACE_TO_THRESHOLD, HALF_CHECKPOINT_SEC, halfAdvice, TWENTY_MIN_HR_TO_LTHR, TWENTY_MIN_PACE_TO_THRESHOLD } from "../domain/rules";
 import {
   addCheckIn,
   applyOnboardingToState,
@@ -41,6 +41,7 @@ export function ProfiloView() {
           <ThresholdTest state={state} today={today} />
           <HalfTest state={state} today={today} />
           <Backup state={state} />
+          <p className="mt-4 text-center text-xs text-zinc-500">Versione {process.env.NEXT_PUBLIC_BUILD}</p>
           <Tools simDate={simDate} today={today} />
           <p className="mt-6 text-center text-sm"><Link href="/todo" className="text-orange-600">Elementi da fare</Link></p>
         </>
@@ -170,7 +171,6 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
   const [time, setTime] = useState("");
   const [hr, setHr] = useState("");
   const [gain, setGain] = useState("");
-  const [ill, setIll] = useState(false);
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
 
@@ -190,7 +190,7 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
         const paceSec = parseDuration(time);
         if (!paceSec) return setError("Ritmo non valido: scrivi solo le cifre (es. 530 diventa 5:30).");
         updateState((s) => {
-          const r = recordTwentyMinTest(s, { date, paceSecPerKm: paceSec, avgHr: Number(hr), ...(gain.trim() ? { elevationGainM: Number(gain.replace(",", ".")) } : {}), ...(ill ? { ill: true } : {}) });
+          const r = recordTwentyMinTest(s, { date, paceSecPerKm: paceSec, avgHr: Number(hr), ...(gain.trim() ? { elevationGainM: Number(gain.replace(",", ".")) } : {}) });
           msg = `20' a ${formatPace(paceSec)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km.${r.notes.length > 0 ? ` Correzioni: ${r.notes.join("; ")}.` : ""}${r.reliability === "bassa" ? " Affidabilità bassa: valori provvisori, da confermare con un test di controllo (5 km, settimana 9)." : ""}`;
           return r.state;
         });
@@ -213,7 +213,7 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
         {method === "5k" ? (
           <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">A riposo da 48h, in piano: 15&apos; di riscaldamento, poi 5 km il più veloce che riesci a tenere. Inserisci il <b>tempo</b> e la <b>FC media</b> di tutto il 5 km.</p>
         ) : (
-          <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">20&apos; a tutta dopo il riscaldamento. Inserisci il <b>ritmo medio</b> e la <b>FC media</b> dei 20&apos;; se c&apos;era dislivello scrivi il <b>D+</b>, se stavi male spunta la casella: l&apos;app corregge i valori e ti dice quanto fidarti.</p>
+          <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">20&apos; a tutta dopo il riscaldamento. Inserisci il <b>ritmo medio</b> e la <b>FC media</b> dei 20&apos;; se c&apos;era dislivello scrivi il <b>D+</b>: l&apos;app corregge il ritmo e ti dice quanto fidarti.</p>
         )}
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <Field label="Data"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
@@ -228,9 +228,6 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
           {method === "20min" ? (
             <>
               <Field label="Dislivello positivo (D+)" hint="Metri saliti durante i 20'. Vuoto se in piano."><input inputMode="decimal" className={inputCls} value={gain} onChange={(e) => setGain(e.target.value)} placeholder="m" /></Field>
-              <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-                <input type="checkbox" className="h-5 w-5" checked={ill} onChange={(e) => setIll(e.target.checked)} /> Stavo male (influenza, febbre…)
-              </label>
             </>
           ) : null}
           {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
@@ -240,13 +237,13 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
         <p className="mt-3 text-xs text-zinc-500">
           {method === "5k"
             ? `Sono stime: il ritmo di soglia è il ritmo dei 5 km +${((FIVE_K_PACE_TO_THRESHOLD - 1) * 100).toFixed(1).replace(".", ",")}% (formula di Riegel, circa il ritmo dei 10 km), la LTHR è il ${Math.round(FIVE_K_HR_TO_LTHR * 100)}% della FC media (un 5 km a tutta sta sopra la soglia). Se la tua LTHR vera è diversa, dimmelo e correggo il coefficiente.`
-            : `Sono stime: soglia = ritmo dei 20' +${Math.round((TWENTY_MIN_PACE_TO_THRESHOLD - 1) * 100)}% (circa il ritmo dei 10 km), LTHR = ${Math.round(TWENTY_MIN_HR_TO_LTHR * 100)}% della FC media. Il dislivello toglie ${String(ELEVATION_SEC_PER_GAIN_PER_KM).replace(".", ",")} s/km per ogni metro di D+ per km; da malati la LTHR scende del ${Math.round((1 - ILL_HR_FACTOR) * 100)}% perché la FC è gonfiata.`}
+            : `Sono stime: soglia = ritmo dei 20' +${Math.round((TWENTY_MIN_PACE_TO_THRESHOLD - 1) * 100)}% (circa il ritmo dei 10 km), LTHR = ${Math.round(TWENTY_MIN_HR_TO_LTHR * 100)}% della FC media. Il dislivello toglie ${String(ELEVATION_SEC_PER_GAIN_PER_KM).replace(".", ",")} s/km per ogni metro di D+ per km.`}
         </p>
         {state.thresholdTests.length > 0 ? (
           <ul className="mt-3 space-y-1 text-xs text-zinc-500">
             {state.thresholdTests.map((t) => (
               <li key={t.date}>
-                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : t.method === "20min" && t.twentyMin ? `20' a ${formatPace(t.twentyMin.paceSecPerKm)}/km, ${t.twentyMin.avgHr} bpm${t.twentyMin.elevationGainM ? `, D+ ${t.twentyMin.elevationGainM} m` : ""}${t.twentyMin.ill ? ", da malato" : ""} → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km{t.twentyMin?.reliability === "bassa" ? " · provvisorio" : ""}
+                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : t.method === "20min" && t.twentyMin ? `20' a ${formatPace(t.twentyMin.paceSecPerKm)}/km, ${t.twentyMin.avgHr} bpm${t.twentyMin.elevationGainM ? `, D+ ${t.twentyMin.elevationGainM} m` : ""} → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km{t.twentyMin?.reliability === "bassa" ? " · provvisorio" : ""}
               </li>
             ))}
           </ul>
