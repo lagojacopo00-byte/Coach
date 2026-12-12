@@ -80,3 +80,26 @@ describe("test da rifare", () => {
     expect(PLAN_WEEKS[9].sessions.find((x) => x.weekday === "mar")).toMatchObject({ kind: "threshold_test" });
   });
 });
+
+import { setLthr } from "./state";
+import { hrZones } from "./zones";
+
+describe("LTHR a mano", () => {
+  it("sostituisce quella del test, tiene il ritmo di soglia e ricalcola le zone", () => {
+    const r = recordTwentyMinTest(initialState(), { date: today, avgHr: 172, paceSecPerKm: 330 });
+    const s = setLthr(r.state, 172);
+    expect(s.profile.lthr).toBe(172);
+    expect(s.profile.thresholdPaceSecPerKm).toBe(r.recalculation.thresholdPaceSecPerKm);
+    expect(hrZones(172)[4].min).toBe(171);
+  });
+  it("valori assurdi rifiutati", () => {
+    expect(() => setLthr(initialState(), 80)).toThrow(RangeError);
+    expect(() => setLthr(initialState(), 170.5)).toThrow(RangeError);
+  });
+  it("la Z2 è larga almeno 10 bpm a partire da LTHR 160", () => {
+    for (const l of [160, 163, 170, 175]) {
+      const z2 = hrZones(l)[1];
+      expect((z2.max ?? 0) - z2.min).toBeGreaterThanOrEqual(10);
+    }
+  });
+});

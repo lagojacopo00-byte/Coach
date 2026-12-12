@@ -126,6 +126,15 @@ export function recordThresholdTest(
   };
 }
 
+/**
+ * LTHR impostata a mano (es. la conosci dal Garmin o dagli allenamenti): sostituisce quella stimata dal test.
+ * Il ritmo di soglia resta quello del test. Range plausibile 120–220 bpm.
+ */
+export function setLthr(s: AppState, lthr: number): AppState {
+  if (!Number.isInteger(lthr) || lthr < 120 || lthr > 220) throw new RangeError("LTHR non plausibile (intero tra 120 e 220 bpm).");
+  return { ...s, profile: { ...s.profile, lthr } };
+}
+
 /** Elimina un test (es. è andato male): il profilo torna ai valori dell'ultimo test rimasto, o senza zone se non ce ne sono. */
 export function removeThresholdTest(s: AppState, date: IsoDate): AppState {
   const rest = s.thresholdTests.filter((x) => x.date !== date);

@@ -15,6 +15,7 @@ import {
   initialState,
   recordFiveKTest,
   recordHalf,
+  setLthr,
   recordTwentyMinTest,
   removeThresholdTest,
   type AppState,
@@ -160,6 +161,35 @@ function ZonesTable({ lthr, thresholdPace }: { lthr: number; thresholdPace: numb
   );
 }
 
+/** LTHR a mano: se la conosci (Garmin, allenamenti) vale più della stima del test. */
+function LthrEditor({ current }: { current: number }) {
+  const [v, setV] = useState("");
+  const [error, setError] = useState<string>();
+  return (
+    <form
+      className="mt-3 flex items-end gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        try {
+          updateState((s) => setLthr(s, Number(v)));
+          setError(undefined);
+          setV("");
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Valore non valido.");
+        }
+      }}
+    >
+      <div className="flex-1">
+        <Field label="Imposta la LTHR a mano" hint={`Ora ${current} bpm. Le zone si ricalcolano.`}>
+          <input inputMode="numeric" className={inputCls} value={v} onChange={(e) => setV(e.target.value)} placeholder="bpm" />
+        </Field>
+        {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
+      </div>
+      <button type="submit" className={btnSecondary}>Imposta</button>
+    </form>
+  );
+}
+
 function Zones({ state }: { state: AppState }) {
   const p = state.profile;
   if (!p.lthr || !p.thresholdPaceSecPerKm) {
@@ -170,7 +200,8 @@ function Zones({ state }: { state: AppState }) {
   return (
     <Section title="Zone e ritmi" hint={`LTHR ${p.lthr}`}>
         <ZonesTable lthr={p.lthr} thresholdPace={p.thresholdPaceSecPerKm} />
-        <p className="mt-2 text-xs text-zinc-500">Imposta la stessa LTHR sul Garmin per avere le zone giuste sull&apos;orologio. I ritmi sono indicazioni: il talk test resta il criterio per l&apos;easy.</p>
+        <LthrEditor current={p.lthr} />
+        <p className="mt-2 text-xs text-zinc-500">Imposta la stessa LTHR sul Garmin per avere le zone giuste sull&apos;orologio. I ritmi sono indicazioni: il talk test resta il criterio per l&apos;easy. La LTHR del test è una stima: se non sei riuscito a spingere esce troppo bassa.</p>
       </Section>
   );
 }

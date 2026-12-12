@@ -8,10 +8,13 @@ export interface HrZone {
   max?: number;
 }
 
-/** Percentuali di LTHR (schema Friel per la corsa), con Z5 = da soglia in su. */
+/**
+ * Percentuali di LTHR (schema Friel per la corsa), con Z5 = da soglia in su. La Z2 parte dall'81%, più larga
+ * di quella di Friel (85%): 5 battiti sono impossibili da tenere, così l'easy ha circa 12–13 bpm di margine.
+ */
 const ZONE_DEFS: { id: HrZone["id"]; name: string; from: number; to?: number }[] = [
-  { id: "Z1", name: "Recupero", from: 0, to: 0.85 },
-  { id: "Z2", name: "Aerobica (easy)", from: 0.85, to: 0.89 },
+  { id: "Z1", name: "Recupero", from: 0, to: 0.81 },
+  { id: "Z2", name: "Aerobica (easy)", from: 0.81, to: 0.89 },
   { id: "Z3", name: "Tempo / maratona", from: 0.9, to: 0.94 },
   { id: "Z4", name: "Soglia", from: 0.95, to: 0.99 },
   { id: "Z5", name: "VO2max", from: 1.0 },
