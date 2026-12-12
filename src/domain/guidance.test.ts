@@ -14,7 +14,7 @@ describe("guidance", () => {
     const p = applyRecalculation(defaultProfile(), recalcFromThresholdTest({ last20AvgHr: 170, last20PaceSecPerKm: 330 }));
     const h = paceHint(s("easy"), p)!;
     expect(h).toContain("6:30–7:00/km");
-    expect(h).toContain("146–151 bpm");
+    expect(h).toContain("139–151 bpm");
     expect(paceHint(s("threshold"), p)).toContain("FC Z4");
   });
   it("RM al ritmo del piano 5:40", () => {

@@ -13,8 +13,8 @@ describe("zones", () => {
   it("zone da LTHR 170: contigue, senza buchi", () => {
     const z = hrZones(170);
     expect(z.map((x) => x.id)).toEqual(["Z1", "Z2", "Z3", "Z4", "Z5"]);
-    expect(z[0]).toMatchObject({ min: 0, max: 145 });
-    expect(z[1]).toMatchObject({ min: 146, max: 151 });
+    expect(z[0]).toMatchObject({ min: 0, max: 138 });
+    expect(z[1]).toMatchObject({ min: 139, max: 151 });
     expect(z[2]).toMatchObject({ min: 152, max: 160 });
     expect(z[3]).toMatchObject({ min: 161, max: 168 });
     expect(z[4]).toMatchObject({ min: 169 });
