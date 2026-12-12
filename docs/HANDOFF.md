@@ -97,7 +97,7 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 | 0 | 23–29 nov | 45' easy | 30' easy | Trail 25 km easy, salite camminate |
 | 1 | 30 nov – 6 dic | 40' easy (recupero trail) | 40' easy | 14 km easy |
 | 2 | 7–13 dic | **Lun: Test 5 km**; mar 40' easy (dopo il test) | 45' easy | 16 km easy |
-| 3 | 14–20 dic | **Mar 15: test da rifare** (20' a tutta o 5 km; il primo del 9/12 non è riuscito) | 45' + 6 allunghi | 18 km easy |
+| 3 | 14–20 dic | Soglia 4×1000 (rec. 2' trotto), la prima | 45' + 6 allunghi | 18 km easy |
 | 4 | 21–27 dic | Scarico: 40' + 4 allunghi | 35' easy | 14 km easy |
 | 5 | 28 dic – 3 gen | Soglia 4×1500 (rec. 2'30" trotto) | 50' easy | 18 km easy |
 | 6 | 4–10 gen | Soglia 3×8' (rec. 2' trotto) | 50' easy | 20 km, ultimi 4 a RM |
@@ -113,7 +113,7 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 
 **Progressione dei carichi (decisa dal coach):** squat, stacco a gambe tese, bulgari e military salgono a onde: chiuse tutte le serie al massimo delle ripetizioni, la volta dopo più peso, ripetizioni al minimo e una serie in più (fino a 5 serie su squat, stacco e military, 4 sui bulgari). Esempio: 3×5 a 100 kg → 4×3 a 105 kg. Le serie in più arrivano solo se ti alleni con continuità e le gambe non sono cariche (gambe pesanti, dolore a tibie/polpacci, km in crescita rapida, lungo recente, stop R3). Con gambe molto cariche, tapering o qualità dura il martedì non si sale di peso. Scarico (sett. 4 e 9): carichi circa −10% e una serie in meno; dopo lo scarico si riparte dal carico pieno.
 
-**Test da 20' (9/12):** il test si può fare anche sui 20' a tutta. Soglia = ritmo dei 20' +5% (circa ritmo 10 km), LTHR = 95% della FC media. Dislivello: −0,6 s/km per ogni metro di D+ per km; con molto dislivello l'affidabilità è "bassa" (valori provvisori), da confermare con il test 5 km di controllo del 26/1 (sett. 9, scarico). Ogni allenamento (anche palestra) si può segnare non fatto o spostare, anche dai giorni passati (es. il test saltato lunedì che fai mercoledì: lo sposti a oggi, lo segni fatto e importi da Garmin/Strava); solo i giorni già fatti restano bloccati. I km previsti restano sempre quelli del programma di partenza.
+**Test da 20' (9/12):** il test si può fare anche sui 20' a tutta. Soglia = ritmo dei 20' +5% (circa ritmo 10 km), LTHR = 95% della FC media. Dislivello: −0,6 s/km per ogni metro di D+ per km; con molto dislivello l'affidabilità è "bassa" (valori provvisori), da confermare con il test di controllo del 26/1 (non prima: si rifà tra un mesetto almeno) (sett. 9, scarico). Ogni allenamento (anche palestra) si può segnare non fatto o spostare, anche dai giorni passati (es. il test saltato lunedì che fai mercoledì: lo sposti a oggi, lo segni fatto e importi da Garmin/Strava); solo i giorni già fatti restano bloccati. I km previsti restano sempre quelli del programma di partenza.
 
 **Recuperi tra le ripetute:** sempre in trotto lentissimo (~7:30/km), senza fermarti e senza camminare. Il tempo è scritto in ogni seduta (2' sui 1000, 2'30" sui 1500, 3' sui 2000 e sui 2×15').
 

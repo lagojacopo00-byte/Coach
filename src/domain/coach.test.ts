@@ -126,11 +126,11 @@ describe("coach: messaggi", () => {
   });
 
   it("R5: test soglia in arrivo, poi da registrare, poi sparisce", () => {
-    expect(globalAdvice(initialState(), "2026-12-12").find((x) => x.rule === "R5")?.title).toMatch(/3 giorni/);
-    expect(globalAdvice(initialState(), "2026-12-15").find((x) => x.rule === "R5")?.title).toMatch(/Oggi/);
-    expect(globalAdvice(initialState(), "2026-12-17").find((x) => x.rule === "R5")?.level).toBe("warning");
-    const { state } = recordThresholdTest(initialState(), { date: "2026-12-15", last20AvgHr: 172, last20PaceSecPerKm: 330 });
-    expect(globalAdvice(state, "2026-12-17").some((x) => x.rule === "R5")).toBe(false);
+    expect(globalAdvice(initialState(), "2027-01-23").find((x) => x.rule === "R5")?.title).toMatch(/3 giorni/);
+    expect(globalAdvice(initialState(), "2027-01-26").find((x) => x.rule === "R5")?.title).toMatch(/Oggi/);
+    expect(globalAdvice(initialState(), "2027-01-28").find((x) => x.rule === "R5")?.level).toBe("warning");
+    const { state } = recordThresholdTest(initialState(), { date: "2027-01-26", last20AvgHr: 172, last20PaceSecPerKm: 330 });
+    expect(globalAdvice(state, "2027-01-28").some((x) => x.rule === "R5")).toBe(false);
   });
 
   it("R5: dopo il test il passo easy per le stime segue il profilo", () => {
@@ -147,10 +147,10 @@ describe("coach: messaggi", () => {
   });
 
   it("test soglia a gambe pesanti: avviso invece di sostituzione", () => {
-    const s = addCheckIn(initialState(), { date: "2026-12-15", pain: 0, heavyLegs: true });
-    const a = adviceForWeek(PLAN_WEEKS[3], s, "2026-12-15");
+    const s = addCheckIn(initialState(), { date: "2027-01-26", pain: 0, heavyLegs: true });
+    const a = adviceForWeek(PLAN_WEEKS[9], s, "2027-01-26");
     expect(a.some((x) => /spostarlo/.test(x.title))).toBe(true);
-    expect(kindOn(s, PLAN_WEEKS[3], "mar")).toBe("threshold_test");
+    expect(kindOn(s, PLAN_WEEKS[9], "mar")).toBe("threshold_test");
   });
 });
 
