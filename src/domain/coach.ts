@@ -228,7 +228,8 @@ export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
   const stop = stopStatus(state);
   if (stop.active) out.push(tibiaStopAdvice());
 
-  const testDay = "2026-12-15";
+  // Il test si rifà con calma: quello di controllo è nella settimana 9 (scarico), martedì 26/1.
+  const testDay = "2027-01-26";
   if (state.thresholdTests.length === 0) {
     const d = diffDays(today, testDay);
     if (d >= 0 && d <= 7) {

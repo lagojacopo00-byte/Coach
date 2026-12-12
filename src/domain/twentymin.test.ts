@@ -74,9 +74,9 @@ describe("test da rifare", () => {
     expect(none.profile.thresholdPaceSecPerKm).toBeUndefined();
     expect(removeThresholdTest(none, "2026-12-01")).toBe(none);
   });
-  it("martedì 15/12 c'è il nuovo test (20' o 5 km) al posto della prima soglia", () => {
-    const t = PLAN_WEEKS[3].sessions.find((x) => x.weekday === "mar")!;
-    expect(t.kind).toBe("threshold_test");
-    expect(t.description).toMatch(/20' a tutta oppure 5 km/);
+  it("il test di controllo è nella settimana 9 (scarico), tra un mesetto e mezzo: niente test la prossima settimana", () => {
+    expect(PLAN_WEEKS[3].sessions.some((x) => x.kind === "threshold_test")).toBe(false);
+    expect(PLAN_WEEKS[3].sessions.find((x) => x.weekday === "mar")?.description).toMatch(/4×1000/);
+    expect(PLAN_WEEKS[9].sessions.find((x) => x.weekday === "mar")).toMatchObject({ kind: "threshold_test" });
   });
 });
