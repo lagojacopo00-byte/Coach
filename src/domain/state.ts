@@ -126,6 +126,22 @@ export function recordThresholdTest(
   };
 }
 
+/** Elimina un test (es. è andato male): il profilo torna ai valori dell'ultimo test rimasto, o senza zone se non ce ne sono. */
+export function removeThresholdTest(s: AppState, date: IsoDate): AppState {
+  const rest = s.thresholdTests.filter((x) => x.date !== date);
+  if (rest.length === s.thresholdTests.length) return s;
+  const last = rest[rest.length - 1];
+  const profile = last
+    ? applyRecalculation(s.profile, recalcFromThresholdTest(last))
+    : (() => {
+        const clean: Profile = { ...s.profile };
+        delete clean.lthr;
+        delete clean.thresholdPaceSecPerKm;
+        return clean;
+      })();
+  return { ...s, profile, thresholdTests: rest };
+}
+
 /** R5 col test sui 5 km: stima soglia e LTHR da tempo e FC media, aggiorna profilo e storico. */
 export function recordFiveKTest(
   s: AppState,

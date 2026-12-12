@@ -16,6 +16,7 @@ import {
   recordFiveKTest,
   recordHalf,
   recordTwentyMinTest,
+  removeThresholdTest,
   type AppState,
 } from "../domain/state";
 import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
@@ -137,29 +138,38 @@ function Onboarding({ state, today }: { state: AppState; today: string }) {
   );
 }
 
+/** Zone FC e ritmi a partire da LTHR e ritmo di soglia. */
+function ZonesTable({ lthr, thresholdPace }: { lthr: number; thresholdPace: number }) {
+  const z = hrZones(lthr);
+  const e = easyPaceRange(thresholdPace);
+  const t = thresholdPaceRange(thresholdPace);
+  return (
+    <>
+      <table className="w-full text-sm">
+        <tbody>
+          {z.map((x) => (
+            <tr key={x.id} className="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
+              <td className="py-1 font-semibold">{x.id}</td><td>{x.name}</td>
+              <td className="text-right">{x.max ? `${x.min}–${x.max}` : `≥${x.min}`} bpm</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-sm">LTHR <b>{lthr}</b> bpm · Easy: <b>{formatPace(e.fast)}–{formatPace(e.slow)}</b>/km · Soglia: <b>{formatPace(t.fast)}–{formatPace(t.slow)}</b>/km (centro {formatPace(thresholdPace)}) · RM: <b>5:40</b>/km</p>
+    </>
+  );
+}
+
 function Zones({ state }: { state: AppState }) {
   const p = state.profile;
   if (!p.lthr || !p.thresholdPaceSecPerKm) {
     return (
-      <Section title="Zone e ritmi"><p className="text-sm">Dopo il test sui 5 km (lun 7 dicembre) inserisci il risultato (sezione «Test 5 km»): l&apos;app stima soglia e zone FC e ricalcola i ritmi. Fino ad allora si corre a sensazione (talk test).</p></Section>
+      <Section title="Zone e ritmi"><p className="text-sm">Dopo il test (20&apos; o 5 km) inserisci il risultato nella sezione «Test»: l&apos;app stima soglia e zone FC e ricalcola i ritmi. Fino ad allora si corre a sensazione (talk test).</p></Section>
     );
   }
-  const z = hrZones(p.lthr);
-  const e = easyPaceRange(p.thresholdPaceSecPerKm);
-  const t = thresholdPaceRange(p.thresholdPaceSecPerKm);
   return (
     <Section title="Zone e ritmi" hint={`LTHR ${p.lthr}`}>
-        <table className="w-full text-sm">
-          <tbody>
-            {z.map((x) => (
-              <tr key={x.id} className="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
-                <td className="py-1 font-semibold">{x.id}</td><td>{x.name}</td>
-                <td className="text-right">{x.max ? `${x.min}–${x.max}` : `≥${x.min}`} bpm</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-3 text-sm">Easy: <b>{formatPace(e.fast)}–{formatPace(e.slow)}</b>/km · Soglia: <b>{formatPace(t.fast)}–{formatPace(t.slow)}</b>/km · RM: <b>5:40</b>/km</p>
+        <ZonesTable lthr={p.lthr} thresholdPace={p.thresholdPaceSecPerKm} />
         <p className="mt-2 text-xs text-zinc-500">Imposta la stessa LTHR sul Garmin per avere le zone giuste sull&apos;orologio. I ritmi sono indicazioni: il talk test resta il criterio per l&apos;easy.</p>
       </Section>
   );
@@ -173,6 +183,7 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
   const [gain, setGain] = useState("");
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
+  const [result, setResult] = useState<{ lthr: number; pace: number } | undefined>();
 
   function save() {
     try {
@@ -184,6 +195,7 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
           const r = recordFiveKTest(s, { date, timeSec, avgHr: Number(hr) });
           const five = Math.round(timeSec / 5);
           msg = `5 km a ${formatPace(five)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km. Metti la stessa LTHR sul Garmin.`;
+          setResult({ lthr: r.recalculation.lthr, pace: r.recalculation.thresholdPaceSecPerKm });
           return r.state;
         });
       } else {
@@ -192,6 +204,7 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
         updateState((s) => {
           const r = recordTwentyMinTest(s, { date, paceSecPerKm: paceSec, avgHr: Number(hr), ...(gain.trim() ? { elevationGainM: Number(gain.replace(",", ".")) } : {}) });
           msg = `20' a ${formatPace(paceSec)}/km. Stima: soglia ${formatPace(r.recalculation.thresholdPaceSecPerKm)}/km · LTHR ${r.recalculation.lthr} bpm · easy ${formatPace(r.recalculation.easy.fast)}–${formatPace(r.recalculation.easy.slow)}/km.${r.notes.length > 0 ? ` Correzioni: ${r.notes.join("; ")}.` : ""}${r.reliability === "bassa" ? " Affidabilità bassa: valori provvisori, da confermare con un test di controllo (5 km, settimana 9)." : ""}`;
+          setResult({ lthr: r.recalculation.lthr, pace: r.recalculation.thresholdPaceSecPerKm });
           return r.state;
         });
       }
@@ -232,7 +245,12 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
           ) : null}
           {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
           <button type="submit" className={`${btnPrimary} w-full`}>Ricalcola zone e ritmi</button>
-          {done ? <p className="rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">{done}</p> : null}
+          {done ? (
+            <div className="rounded-xl bg-emerald-50 p-3 text-sm dark:bg-emerald-950/40">
+              <p>{done}</p>
+              {result ? <div className="mt-3"><ZonesTable lthr={result.lthr} thresholdPace={result.pace} /></div> : null}
+            </div>
+          ) : null}
         </form>
         <p className="mt-3 text-xs text-zinc-500">
           {method === "5k"
@@ -243,7 +261,8 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
           <ul className="mt-3 space-y-1 text-xs text-zinc-500">
             {state.thresholdTests.map((t) => (
               <li key={t.date}>
-                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : t.method === "20min" && t.twentyMin ? `20' a ${formatPace(t.twentyMin.paceSecPerKm)}/km, ${t.twentyMin.avgHr} bpm${t.twentyMin.elevationGainM ? `, D+ ${t.twentyMin.elevationGainM} m` : ""} → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km{t.twentyMin?.reliability === "bassa" ? " · provvisorio" : ""}
+                {shortDate(t.date)}: {t.method === "5k" && t.fiveKTimeSec ? `5 km in ${formatDuration(t.fiveKTimeSec)}, ${t.fiveKAvgHr} bpm → ` : t.method === "20min" && t.twentyMin ? `20' a ${formatPace(t.twentyMin.paceSecPerKm)}/km, ${t.twentyMin.avgHr} bpm${t.twentyMin.elevationGainM ? `, D+ ${t.twentyMin.elevationGainM} m` : ""} → ` : ""}LTHR {t.last20AvgHr} bpm · soglia {formatPace(t.last20PaceSecPerKm)}/km{t.twentyMin?.reliability === "bassa" ? " · provvisorio" : ""}{" "}
+                <button type="button" className="font-semibold text-red-600" onClick={() => { if (window.confirm("Eliminare questo test? Zone e ritmi tornano a quelli del test precedente.")) { updateState((st) => removeThresholdTest(st, t.date)); setDone(undefined); setResult(undefined); } }}>Elimina</button>
               </li>
             ))}
           </ul>

@@ -214,7 +214,7 @@ export function adviceForWeek(base: Week, state: AppState, today: IsoDate): Advi
       out.push({
         rule: "R2",
         level: "warning",
-        title: "Test 5 km: valuta di spostarlo",
+        title: "Test: valuta di spostarlo",
         message: "Con gambe pesanti o tibie doloranti il test non è affidabile (serve riposo da 48h). Spostalo di 1–2 giorni.",
       });
     }
@@ -228,21 +228,21 @@ export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
   const stop = stopStatus(state);
   if (stop.active) out.push(tibiaStopAdvice());
 
-  const testDay = "2026-12-07";
+  const testDay = "2026-12-15";
   if (state.thresholdTests.length === 0) {
     const d = diffDays(today, testDay);
     if (d >= 0 && d <= 7) {
       out.push({
         rule: "R5",
         level: "info",
-        title: d === 0 ? "Oggi: test 5 km" : `Test 5 km tra ${d} giorni`,
-        message: "Dopo il test inserisci tempo e FC media del 5 km: l'app stima soglia e zone e ricalcola i ritmi.",
+        title: d === 0 ? "Oggi: test di soglia" : `Test di soglia tra ${d} giorni`,
+        message: "Dopo il test (20' o 5 km) inserisci ritmo e FC media in Profilo → Test: l'app stima soglia e zone e ricalcola i ritmi.",
       });
     } else if (d < 0) {
       out.push({
         rule: "R5",
         level: "warning",
-        title: "Test 5 km da registrare",
+        title: "Test da registrare",
         message: "Inserisci il risultato del test (Profilo → Test: 5 km oppure 20 minuti) per ricalcolare zone e ritmi.",
       });
     }

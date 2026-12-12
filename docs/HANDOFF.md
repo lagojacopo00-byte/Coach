@@ -97,7 +97,7 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 | 0 | 23–29 nov | 45' easy | 30' easy | Trail 25 km easy, salite camminate |
 | 1 | 30 nov – 6 dic | 40' easy (recupero trail) | 40' easy | 14 km easy |
 | 2 | 7–13 dic | **Lun: Test 5 km**; mar 40' easy (dopo il test) | 45' easy | 16 km easy |
-| 3 | 14–20 dic | Soglia 4×1000 (rec. 2' trotto), la prima dopo il test | 45' + 6 allunghi | 18 km easy |
+| 3 | 14–20 dic | **Mar 15: test da rifare** (20' a tutta o 5 km; il primo del 9/12 non è riuscito) | 45' + 6 allunghi | 18 km easy |
 | 4 | 21–27 dic | Scarico: 40' + 4 allunghi | 35' easy | 14 km easy |
 | 5 | 28 dic – 3 gen | Soglia 4×1500 (rec. 2'30" trotto) | 50' easy | 18 km easy |
 | 6 | 4–10 gen | Soglia 3×8' (rec. 2' trotto) | 50' easy | 20 km, ultimi 4 a RM |

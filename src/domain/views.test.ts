@@ -56,8 +56,8 @@ describe("views", () => {
   });
 
   it("oggi con gambe pesanti il martedì delle ripetute: seduta cambiata e segnalata", () => {
-    const s = addCheckIn(initialState(), { date: "2026-12-15", pain: 0, heavyLegs: true });
-    const v = todayView(s, "2026-12-15");
+    const s = addCheckIn(initialState(), { date: "2026-12-29", pain: 0, heavyLegs: true });
+    const v = todayView(s, "2026-12-29");
     expect(v.todaySession?.kind).toBe("easy");
     expect(v.adjusted).toBe(true);
     expect(v.advices.some((a) => a.rule === "R2")).toBe(true);
