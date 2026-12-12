@@ -57,3 +57,26 @@ describe("allenamento non fatto, anche in palestra", () => {
     expect(weekView(s, W2, today).plannedKm).toBe(base);
   });
 });
+
+import { removeThresholdTest, recordFiveKTest } from "./state";
+
+describe("test da rifare", () => {
+  it("il primo test si elimina: il profilo torna al test precedente o senza zone", () => {
+    const a = recordFiveKTest(initialState(), { date: "2026-12-01", timeSec: 1500, avgHr: 170 });
+    const b = recordTwentyMinTest(a.state, { date: today, avgHr: 150, paceSecPerKm: 360 });
+    expect(b.state.profile.lthr).toBe(b.recalculation.lthr);
+    const back = removeThresholdTest(b.state, today);
+    expect(back.thresholdTests).toHaveLength(1);
+    expect(back.profile.lthr).toBe(a.recalculation.lthr);
+    expect(back.profile.thresholdPaceSecPerKm).toBe(a.recalculation.thresholdPaceSecPerKm);
+    const none = removeThresholdTest(back, "2026-12-01");
+    expect(none.profile.lthr).toBeUndefined();
+    expect(none.profile.thresholdPaceSecPerKm).toBeUndefined();
+    expect(removeThresholdTest(none, "2026-12-01")).toBe(none);
+  });
+  it("martedì 15/12 c'è il nuovo test (20' o 5 km) al posto della prima soglia", () => {
+    const t = PLAN_WEEKS[3].sessions.find((x) => x.weekday === "mar")!;
+    expect(t.kind).toBe("threshold_test");
+    expect(t.description).toMatch(/20' a tutta oppure 5 km/);
+  });
+});

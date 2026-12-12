@@ -102,7 +102,18 @@ export const PLAN_WEEKS: readonly Week[] = [
       km: 5,
     },
   }),
-  week(3, intervals("4×1000", "2'", 51, "Prima soglia dopo il test. "), easy(45, "45' easy + 6 allunghi"), longEasy(18)),
+  // Il primo test (9/12, da malato e con dislivello) non è riuscito: si rifà martedì 15/12 al posto della prima soglia.
+  week(
+    3,
+    {
+      kind: "threshold_test",
+      description:
+        "Test di soglia da rifare (il primo non è riuscito): 20' a tutta oppure 5 km, in piano, scegli tu. 15' di riscaldamento, parti controllato e spingi davvero, 10' di defaticamento. Poi inserisci il risultato in Profilo → Test",
+      durationMin: 50,
+    },
+    easy(45, "45' easy + 6 allunghi"),
+    longEasy(18),
+  ),
   week(4, easy(40, "Scarico: 40' easy + 4 allunghi"), easy(35), longEasy(14)),
   week(5, intervals("4×1500", "2'30\"", 63), easy(50), longEasy(18)),
   week(6, threshold(`Soglia 3×8', recupero 2' ${REC}. ${WARM}`), easy(50), {

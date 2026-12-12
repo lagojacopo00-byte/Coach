@@ -22,7 +22,7 @@ import {
 } from "./rules";
 import type { CheckIn, Profile, Session } from "./types";
 
-const hills = PLAN_WEEKS[3].sessions.find((s) => s.weekday === "mar")!; // 4×1000
+const hills = PLAN_WEEKS[5].sessions.find((s) => s.weekday === "mar")!; // 4×1500
 const easy: Session = { weekday: "gio", kind: "easy", description: "45' easy", durationMin: 45 };
 const ci = (over: Partial<CheckIn>): CheckIn => ({ date: "2026-12-08", pain: 0, ...over });
 
