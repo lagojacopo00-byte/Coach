@@ -82,3 +82,10 @@ export const IconDumbbell = ({ className }: IconProps) => (
     <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
   </Svg>
 );
+
+export const IconStretch = ({ className }: IconProps) => (
+  <Svg className={className}>
+    <circle cx="12" cy="5" r="2" />
+    <path d="M12 8v6M12 10l-5-2M12 10l5-2M12 14l-3 6M12 14l3 6" />
+  </Svg>
+);
