@@ -68,20 +68,20 @@ describe("plan.seed", () => {
     expect(PLAN_WEEKS.filter((w) => w.deload).map((w) => w.index)).toEqual([4, 9]);
   });
 
-  it("le sedute sono in ordine di giorno, senza duplicati, e le corse sono mar/gio/dom (più il test 5 km del lunedì 7/12)", () => {
+  it("le sedute sono in ordine di giorno, senza duplicati, e le corse sono mar/gio/dom (più il test del lunedì 7/12; dalla settimana 5 anche il lunedì)", () => {
     for (const w of PLAN_WEEKS) {
       const order = w.sessions.map((s) => WEEKDAYS.indexOf(s.weekday));
       expect(order).toEqual([...order].sort((a, b) => a - b));
       expect(new Set(order).size).toBe(order.length);
       const runs = w.sessions.filter((s) => !["gym", "rest", "bike"].includes(s.kind));
-      expect(runs.map((s) => s.weekday)).toEqual(w.index === 2 ? ["lun", "mar", "gio", "dom"] : ["mar", "gio", "dom"]);
+      expect(runs.map((s) => s.weekday)).toEqual(w.index === 2 || (w.index >= 5 && w.index <= 14) ? ["lun", "mar", "gio", "dom"] : ["mar", "gio", "dom"]);
     }
   });
 
-  it("palestra lun/mer in tutte le settimane tranne gara e settimana del test (solo mer)", () => {
+  it("palestra lun/mer fino alla 4, mer/ven dalla 5 alla 14, nessuna in gara, solo mer nella settimana del test", () => {
     for (const w of PLAN_WEEKS) {
       const gym = w.sessions.filter((s) => s.kind === "gym").map((s) => s.weekday);
-      expect(gym).toEqual(w.index === 15 ? [] : w.index === 2 ? ["mer"] : ["lun", "mer"]);
+      expect(gym).toEqual(w.index === 15 ? [] : w.index === 2 ? ["mer"] : w.index >= 5 ? ["mer", "ven"] : ["lun", "mer"]);
     }
   });
 

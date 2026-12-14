@@ -52,6 +52,8 @@ export interface Session {
   hard?: boolean;
   /** Easy abbinata alla palestra (tapis roulant): una corsa in più quel giorno. */
   easyAddon?: { durationMin: number };
+  /** Palestra: quale allenamento della scheda (A o B). Dalla settimana 5 sono mer (A) e ven (B). */
+  workoutId?: string;
 }
 
 export interface Week {
@@ -80,6 +82,8 @@ export interface Run {
   durationSec: number;
   avgPaceSecPerKm?: number;
   avgHr?: number;
+  /** % del tempo passato in Z2 (dal Garmin), 0–100. */
+  z2Pct?: number;
   elevationGainM?: number;
   feeling?: RunFeeling;
   /** Dolore 0–10. */
@@ -122,7 +126,7 @@ export interface CheckIn {
   heavyLegs?: boolean;
 }
 
-export const RULE_IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"] as const;
+export const RULE_IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7"] as const;
 export type RuleId = (typeof RULE_IDS)[number];
 
 export type AdviceLevel = "info" | "warning" | "stop";

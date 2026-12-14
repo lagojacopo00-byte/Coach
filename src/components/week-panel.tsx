@@ -1,3 +1,4 @@
+import { zone2Share } from "../domain/extras";
 import { PLAN_WEEKS } from "../domain/plan.seed";
 import { shortDate } from "../domain/guidance";
 import type { AppState } from "../domain/state";
@@ -15,6 +16,7 @@ export function WeekPanel({ week, state, today }: { week: Week; state: AppState;
   const prev = week.index > 0 ? PLAN_WEEKS[week.index - 1] : undefined;
   const previousKm = prev ? actualWeekKm(state.runs, prev) : undefined;
   const change = previousKm !== undefined ? changePct(previousKm, v.actualKm) : undefined;
+  const z2 = zone2Share(runs, state.profile.lthr);
   const feelings = FEELING_ORDER.map((k) => [k, runs.filter((r) => r.feeling === k).length] as const).filter(([, n]) => n > 0);
   const skipped = v.summary.statuses.filter((s) => s.state === "skipped" || s.state === "missed").length;
 
@@ -31,6 +33,7 @@ export function WeekPanel({ week, state, today }: { week: Week; state: AppState;
         <p className="mt-1 text-sm">
           Dolori: {v.summary.painRuns.length === 0 ? "nessuno segnalato" : v.summary.painRuns.map((r) => `${shortDate(r.date)} ${r.pain}/10${r.painLocation ? ` ${r.painLocation}` : ""}`).join("; ")}.
         </p>
+        {z2 ? <p className="mt-1 text-sm">Tempo in Z2: <span className="font-semibold">{z2.pct}%</span>{z2.measured === 0 ? " (stima dalla FC media)" : z2.estimated > 0 ? " (in parte stimato dalla FC)" : ""}.</p> : null}
         {skipped > 0 ? <p className="mt-1 text-sm">Sedute non fatte: {skipped}. Non si recuperano.</p> : null}
         {v.summary.extraRuns.length > 0 ? <p className="mt-1 text-sm text-zinc-500">Corse extra: {v.summary.extraRuns.map((r) => (r.km > 0 ? `${shortDate(r.date)} ${r.km.toFixed(1).replace(".", ",")} km` : shortDate(r.date))).join(", ")}.</p> : null}
       </Card>

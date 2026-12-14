@@ -9,7 +9,7 @@ Piano originale (documento, fonte di verità al 22/11/2026): https://claude.ai/a
 ## 1. Cosa deve fare l'app
 
 Uso: **ogni domenica sera** Jacopo apre l'app e vede:
-1. **La settimana che arriva**: le 3 corse (con descrizione, ritmi e durata), le 2 sedute di palestra e i giorni di riposo.
+1. **La settimana che arriva**: le corse (3 fino alla settimana 4, 4 dalla 5: con descrizione, ritmi e durata), le 2 sedute di palestra e i giorni di riposo.
 2. **Gli "elementi da fare" della settimana**: cose da procurarsi o sistemare piano piano (es. prenotare la visita medica, comprare i gel, iscriversi alla gara, scaricare l'app Runcard), sotto forma di checklist.
 3. **Il riepilogo della settimana appena finita**: corse fatte rispetto a quelle pianificate, km, sensazioni e dolori.
 

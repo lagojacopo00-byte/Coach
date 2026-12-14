@@ -1,5 +1,6 @@
 "use client";
 
+import { zone2Share, type Zone2Share } from "../domain/extras";
 import { useState } from "react";
 import { fetchGarminActivities, garminErrorText } from "../data/garmin-client";
 import { errorText, fetchStravaActivities } from "../data/strava-client";
@@ -38,6 +39,8 @@ function Content({ state, today }: { state: AppState; today: string }) {
   const thisWeekKm = cur ? (trend[cur.index]?.actualKm ?? 0) : 0;
   const thisWeekPlanned = cur ? (trend[cur.index]?.plannedKm ?? 0) : 0;
   const insights = kmInsights(stats);
+  const z2Week = cur ? zone2Share(state.runs.filter((r) => r.date >= cur.start && r.date <= cur.end), state.profile.lthr) : undefined;
+  const z2All = zone2Share(state.runs, state.profile.lthr);
 
   return (
     <>
@@ -86,7 +89,7 @@ function Content({ state, today }: { state: AppState; today: string }) {
         </div>
       )}
 
-      <Curiosities stats={stats} />
+      <Curiosities stats={stats} z2Week={z2Week} z2All={z2All} />
 
       {editing ? (
         <Sheet title={`Corsa del ${shortDate(editing.date)}`} onClose={() => setEditing(undefined)}>
@@ -151,12 +154,15 @@ function RunRow({ run, onOpen }: { run: Run; onOpen: () => void }) {
   );
 }
 
-function Curiosities({ stats: s }: { stats: RunStats }) {
+function Curiosities({ stats: s, z2Week, z2All }: { stats: RunStats; z2Week?: Zone2Share; z2All?: Zone2Share }) {
   const tiles: { label: string; value: string; sub?: string }[] = [];
   if (s.longest) tiles.push({ label: "Corsa più lunga", value: km1(s.longest.km), sub: shortDate(s.longest.date) });
   if (s.bestWeek) tiles.push({ label: "Settimana migliore", value: km1(s.bestWeek.km), sub: `settimana ${s.bestWeek.index}` });
   if (s.avgPaceSecPerKm) tiles.push({ label: "Passo medio", value: `${formatPaceOrDash(s.avgPaceSecPerKm)}/km`, sub: "su tutte le corse" });
   if (s.easyAvgHr) tiles.push({ label: "FC media negli easy", value: `${s.easyAvgHr} bpm`, sub: `${s.easyHrCount} ${s.easyHrCount === 1 ? "corsa" : "corse"} con FC` });
+  const z2Sub = (z: Zone2Share) => (z.measured === 0 ? "stima dalla FC media" : z.estimated > 0 ? "in parte stimato" : "dal Garmin");
+  if (z2Week) tiles.push({ label: "Tempo in Z2, questa settimana", value: `${z2Week.pct}%`, sub: z2Sub(z2Week) });
+  if (z2All) tiles.push({ label: "Tempo in Z2, totale", value: `${z2All.pct}%`, sub: z2Sub(z2All) });
   if (s.totalElevationM > 0) tiles.push({ label: "Dislivello totale", value: `${Math.round(s.totalElevationM)} m` });
   if (s.monthKm > 0) tiles.push({ label: "Questo mese", value: km1(s.monthKm) });
   if (s.daysSinceLast !== undefined) tiles.push({ label: "Dall'ultima corsa", value: s.daysSinceLast === 0 ? "oggi" : `${s.daysSinceLast} ${s.daysSinceLast === 1 ? "giorno" : "giorni"}` });

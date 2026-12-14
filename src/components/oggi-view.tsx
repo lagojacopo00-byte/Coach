@@ -105,7 +105,7 @@ export function OggiView() {
                   items={statuses.map((s) => ({
                     date: s.date,
                     movable: s.session.kind !== "rest" && !isDone(s),
-                    content: <DayRow status={s} done={isDone(s)} adjusted={adjustmentOn(s.date) !== undefined && adjustmentOn(s.date)?.rule !== "R8"} onOpen={() => setOpen(s.date)} />,
+                    content: <DayRow status={s} done={isDone(s)} adjusted={adjustmentOn(s.date) !== undefined} onOpen={() => setOpen(s.date)} />,
                   }))}
                   onBlocked={(date) => setNote({ text: statuses.find((x) => x.date === date)?.session.kind === "rest" ? "Il riposo non si sposta: sposta l'allenamento che vuoi mettere al suo posto." : "Questo giorno è già fatto: non si sposta." })}
                   onMove={(from, to) => {
@@ -141,7 +141,6 @@ export function OggiView() {
                     </button>
                   </p>
                 ) : null}
-                {v.extraEasyNote ? <p className="mt-2 px-1 text-sm text-zinc-600 dark:text-zinc-400">Easy facoltativa non attiva: {v.extraEasyNote}</p> : null}
               </>
             ) : (
               <Card>

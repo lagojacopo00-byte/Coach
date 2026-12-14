@@ -36,7 +36,7 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Griglia Settimane (righe = settimane, colonne = giorni, colori per tipo) con andamento carico/lungo
 - [x] Oggi = allenamento del giorno + Fatto/Non fatto/sensazioni; via countdown, fasi e vista Domenica
 - [x] Icone al posto delle emoji, nuovo logo
-- [x] R8: easy facoltativa del venerdì dalla sett. 5 (mai in scarico, mezza e ultime due settimane), solo se dolore <3/10 a tibie/polpacci (21 gg), niente gambe pesanti (14 gg), nessuno stop R3 e +10% rispettato
+- [x] ~~R8~~ (sostituita dalla 4ª corsa fissa del lunedì dalla sett. 5): easy facoltativa del venerdì dalla sett. 5 (mai in scarico, mezza e ultime due settimane), solo se dolore <3/10 a tibie/polpacci (21 gg), niente gambe pesanti (14 gg), nessuno stop R3 e +10% rispettato
 - [x] Palestra: scheda modificabile, log pesi/ripetizioni, progressione, storico e progressi
 - [x] Scheda palestra concordata: due full body (A lun, B mer), gambe spezzate, prevenzione tibie/polpacci; scarico/tapering/qualità dura dosano le serie
 - [x] Palestra: serie decise dal coach (volume +1 su panca, tirata e alzate dalla sett. 5, solo con continuità), carico copiato su tutte le serie, salvataggio a ogni modifica con ripresa dell'allenamento
@@ -62,3 +62,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 
 - [x] Sposta i giorni della settimana e via i titoli delle pagine
 - [x] Martedì a ripetute di soglia (4×1000, 5×1000, 4×1500, 5×1500, 3×2000) al posto delle salite brevi; test sui 5 km (lun 7/12) con stima di soglia e LTHR; easy abbinabile a un giorno di palestra (tapis roulant)
+- [x] 4 corse a settimana dalla sett. 5 (lun easy 35', mar soglia, mer pesi A, gio easy, ven pesi B, sab riposo, dom lungo; scarico e tapering con easy da 30'); extra del giorno (pesi, EMOM calisthenics, altro) aggiungibili a qualsiasi giorno; EMOM calisthenics con proposta di progressione; allenamenti personalizzati con dati liberi; % tempo in Z2 (dato Garmin o stima dalla FC) in report settimanale e Corse
