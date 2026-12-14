@@ -83,7 +83,7 @@ describe("trendSeries", () => {
     expect(t[0].longActualKm).toBe(25);
     expect(t[0].actualKm).toBe(25);
     expect(t[1].actualKm).toBe(0);
-    expect(t[13].longPlannedKm).toBe(32);
+    expect(t[12].longPlannedKm).toBe(32);
     expect(t[4].deload).toBe(true);
   });
   it("con lo stop R3 il pianificato scende (bici al posto delle corse)", () => {

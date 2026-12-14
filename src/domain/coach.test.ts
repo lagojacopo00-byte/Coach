@@ -138,11 +138,11 @@ describe("coach: messaggi", () => {
     expect(easyPaceOf(state.profile)).toBe(405);
   });
 
-  it("R7: mezza registrata oltre 1:54 → proposta; non registrata dopo il 14/02 → promemoria", () => {
-    const s = recordHalf(initialState(), { date: "2027-02-14", timeSec: 118 * 60 });
-    expect(globalAdvice(s, "2027-02-15").find((x) => x.rule === "R7")?.level).toBe("warning");
-    expect(globalAdvice(initialState(), "2027-02-16").find((x) => x.rule === "R7")?.title).toMatch(/da registrare/);
-    expect(globalAdvice(initialState(), "2027-02-10").some((x) => x.rule === "R7")).toBe(false);
+  it("R7: mezza registrata oltre 1:54 → proposta; non registrata dopo il 28/02 → promemoria", () => {
+    const s = recordHalf(initialState(), { date: "2027-02-28", timeSec: 118 * 60 });
+    expect(globalAdvice(s, "2027-03-01").find((x) => x.rule === "R7")?.level).toBe("warning");
+    expect(globalAdvice(initialState(), "2027-03-02").find((x) => x.rule === "R7")?.title).toMatch(/da registrare/);
+    expect(globalAdvice(initialState(), "2027-02-24").some((x) => x.rule === "R7")).toBe(false);
   });
 
   it("test soglia a gambe pesanti: avviso invece di sostituzione", () => {

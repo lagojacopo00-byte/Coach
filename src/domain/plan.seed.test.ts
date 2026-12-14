@@ -35,10 +35,10 @@ describe("plan.seed", () => {
     expect(PLAN_WEEKS.filter((w) => w.sessions.some((s) => s.kind === "race"))).toHaveLength(1);
   });
 
-  it("la mezza di prova è la domenica 14/02 (sett. 11) e il test 5 km il lunedì 7/12 (sett. 2)", () => {
-    const half = PLAN_WEEKS[11].sessions.find((s) => s.kind === "half_test");
+  it("la Roma-Ostia (mezza di prova) è la domenica 28/02 (sett. 13) e il test 5 km il lunedì 7/12 (sett. 2)", () => {
+    const half = PLAN_WEEKS[13].sessions.find((s) => s.kind === "half_test");
     expect(half?.weekday).toBe("dom");
-    expect(PLAN_WEEKS[11].end).toBe("2027-02-14");
+    expect(PLAN_WEEKS[13].end).toBe("2027-02-28");
     const test = PLAN_WEEKS[2].sessions.find((s) => s.kind === "threshold_test");
     expect(test?.weekday).toBe("lun");
     expect(test?.km).toBe(5);
@@ -87,7 +87,7 @@ describe("plan.seed", () => {
 
   it("i lunghi seguono il piano (HANDOFF §4)", () => {
     const longKm = PLAN_WEEKS.map((w) => w.sessions.find((s) => s.weekday === "dom")?.km);
-    expect(longKm).toEqual([25, 14, 16, 18, 14, 18, 20, 22, 24, 16, 26, 21.1, 28, 32, 20, 42.195]);
+    expect(longKm).toEqual([25, 14, 16, 18, 14, 18, 20, 22, 24, 16, 26, 24, 32, 21.1, 20, 42.195]);
   });
 
   it("i km a ritmo maratona non superano la distanza della seduta", () => {

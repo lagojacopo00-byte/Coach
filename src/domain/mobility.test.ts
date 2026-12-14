@@ -16,3 +16,15 @@ describe("mobilità", () => {
       for (const s of r.steps) for (const n of [0, 1]) expect(existsSync(`public/mobility/${s.pose}/${n}.jpg`), `${s.pose}/${n}`).toBe(true);
   });
 });
+
+import { schedule, totalSeconds } from "./mobility";
+describe("cronoprogramma", () => {
+  it("10\" di preparazione prima di ogni esercizio, poi la tenuta (doppia se per lato)", () => {
+    const r = MOBILITY_ROUTINES[0];
+    const s = schedule(r);
+    expect(s[0]).toMatchObject({ stepIndex: 0, side: "destro", from: 10, to: 70 });
+    expect(s[1]).toMatchObject({ stepIndex: 0, side: "sinistro", from: 70, to: 130 });
+    expect(s[2]).toMatchObject({ stepIndex: 1, from: 140, to: 230 });
+    expect(totalSeconds(r)).toBe(s.at(-1)!.to);
+  });
+});

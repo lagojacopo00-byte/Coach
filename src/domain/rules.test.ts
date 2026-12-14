@@ -182,9 +182,9 @@ describe("R8 easy facoltativa del venerdì", () => {
   it("non prima della settimana 5", () => {
     expect(extraEasyStatus({ ...ok, weekIndex: 4 }).eligible).toBe(false);
   });
-  it("mai in scarico, mezza e tapering (9, 11, 14, 15)", () => {
-    for (const w of [9, 11, 14, 15]) expect(extraEasyStatus({ ...ok, weekIndex: w }).eligible, `sett. ${w}`).toBe(false);
-    for (const w of [5, 6, 7, 8, 10, 12, 13]) expect(extraEasyStatus({ ...ok, weekIndex: w }).eligible, `sett. ${w}`).toBe(true);
+  it("mai in scarico, mezza e tapering (9, 13, 14, 15)", () => {
+    for (const w of [9, 13, 14, 15]) expect(extraEasyStatus({ ...ok, weekIndex: w }).eligible, `sett. ${w}`).toBe(false);
+    for (const w of [5, 6, 7, 8, 10, 11, 12]) expect(extraEasyStatus({ ...ok, weekIndex: w }).eligible, `sett. ${w}`).toBe(true);
   });
   it("non con la corsa sospesa (R3)", () => {
     expect(extraEasyStatus({ ...ok, stopActive: true }).reasons.join(" ")).toMatch(/R3/);

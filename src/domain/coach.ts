@@ -219,7 +219,7 @@ export function globalAdvice(state: AppState, today: IsoDate): Advice[] {
       rule: "R7",
       level: "info",
       title: "Mezza di prova da registrare",
-      message: "Inserisci il tempo della mezza del 14/02 (Profilo): se è oltre 1:54 rivediamo il target.",
+      message: "Inserisci il tempo della Roma-Ostia del 28/02 (Profilo): se è oltre 1:54 rivediamo il target.",
     });
   }
   return out;
