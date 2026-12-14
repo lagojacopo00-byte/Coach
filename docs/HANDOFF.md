@@ -57,7 +57,7 @@ Profilo dev: Jacopo conosce Python, SQL, Tableau e Power BI e lavora con Claude 
 |---|---|---|
 | Trail 24–25 km, +400 m D+ | dom 29/11/2026 | Da fare easy/Z2, salite camminate, prova integrazione (gel ogni 40–45') |
 | Test 5 km | lun 07/12/2026 | Vedi §5 (cambiato il 01/12: prima era un test di soglia da 30' di giovedì 3/12) |
-| Mezza di prova | dom 14/02/2027 | Checkpoint: **≤1:54** = sub 4 realistico |
+| Roma-Ostia (mezza di prova) | dom 28/02/2027, ore 9:00 | Checkpoint: **≤1:54** = sub 4 realistico (data da confermare sul sito ufficiale) |
 | **Run Rome The Marathon** | **dom 14/03/2027, ore 8:30** | Obiettivo **sub 4h → 5:41/km** (RM nel piano = 5:40/km) |
 
 Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è realistico con 16 settimane fatte bene.
@@ -105,9 +105,9 @@ Lettura onesta: dalla mezza la previsione "a freddo" è 4h15–4h20. Il sub 4 è
 | 8 | 18–24 gen | Soglia 3×10' (rec. 2' trotto) | 55' easy | 24 km con 8 a RM |
 | 9 | 25–31 gen | Scarico: **test 5 km di controllo** (gambe fresche, conferma zone e ritmi) | 40' easy | 16 km easy |
 | 10 | 1–7 feb | Soglia 2×15' (rec. 3' trotto) | 55' easy | 26 km easy |
-| 11 | 8–14 feb | Soglia 4×1000, senza forzare | 45' easy | Mezza test (≤1:54) |
-| 12 | 15–21 feb | 50' easy | 10 km con 6 a RM | 28 km easy |
-| 13 | 22–28 feb | Soglia 3×2000 (rec. 3' trotto) | 60' con 8 km a RM | 32 km, ultimi 12 a RM |
+| 11 | 8–14 feb | Soglia 4×1000 (rec. 2' trotto) | 45' easy | 24 km easy |
+| 12 | 15–21 feb | 50' easy | 10 km con 6 a RM | 32 km, ultimi 12 a RM |
+| 13 | 22–28 feb | Soglia 4×1000 senza forzare | 40' + 4 allunghi | **Roma-Ostia** (mezza di prova, ≤1:54, non a tutta) |
 | 14 | 1–7 mar | 3×3 km a RM (rec. 3' trotto) | 45' easy | 20 km con 10 a RM |
 | 15 | 8–14 mar | 40' con 3 km a RM | 25' + 4 allunghi | MARATONA |
 
@@ -144,7 +144,7 @@ Prevenzione tibie/polpacci: calf raise a gamba tesa e a ginocchio piegato, tibia
 4. Una seduta saltata non si recupera ammassandola: si va avanti col piano
 5. Dopo il test (5 km) → ricalcolo dei ritmi di easy e soglia
 6. Integrazione: dal trail in poi provare i gel nei lunghi oltre i 90' (1 ogni 40–45')
-7. Checkpoint mezza 14/02: se è oltre 1:54, rivedere il target (es. 4:05–4:10) invece di forzare
+7. Checkpoint Roma-Ostia 28/02: se è oltre 1:54, rivedere il target (es. 4:05–4:10) invece di forzare
 
 ---
 

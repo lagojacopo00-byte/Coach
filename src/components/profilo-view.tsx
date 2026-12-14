@@ -306,7 +306,7 @@ function HalfTest({ state, today }: { state: AppState; today: string }) {
   const [error, setError] = useState<string>();
   const advice = state.halfResult ? halfAdvice(state.halfResult.timeSec) : undefined;
   return (
-    <Section title="Mezza di prova · 14 febbraio">
+    <Section title="Roma-Ostia (mezza di prova) · 28 febbraio">
         <form className="space-y-3" onSubmit={(e) => {
           e.preventDefault();
           const sec = parseDuration(time);

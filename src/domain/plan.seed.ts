@@ -136,27 +136,23 @@ export const PLAN_WEEKS: readonly Week[] = [
   }),
   week(9, { kind: "threshold_test", description: "Test di controllo (settimana di scarico, gambe fresche): 20' a tutta oppure 5 km, in piano. 15' di riscaldamento, parti controllato e spingi davvero, 10' di defaticamento. Conferma zone e ritmi dopo il test del 9/12: si rifà tra un mesetto, non prima", durationMin: 50 }, easy(40), longEasy(16)),
   week(10, threshold(`Soglia 2×15', recupero 3' ${REC}. ${WARM}`, { hard: true }), easy(55), longEasy(26)),
-  week(11, intervals("4×1000", "2'", 51, "Senza forzare: domenica c'è la mezza. "), easy(45), {
-    kind: "half_test",
-    description: "Mezza di prova: obiettivo ≤1:54 (5:24/km)",
-    km: 21.1,
-  }),
+  // La Roma-Ostia (dom 28/2) fa da mezza di prova: il 32 km passa al 21/2 e la settimana della gara è leggera.
+  week(11, intervals("4×1000", "2'", 51), easy(45), longEasy(24)),
   week(12, easy(50), {
     kind: "rm_blocks",
     description: "10 km con 6 a RM (5:40/km)",
     km: 10,
     rmKm: 6,
-  }, longEasy(28)),
-  week(13, { ...intervals("3×2000", "3'", 63), hard: true }, {
-    kind: "rm_blocks",
-    description: "60' con 8 km a RM (5:40/km)",
-    durationMin: 60,
-    rmKm: 8,
   }, {
     kind: "long_rm",
     description: "32 km, ultimi 12 a RM (5:40/km)",
     km: 32,
     rmKm: 12,
+  }),
+  week(13, intervals("4×1000", "2'", 51, "Senza forzare: domenica c'è la Roma-Ostia. "), easy(40, "40' easy + 4 allunghi"), {
+    kind: "half_test",
+    description: "Roma-Ostia, ore 9:00: obiettivo ≤1:54 (5:24/km), non a tutta. Riscaldamento leggero, parti controllato",
+    km: 21.1,
   }),
   week(14, {
     kind: "rm_blocks",

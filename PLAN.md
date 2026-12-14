@@ -19,7 +19,7 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] R4 seduta saltata: nessun recupero
 - [x] R5 ricalcolo ritmi dopo test soglia
 - [x] R6 promemoria gel nei lunghi > 90'
-- [x] R7 mezza 14/02 oltre 1:54 → proposta di rivedere il target
+- [x] R7 Roma-Ostia 28/02 (mezza di prova) oltre 1:54 → proposta di rivedere il target
 
 ## F3 Supabase (supervisionato)
 - [x] Repository locale (localStorage) con backup/ripristino JSON in `src/data/` (interfaccia `StateRepository`)
@@ -64,3 +64,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Martedì a ripetute di soglia (4×1000, 5×1000, 4×1500, 5×1500, 3×2000) al posto delle salite brevi; test sui 5 km (lun 7/12) con stima di soglia e LTHR; easy abbinabile a un giorno di palestra (tapis roulant)
 - [x] 4 corse a settimana dalla sett. 5 (lun easy 35', mar soglia, mer pesi A, gio easy, ven pesi B, sab riposo, dom lungo; scarico e tapering con easy da 30'); extra del giorno (pesi, EMOM calisthenics, altro) aggiungibili a qualsiasi giorno; EMOM calisthenics con proposta di progressione; allenamenti personalizzati con dati liberi; % tempo in Z2 (dato Garmin o stima dalla FC) in report settimanale e Corse
 - [x] Mobilità: pagina /mobilita con 3 routine (Anche aperte, Dopo la corsa, Sciogli tutto) e foto di free-exercise-db (pubblico dominio)
+- [x] Roma-Ostia il 28/02 fa da mezza di prova: lungo da 32 km al 21/02, settimana 13 leggera; cronometro fisso nella pagina Mobilità con cronoprogramma e tempi per esercizio

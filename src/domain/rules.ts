@@ -304,7 +304,7 @@ export function gelAdvice(s: Session, paceSecPerKm = DEFAULT_EASY_PACE): Advice 
 
 /** Mezza di prova: ≤ 1:54:00 = sub 4 realistico. */
 export const HALF_CHECKPOINT_SEC = 114 * 60;
-export const HALF_DATE: IsoDate = "2027-02-14";
+export const HALF_DATE: IsoDate = "2027-02-28";
 const HALF_KM = 21.0975;
 const MARATHON_KM = 42.195;
 
@@ -356,7 +356,7 @@ export function halfAdvice(timeSec: number): Advice {
 /** Easy facoltativa del venerdì: dalla settimana 5 (fine dicembre), solo se le gambe stanno bene. */
 export const EXTRA_EASY_FROM_WEEK = 5;
 /** Mai nelle settimane di scarico (9), della mezza di prova (11) e di tapering/gara (14, 15). */
-export const EXTRA_EASY_EXCLUDED_WEEKS: readonly number[] = [9, 11, 14, 15];
+export const EXTRA_EASY_EXCLUDED_WEEKS: readonly number[] = [9, 13, 14, 15];
 export const EXTRA_EASY_MIN = 35;
 const EXTRA_PAIN_LIMIT = 3;
 const EXTRA_PAIN_WINDOW_DAYS = 21;

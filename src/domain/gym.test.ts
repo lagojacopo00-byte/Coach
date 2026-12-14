@@ -93,11 +93,9 @@ describe("dosaggio per settimana", () => {
     expect(sets("chin-up", 14)).toBe(5);
     expect(sets("military", 14)).toBe(4);
   });
-  it("qualità dura il martedì (sett. 10 soglia 2×15', sett. 13 salite 6×2'): squat a 2", () => {
+  it("qualità dura il martedì (sett. 10 soglia 2×15', soglia dura: squat a 2", () => {
     expect(gymContext(w(10)).hardQuality).toBe(true);
-    expect(gymContext(w(13)).hardQuality).toBe(true);
     expect(sets("squat", 10)).toBe(2);
-    expect(sets("squat", 13)).toBe(2);
     expect(sets("rdl", 10)).toBe(3);
     expect(gymContext(w(5)).hardQuality).toBe(false);
   });

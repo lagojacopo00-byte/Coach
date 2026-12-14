@@ -9,6 +9,8 @@ export interface MobilityStep {
   /** Durata della tenuta, in secondi (per lato se `perSide`). */
   seconds: number;
   perSide?: boolean;
+  /** Movimento continuo (ripetizioni lente) invece di una posizione da tenere. */
+  dynamic?: boolean;
   /** Come si fa, in poche parole. */
   how: string;
   /** Cosa devi sentire / errore da evitare. */
@@ -59,11 +61,11 @@ export const MOBILITY_ROUTINES: MobilityRoutine[] = [
     minutes: 11,
     when: "Al mattino o prima di una seduta (anche di pesi). Più movimento che tenuta.",
     steps: [
-      { name: "Gatto", pose: "Cat_Stretch", seconds: 60, how: "In quadrupedia, spingi le mani a terra e arrotonda la schiena, poi torna neutro. Respira lento.", tip: "Movimento lento, 8 respiri." },
-      { name: "Groiners", pose: "Groiners", seconds: 60, how: "Da posizione a ponte con mani e piedi a terra, porta un piede accanto alla mano e spingi il ginocchio in fuori, poi cambia.", tip: "Più scendi, più apri l'anca. Ritmo calmo." },
-      { name: "World's greatest stretch", pose: "Worlds_Greatest_Stretch", seconds: 60, perSide: true, how: "Affondo con le mani a terra, poi ruota il busto aprendo un braccio verso il soffitto.", tip: "Segui la mano con lo sguardo. Unisce anca, schiena e spalle." },
-      { name: "Ponte glutei", pose: "Pelvic_Tilt_Into_Bridge", seconds: 60, how: "Sdraiato con i piedi vicini ai glutei, alza il bacino stringendo i glutei, poi scendi. 10 ripetizioni.", tip: "Spingi con i glutei, non con la schiena." },
-      { name: "Cerchi con l'anca", pose: "Standing_Hip_Circles", seconds: 40, perSide: true, how: "In piedi, alza un ginocchio e disegna grandi cerchi con l'anca, in un senso e nell'altro.", tip: "Appoggiati a un muro se serve." },
+      { dynamic: true, name: "Gatto", pose: "Cat_Stretch", seconds: 60, how: "In quadrupedia, spingi le mani a terra e arrotonda la schiena, poi torna neutro. Respira lento.", tip: "Movimento lento, 8 respiri." },
+      { dynamic: true, name: "Groiners", pose: "Groiners", seconds: 60, how: "Da posizione a ponte con mani e piedi a terra, porta un piede accanto alla mano e spingi il ginocchio in fuori, poi cambia.", tip: "Più scendi, più apri l'anca. Ritmo calmo." },
+      { dynamic: true, name: "World's greatest stretch", pose: "Worlds_Greatest_Stretch", seconds: 60, perSide: true, how: "Affondo con le mani a terra, poi ruota il busto aprendo un braccio verso il soffitto.", tip: "Segui la mano con lo sguardo. Unisce anca, schiena e spalle." },
+      { dynamic: true, name: "Ponte glutei", pose: "Pelvic_Tilt_Into_Bridge", seconds: 60, how: "Sdraiato con i piedi vicini ai glutei, alza il bacino stringendo i glutei, poi scendi. 10 ripetizioni.", tip: "Spingi con i glutei, non con la schiena." },
+      { dynamic: true, name: "Cerchi con l'anca", pose: "Standing_Hip_Circles", seconds: 40, perSide: true, how: "In piedi, alza un ginocchio e disegna grandi cerchi con l'anca, in un senso e nell'altro.", tip: "Appoggiati a un muro se serve." },
       { name: "Flessione in avanti", pose: "Standing_Toe_Touches", seconds: 45, how: "In piedi, scendi piano verso i piedi con la schiena rilassata.", tip: "Ginocchia morbide, niente rimbalzi." },
       { name: "Affondo basso", pose: "Kneeling_Hip_Flexor", seconds: 60, perSide: true, how: "Un piede avanti, ginocchio dietro a terra. Bacino avanti e in basso.", tip: "Davanti all'anca dietro." },
       { name: "Ginocchio al lato opposto", pose: "Knee_Across_The_Body", seconds: 45, perSide: true, how: "Sdraiato, porta un ginocchio piegato verso l'altro lato del corpo.", tip: "Spalle a terra." },
@@ -71,5 +73,34 @@ export const MOBILITY_ROUTINES: MobilityRoutine[] = [
   },
 ];
 
+/** Secondi per spostarti e metterti in posizione prima di ogni esercizio. */
+export const TRANSITION_SECONDS = 10;
+
+export interface Segment {
+  stepIndex: number;
+  /** "Lato destro", "Lato sinistro" o undefined. */
+  side?: "destro" | "sinistro";
+  /** Secondi dall'inizio della routine in cui parte la tenuta e in cui finisce. */
+  from: number;
+  to: number;
+}
+
+/** Cronoprogramma: per ogni esercizio, 10" per metterti in posizione e poi i secondi di tenuta (due volte se per lato). */
+export function schedule(r: MobilityRoutine): Segment[] {
+  const out: Segment[] = [];
+  let t = 0;
+  r.steps.forEach((s, stepIndex) => {
+    t += TRANSITION_SECONDS;
+    const sides = s.perSide ? (["destro", "sinistro"] as const) : ([undefined] as const);
+    for (const side of sides) {
+      out.push({ stepIndex, ...(side ? { side } : {}), from: t, to: t + s.seconds });
+      t += s.seconds;
+    }
+  });
+  return out;
+}
+
+export const totalSeconds = (r: MobilityRoutine): number => schedule(r).at(-1)?.to ?? 0;
+
 export const stepSeconds = (s: MobilityStep): number => s.seconds * (s.perSide ? 2 : 1);
-export const routineSeconds = (r: MobilityRoutine): number => r.steps.reduce((t, s) => t + stepSeconds(s), 0);
+export const routineSeconds = totalSeconds;

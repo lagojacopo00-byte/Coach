@@ -57,7 +57,7 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
   });
   it("soglia: ripetute a distanza (1000, 1500, 2000 m) e a tempo", () => {
     const m = (w: number) => on(w, "mar").main;
-    expect([m(3), m(5), m(7), m(11), m(13)]).toEqual(["4×1000", "4×1500", "5×1500", "4×1000", "3×2000"]);
+    expect([m(3), m(5), m(7), m(11), m(13)]).toEqual(["4×1000", "4×1500", "5×1500", "4×1000", "4×1000"]);
     expect(m(9)).toBe("20'/5 km"); // test di controllo nello scarico
     expect(m(2)).toBe("40'"); // il giorno dopo il test: easy
     expect(m(6)).toBe("3×8'");
@@ -67,17 +67,18 @@ describe("sessionBrief: cosa devo fare, al volo", () => {
   it("lunghi, con i km a RM", () => {
     expect(on(1, "dom")).toEqual({ main: "14 km" });
     expect(on(6, "dom")).toEqual({ main: "20 km", sub: "4 a RM" });
-    expect(on(13, "dom")).toEqual({ main: "32 km", sub: "12 a RM" });
+    expect(on(12, "dom")).toEqual({ main: "32 km", sub: "12 a RM" });
   });
   it("trail, mezza, maratona, test", () => {
     expect(on(0, "dom").main).toBe("25 km");
-    expect(on(11, "dom").main).toBe("21,1 km");
+    expect(on(13, "dom").main).toBe("21,1 km"); // Roma-Ostia 28/2
+    expect(on(11, "dom").main).toBe("24 km");
     expect(on(15, "dom").main).toBe("42,2 km");
     expect(on(2, "lun")).toEqual({ main: "5 km" }); // test 5 km del 7/12
   });
   it("blocchi a RM nei tre formati del piano", () => {
     expect(on(12, "gio")).toEqual({ main: "10 km", sub: "6 a RM" });
-    expect(on(13, "gio")).toEqual({ main: "60'", sub: "8 km RM" });
+    expect(on(13, "gio")).toEqual({ main: "40'", sub: "+4 allunghi" });
     expect(on(14, "mar")).toEqual({ main: "3×3 km", sub: "a RM" });
   });
   it("palestra e riposo non hanno dati", () => {
@@ -175,11 +176,11 @@ describe("piano: martedì a soglia al posto delle salite brevi", () => {
     expect(reps(7)).toEqual([5, 1500]);
     expect(tue(9)).toMatchObject({ kind: "threshold_test" });
     expect(tue(9).description).toMatch(/controllo/);
-    expect(tue(11).description).toMatch(/domenica c'è la mezza/);
-    expect(reps(13)).toEqual([3, 2000]);
+    expect(tue(13).description).toMatch(/domenica c'è la Roma-Ostia/);
+    expect(reps(13)).toEqual([4, 1000]);
   });
-  it("qualità dura solo nelle settimane 10 (2×15') e 13 (3×2000)", () => {
-    expect(PLAN_WEEKS.filter((w) => tue(w.index).hard).map((w) => w.index)).toEqual([10, 13]);
+  it("qualità dura solo nella settimana 10 (2×15')", () => {
+    expect(PLAN_WEEKS.filter((w) => tue(w.index).hard).map((w) => w.index)).toEqual([10]);
   });
   it("il test del 7/12 è un 5 km", () => {
     const t = PLAN_WEEKS[2].sessions.find((x) => x.kind === "threshold_test")!;
@@ -202,6 +203,6 @@ describe("recuperi tra le ripetute", () => {
   it("il riepilogo breve mostra il recupero", () => {
     expect(sessionBrief(tue(3))).toEqual({ main: "4×1000", sub: "rec. 2' trotto" });
     expect(sessionBrief(tue(5)).sub).toBe(`rec. 2'30" trotto`);
-    expect(sessionBrief(tue(13)).sub).toBe("rec. 3' trotto");
+    expect(sessionBrief(tue(13)).sub).toBe("rec. 2' trotto");
   });
 });
