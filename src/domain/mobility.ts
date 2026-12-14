@@ -1,20 +1,7 @@
 /** Routine di mobilità: dati puri. Le figure sono disegnate da `PoseFigure` con lo stesso `pose`. */
 
-export type PoseId =
-  | "seduto9090"
-  | "piccione"
-  | "affondo"
-  | "rana"
-  | "squat"
-  | "quad"
-  | "flessione"
-  | "polpaccio"
-  | "figura4"
-  | "bimbo"
-  | "gatto"
-  | "mucca"
-  | "ponte"
-  | "rotazione";
+/** Id della cartella in public/mobility (foto: free-exercise-db, pubblico dominio), con due fotogrammi 0.jpg e 1.jpg. */
+export type PoseId = string;
 
 export interface MobilityStep {
   name: string;
@@ -40,41 +27,46 @@ export const MOBILITY_ROUTINES: MobilityRoutine[] = [
   {
     id: "anche",
     name: "Anche aperte",
-    minutes: 15,
-    when: "A fine giornata o dopo la palestra. Per l'anca e per chi sta seduto tanto.",
+    minutes: 11,
+    when: "A fine giornata o dopo la palestra. Per l'anca, soprattutto se stai seduto molto.",
     steps: [
-      { name: "Seduto 90/90", pose: "seduto9090", seconds: 45, perSide: true, how: "Seduto a terra, davanti gamba piegata a 90°, dietro l'altra a 90° di lato. Tronco dritto, poi inclinati in avanti sulla gamba davanti.", tip: "Senti il gluteo davanti e l'anca dietro. Se ti stacchi da terra, siediti su un cuscino." },
-      { name: "Piccione", pose: "piccione", seconds: 45, perSide: true, how: "Da quadrupedia porta un ginocchio in avanti dietro la mano, la gamba dietro si allunga a terra. Abbassa il busto sugli avambracci.", tip: "Gluteo e fianco si sciolgono. Se il ginocchio protesta, metti un cuscino sotto il gluteo." },
-      { name: "Affondo basso", pose: "affondo", seconds: 40, perSide: true, how: "Un piede avanti, ginocchio dietro a terra. Spingi il bacino in avanti e in basso, busto alto, braccia su.", tip: "Senti la parte davanti dell'anca dietro. Non inarcare la schiena." },
-      { name: "Rana", pose: "rana", seconds: 60, how: "In quadrupedia allarga le ginocchia più che puoi, piedi indietro e girati all'esterno. Spingi il bacino indietro.", tip: "Apre l'interno coscia. Vai piano: è intensa, respira lungo." },
-      { name: "Squat profondo", pose: "squat", seconds: 60, how: "Accovacciati più in basso che puoi, talloni a terra, gomiti dentro le ginocchia per spingerle fuori.", tip: "Se i talloni si alzano, appoggia sotto un asciugamano arrotolato." },
+      { name: "Affondo basso", pose: "Kneeling_Hip_Flexor", seconds: 60, perSide: true, how: "Un piede avanti, ginocchio dietro a terra. Busto alto, spingi il bacino avanti e in basso.", tip: "Senti la parte davanti dell'anca dietro. Non inarcare la schiena." },
+      { name: "Farfalla", pose: "Groin_and_Back_Stretch", seconds: 90, how: "Seduto, piante dei piedi unite, ginocchia aperte. Inclinati in avanti dal bacino con la schiena lunga.", tip: "Apre l'interno coscia. Se le ginocchia sono alte, siediti su un cuscino." },
+      { name: "Figura 4 da sdraiato", pose: "Ankle_On_The_Knee", seconds: 60, perSide: true, how: "Sdraiato, caviglia di una gamba sul ginocchio dell'altra. Tira la coscia di sotto verso il petto con le mani.", tip: "Gluteo e fianco. Testa e spalle a terra." },
+      { name: "Ginocchio al lato opposto", pose: "Knee_Across_The_Body", seconds: 60, perSide: true, how: "Sdraiato, porta un ginocchio piegato verso l'altro lato del corpo, aiutandoti con la mano. Spalle a terra.", tip: "Allunga gluteo e bassa schiena. Respira lento." },
+      { name: "Ginocchia al petto", pose: "Hug_Knees_To_Chest", seconds: 60, how: "Sdraiato, abbraccia le ginocchia e portale al petto. Se vuoi, dondola piano.", tip: "Rilassa il collo. Serve a scaricare la schiena." },
+      { name: "Posizione del bambino", pose: "Childs_Pose", seconds: 90, how: "In ginocchio, siediti sui talloni e allunga le braccia avanti con la fronte a terra.", tip: "Respira nella schiena. Lascia andare tutto." },
     ],
   },
   {
     id: "corsa",
     name: "Dopo la corsa",
-    minutes: 10,
-    when: "Subito dopo una easy o a fine giornata. Corto, dolce.",
+    minutes: 9,
+    when: "Subito dopo una easy o a fine giornata. Corto e dolce.",
     steps: [
-      { name: "Polpacci al muro", pose: "polpaccio", seconds: 40, perSide: true, how: "Mani al muro, una gamba dietro con il tallone a terra e la gamba tesa. Avanza il bacino verso il muro.", tip: "Tallone sempre a terra. Poi ripeti con il ginocchio dietro piegato per il soleo." },
-      { name: "Quadricipite in piedi", pose: "quad", seconds: 35, perSide: true, how: "In piedi, porta il tallone al gluteo e tienilo con la mano. Ginocchia vicine, bacino in avanti.", tip: "Non inarcare la schiena. Appoggiati a un muro se perdi l'equilibrio." },
-      { name: "Flessione in avanti", pose: "flessione", seconds: 40, how: "In piedi con le ginocchia appena morbide, lasciati cadere in avanti con la schiena rilassata e le braccia a penzoloni.", tip: "Femorali dietro la coscia. Non rimbalzare." },
-      { name: "Figura 4 da sdraiato", pose: "figura4", seconds: 45, perSide: true, how: "Sdraiato, caviglia di una gamba sul ginocchio dell'altra. Tira la coscia di sotto verso il petto.", tip: "Gluteo e piriforme. Spalle e testa a terra." },
-      { name: "Posizione del bambino", pose: "bimbo", seconds: 60, how: "In ginocchio, siediti sui talloni e allunga le braccia avanti, fronte a terra.", tip: "Respira nella schiena. Lascia andare tutto." },
+      { name: "Polpacci al muro", pose: "Calf_Stretch_Hands_Against_Wall", seconds: 50, perSide: true, how: "Mani al muro, una gamba dietro con tallone a terra e gamba tesa. Avanza il bacino verso il muro.", tip: "Tallone sempre a terra. Poi ripeti con il ginocchio dietro piegato per il soleo." },
+      { name: "Quadricipite", pose: "Quad_Stretch", seconds: 45, perSide: true, how: "Porta il tallone verso il gluteo e tienilo con la mano. Ginocchia vicine, bacino in avanti.", tip: "Senti la parte davanti della coscia. Se il ginocchio dà fastidio, fermati." },
+      { name: "Flessione in avanti", pose: "Standing_Toe_Touches", seconds: 45, how: "In piedi, ginocchia appena morbide: scendi lentamente con la schiena rilassata verso i piedi.", tip: "Femorali dietro la coscia. Non rimbalzare." },
+      { name: "Figura 4 da sdraiato", pose: "Ankle_On_The_Knee", seconds: 60, perSide: true, how: "Sdraiato, caviglia di una gamba sul ginocchio dell'altra. Tira la coscia di sotto verso il petto.", tip: "Gluteo e fianco. Testa e spalle a terra." },
+      { name: "Affondo basso", pose: "Kneeling_Hip_Flexor", seconds: 45, perSide: true, how: "Un piede avanti, ginocchio dietro a terra. Spingi il bacino avanti e in basso.", tip: "Davanti all'anca dietro. Non inarcare la schiena." },
+      { name: "Ginocchia al petto", pose: "Hug_Knees_To_Chest", seconds: 45, how: "Sdraiato, abbraccia le ginocchia e portale al petto.", tip: "Collo rilassato." },
+      { name: "Posizione del bambino", pose: "Childs_Pose", seconds: 60, how: "In ginocchio, siediti sui talloni, braccia avanti, fronte a terra.", tip: "Respira lento." },
     ],
   },
   {
     id: "mattina",
     name: "Sciogli tutto",
-    minutes: 12,
+    minutes: 11,
     when: "Al mattino o prima di una seduta (anche di pesi). Più movimento che tenuta.",
     steps: [
-      { name: "Gatto", pose: "gatto", seconds: 30, how: "In quadrupedia, spingi forte le mani a terra e arrotonda la schiena, mento al petto. Respira lento.", tip: "Alterna con la mucca: 8 respiri in tutto." },
-      { name: "Mucca", pose: "mucca", seconds: 30, how: "Dalla quadrupedia, abbassa la pancia, alza petto e sguardo.", tip: "Movimento lento, controllato, senza forzare le lombari." },
-      { name: "Rotazione del busto", pose: "rotazione", seconds: 30, perSide: true, how: "Quadrupedia, una mano dietro la testa: porta il gomito verso il basso e poi apri verso il soffitto seguendolo con lo sguardo.", tip: "Ruota dal torace, non dalla zona lombare." },
-      { name: "Ponte glutei", pose: "ponte", seconds: 40, how: "Sdraiato, piedi vicini ai glutei. Spingi i talloni e alza il bacino, stringi i glutei in alto per 2 secondi e scendi.", tip: "10 ripetizioni. Costole giù, spingi con i glutei e non con la schiena." },
-      { name: "Affondo con apertura", pose: "affondo", seconds: 40, perSide: true, how: "Affondo basso, poi muovi dentro e fuori il bacino con piccole spinte, restando morbido.", tip: "Cerca di stare più basso a ogni respiro." },
-      { name: "Squat profondo", pose: "squat", seconds: 45, how: "Accovacciato, oscilla piano da un lato all'altro spostando il peso, poi resta fermo ad aprire le anche.", tip: "Talloni a terra, petto alto." },
+      { name: "Gatto", pose: "Cat_Stretch", seconds: 60, how: "In quadrupedia, spingi le mani a terra e arrotonda la schiena, poi torna neutro. Respira lento.", tip: "Movimento lento, 8 respiri." },
+      { name: "Groiners", pose: "Groiners", seconds: 60, how: "Da posizione a ponte con mani e piedi a terra, porta un piede accanto alla mano e spingi il ginocchio in fuori, poi cambia.", tip: "Più scendi, più apri l'anca. Ritmo calmo." },
+      { name: "World's greatest stretch", pose: "Worlds_Greatest_Stretch", seconds: 60, perSide: true, how: "Affondo con le mani a terra, poi ruota il busto aprendo un braccio verso il soffitto.", tip: "Segui la mano con lo sguardo. Unisce anca, schiena e spalle." },
+      { name: "Ponte glutei", pose: "Pelvic_Tilt_Into_Bridge", seconds: 60, how: "Sdraiato con i piedi vicini ai glutei, alza il bacino stringendo i glutei, poi scendi. 10 ripetizioni.", tip: "Spingi con i glutei, non con la schiena." },
+      { name: "Cerchi con l'anca", pose: "Standing_Hip_Circles", seconds: 40, perSide: true, how: "In piedi, alza un ginocchio e disegna grandi cerchi con l'anca, in un senso e nell'altro.", tip: "Appoggiati a un muro se serve." },
+      { name: "Flessione in avanti", pose: "Standing_Toe_Touches", seconds: 45, how: "In piedi, scendi piano verso i piedi con la schiena rilassata.", tip: "Ginocchia morbide, niente rimbalzi." },
+      { name: "Affondo basso", pose: "Kneeling_Hip_Flexor", seconds: 60, perSide: true, how: "Un piede avanti, ginocchio dietro a terra. Bacino avanti e in basso.", tip: "Davanti all'anca dietro." },
+      { name: "Ginocchio al lato opposto", pose: "Knee_Across_The_Body", seconds: 45, perSide: true, how: "Sdraiato, porta un ginocchio piegato verso l'altro lato del corpo.", tip: "Spalle a terra." },
     ],
   },
 ];
