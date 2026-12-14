@@ -63,3 +63,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Sposta i giorni della settimana e via i titoli delle pagine
 - [x] Martedì a ripetute di soglia (4×1000, 5×1000, 4×1500, 5×1500, 3×2000) al posto delle salite brevi; test sui 5 km (lun 7/12) con stima di soglia e LTHR; easy abbinabile a un giorno di palestra (tapis roulant)
 - [x] 4 corse a settimana dalla sett. 5 (lun easy 35', mar soglia, mer pesi A, gio easy, ven pesi B, sab riposo, dom lungo; scarico e tapering con easy da 30'); extra del giorno (pesi, EMOM calisthenics, altro) aggiungibili a qualsiasi giorno; EMOM calisthenics con proposta di progressione; allenamenti personalizzati con dati liberi; % tempo in Z2 (dato Garmin o stima dalla FC) in report settimanale e Corse
+- [x] Mobilità: pagina /mobilita con 3 routine (Anche aperte, Dopo la corsa, Sciogli tutto) e foto di free-exercise-db (pubblico dominio)
