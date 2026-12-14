@@ -134,7 +134,6 @@ describe("spostamenti e regole del coach", () => {
     const W5 = PLAN_WEEKS[5];
     const s = moveDay(initialState(), 5, "mer", "ven", "2026-12-28"); // palestra a venerdì
     expect(effectiveWeek(W5, s, "2026-12-28").week.sessions.find((x) => x.weekday === "ven")?.kind).toBe("gym");
-    expect(effectiveWeek(W5, s, "2026-12-28").adjustments.some((a) => a.rule === "R8")).toBe(false);
   });
   it("la prossima corsa segue lo spostamento", () => {
     const s = moveDay(initialState(), 0, "gio", "ven", "2026-11-24");

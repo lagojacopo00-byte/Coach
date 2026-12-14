@@ -34,11 +34,13 @@ const DELOAD_WEEKS = [4, 9];
 const GYM_LUN: Session = {
   weekday: "lun",
   kind: "gym",
+  workoutId: "A",
   description: "Palestra full body A: squat, chin-up zavorrati, panca. Prevenzione: calf raise, tibialis raise",
 };
 const GYM_MER: Session = {
   weekday: "mer",
   kind: "gym",
+  workoutId: "B",
   description: "Palestra full body B: military, stacco a gambe tese, bulgari, tirata. Prevenzione: calf raise (soleo), tibialis raise",
 };
 const REST_MER: Session = { weekday: "mer", kind: "rest", description: "Riposo o bici Z2" };
@@ -47,19 +49,33 @@ const REST_SAB: Session = { weekday: "sab", kind: "rest", description: "Riposo" 
 
 type Spec = Omit<Session, "weekday">;
 
-/** Costruisce la settimana: palestra lun/mer (gambe spezzate), riposo ven/sab, corse mar/gio/dom. */
-function week(index: number, mar: Spec, gio: Spec, dom: Spec, opts: { gym?: boolean; mon?: Spec } = {}): Week {
+/**
+ * Costruisce la settimana. Fino alla 4: palestra lun/mer (gambe spezzate), riposo ven/sab, corse mar/gio/dom.
+ * Dalla 5 (`four`): 4 corse, lun easy, mar soglia, mer palestra A, gio easy, ven palestra B, sab riposo, dom lungo.
+ */
+function week(index: number, mar: Spec, gio: Spec, dom: Spec, opts: { gym?: boolean; mon?: Spec; four?: Spec } = {}): Week {
   const gym = opts.gym ?? true;
-  const sessions: Session[] = [
-    // `mon` sostituisce la palestra del lunedì (es. il test 5 km).
-    ...(opts.mon ? [{ weekday: "lun" as const, ...opts.mon }] : gym ? [GYM_LUN] : []),
-    { weekday: "mar", ...mar },
-    gym ? GYM_MER : REST_MER,
-    { weekday: "gio", ...gio },
-    REST_VEN,
-    REST_SAB,
-    { weekday: "dom", ...dom },
-  ];
+  const four = opts.four ?? (index >= 5 && index <= 14 ? easy(index === 9 || index === 14 ? 30 : 35) : undefined);
+  const sessions: Session[] = four
+    ? [
+        { weekday: "lun", ...four },
+        { weekday: "mar", ...mar },
+        { ...GYM_LUN, weekday: "mer" },
+        { weekday: "gio", ...gio },
+        { ...GYM_MER, weekday: "ven" },
+        REST_SAB,
+        { weekday: "dom", ...dom },
+      ]
+    : [
+        // `mon` sostituisce la palestra del lunedì (es. il test 5 km).
+        ...(opts.mon ? [{ weekday: "lun" as const, ...opts.mon }] : gym ? [GYM_LUN] : []),
+        { weekday: "mar", ...mar },
+        gym ? GYM_MER : REST_MER,
+        { weekday: "gio", ...gio },
+        REST_VEN,
+        REST_SAB,
+        { weekday: "dom", ...dom },
+      ];
   return {
     index,
     start: isoAddDays(index * 7),

@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { updateState } from "../data/store";
-import { exerciseHistory, logVolume, workoutOn, type Workout } from "../domain/gym";
-import { shortDate, WEEKDAY_LABEL } from "../domain/guidance";
+import { exerciseHistory, logVolume, workoutFor, type Workout } from "../domain/gym";
+import { shortDate } from "../domain/guidance";
 import { gymPlanOf, removeGymLog, type AppState } from "../domain/state";
 import type { IsoDate } from "../domain/types";
 import { effectiveWeek } from "../domain/coach";
 import { weekdayOf, weekForDate } from "../domain/week";
+import { CustomSection, EmomSection, extrasOn, TodayExtras } from "./extras-ui";
 import { GymEditor } from "./gym-edit";
 import { GymLogForm } from "./gym-log";
 import { IconCheck } from "./icons";
@@ -25,7 +26,7 @@ function Content({ state, today }: { state: AppState; today: IsoDate }) {
   const week = weekForDate(today);
   // L'allenamento di oggi segue gli spostamenti: se la palestra è stata spostata a oggi, vale quella.
   const todaySession = week ? effectiveWeek(week, state, today).week.sessions.find((s) => s.weekday === weekdayOf(today)) : undefined;
-  const todays = todaySession?.kind === "gym" ? workoutOn(plan, todaySession.from ?? todaySession.weekday) : undefined;
+  const todays = todaySession?.kind === "gym" ? workoutFor(plan, todaySession) : undefined;
   const [mode, setMode] = useState<Mode>({ type: "list" });
   const [date, setDate] = useState(today);
   const [saved, setSaved] = useState(false);
@@ -58,12 +59,17 @@ function Content({ state, today }: { state: AppState; today: IsoDate }) {
     <>
       {saved ? <Card tone="ok" className="mb-3 flex items-center gap-2 !p-3"><IconCheck className="h-5 w-5" /> Allenamento chiuso: è nello storico</Card> : null}
 
+      <TodayExtras state={state} today={today} />
       <ul className="space-y-3">
         {plan.map((w) => (
-          <WorkoutCard key={w.id} w={w} state={state} today={today} isToday={todays?.id === w.id} onStart={() => { setSaved(false); setDate(today); setMode({ type: "log", workoutId: w.id }); }} />
+          <WorkoutCard key={w.id} w={w} state={state} today={today} isToday={todays?.id === w.id || extrasOn(state, today).some((e) => e.kind === "gym" && e.workoutId === w.id)} onStart={() => { setSaved(false); setDate(today); setMode({ type: "log", workoutId: w.id }); }} />
         ))}
       </ul>
       <button type="button" className={`${btnSecondary} mt-3 w-full`} onClick={() => setMode({ type: "edit" })}>Modifica scheda</button>
+
+      <H2>Altri allenamenti</H2>
+      <EmomSection state={state} today={today} />
+      <CustomSection state={state} today={today} />
 
       <H2>Progressi</H2>
       <Progress state={state} plan={plan} />
@@ -94,7 +100,7 @@ function WorkoutCard({ w, state, today, isToday, onStart }: { w: Workout; state:
   return (
     <li className={`rounded-2xl border bg-white p-4 dark:bg-zinc-900 ${isToday ? "border-orange-500 ring-1 ring-orange-500" : "border-zinc-200 dark:border-zinc-800"}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-        {WEEKDAY_LABEL[w.weekday]}{isToday ? " · oggi" : ""}
+        {isToday ? "Oggi" : "Scheda"}
       </p>
       <h2 className="text-lg font-bold">{w.name}</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{w.focus}</p>

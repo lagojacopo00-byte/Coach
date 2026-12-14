@@ -8,12 +8,13 @@ import { gelAdvice } from "../domain/rules";
 import Link from "next/link";
 import { GYM_EASY_MINUTES } from "../domain/addon";
 import { easyAddonWarnings } from "../domain/coach";
-import { workoutOn } from "../domain/gym";
+import { workoutFor } from "../domain/gym";
 import { applySwaps, swapTargets } from "../domain/moves";
 import { addGymEasy, addSkip, gymPlanOf, moveDay, removeGymEasy, removeRun, removeSkip, type AppState } from "../domain/state";
 import { logVolume } from "../domain/gym";
 import { isRunSession, type SessionStatus } from "../domain/summary";
-import { SKIP_REASONS, type Adjustment, type IsoDate, type SkipReason, type Weekday } from "../domain/types";
+import { SKIP_REASONS, type Adjustment, type IsoDate, type Session, type SkipReason } from "../domain/types";
+import { DayExtrasBlock } from "./extras-ui";
 import { IconCheck, IconX } from "./icons";
 import { KIND_STYLE } from "./kind-style";
 import { RunForm } from "./run-form";
@@ -73,9 +74,7 @@ export function SessionPanel({
         {session.from && session.from !== session.weekday ? <p className="mt-2 text-xs font-medium opacity-80">Spostata da {WEEKDAY_LABEL[session.from].toLowerCase()}</p> : null}
       </div>
 
-      {adjustment?.rule === "R8" ? (
-        <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">Facoltativa (R8): {adjustment.reason} Se non la fai non cambia nulla.</p>
-      ) : adjustment ? (
+      {adjustment ? (
         <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
           Cambiata dal coach ({adjustment.rule}): {adjustment.reason} Previsto: <span className="line-through">{adjustment.original.description}</span>
         </p>
@@ -83,7 +82,7 @@ export function SessionPanel({
       {hint ? <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">{hint}</p> : null}
       {gel ? <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{gel.message}</p> : null}
 
-      {session.kind === "gym" ? <GymBlock state={state} date={date} weekday={session.from ?? session.weekday} /> : null}
+      {session.kind === "gym" ? <GymBlock state={state} date={date} session={session} /> : null}
       {session.kind === "gym" ? <EasyAddonBlock status={status} state={state} today={today} /> : null}
 
       {!isRun && session.kind !== "rest" ? <OtherSkip date={date} skip={skip} logged={state.gymLogs.some((l) => l.date === date)} /> : null}
@@ -145,6 +144,8 @@ export function SessionPanel({
       ) : (
         <p className="mt-4 text-sm text-zinc-500">Potrai registrarla {date === today ? "oggi" : `da ${shortDate(date)}`}.</p>
       )}
+
+      <DayExtrasBlock state={state} date={date} />
 
       {mode === "idle" ? <MoveChips status={status} state={state} today={today} onMoved={onMoved} /> : null}
 
@@ -213,8 +214,8 @@ function SkipForm({ date, onDone }: { date: IsoDate; onDone: () => void }) {
   );
 }
 
-function GymBlock({ state, date, weekday }: { state: AppState; date: IsoDate; weekday: Weekday }) {
-  const workout = workoutOn(gymPlanOf(state), weekday);
+function GymBlock({ state, date, session }: { state: AppState; date: IsoDate; session: Session }) {
+  const workout = workoutFor(gymPlanOf(state), session);
   const done = state.gymLogs.find((l) => l.date === date && (!workout || l.workoutId === workout.id));
   if (!workout) return null;
   return (

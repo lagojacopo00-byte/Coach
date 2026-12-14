@@ -2,6 +2,7 @@ import { defaultGymPlan, draftToLog, validateGymLog, validateGymPlan, type GymDr
 import { applyRecalculation, estimateFromTwentyMin, recalcFromThresholdTest, thresholdInputFromFiveK, type FiveKTestInput, type Recalculation, type TwentyMinInput, type ThresholdTestInput } from "./rules";
 import { defaultProfile, type OnboardingInput } from "./profile";
 import { GYM_EASY_MAX, GYM_EASY_MIN, type GymEasy } from "./addon";
+import type { CustomActivity, DayExtra, EmomLog } from "./extras";
 import { applySwaps, whyNotSwap, type DaySwap } from "./moves";
 import { PLAN_WEEKS } from "./plan.seed";
 import { dateOfWeekday } from "./week";
@@ -54,6 +55,10 @@ export interface AppState {
   gymEasies: GymEasy[];
   /** Allenamenti di palestra in corso: salvati a ogni modifica. */
   gymDrafts: GymDraft[];
+  /** Cose in più (pesi, EMOM, altro) aggiunte a un giorno. */
+  dayExtras: DayExtra[];
+  emomLogs: EmomLog[];
+  customActivities: CustomActivity[];
 }
 
 export function initialState(): AppState {
@@ -67,6 +72,9 @@ export function initialState(): AppState {
     swaps: [],
     gymEasies: [],
     gymDrafts: [],
+    dayExtras: [],
+    emomLogs: [],
+    customActivities: [],
     checklistDone: [],
     onboardingDone: false,
     thresholdTests: [],
@@ -230,6 +238,9 @@ export function parseState(raw: unknown): AppState | undefined {
     gymDrafts: Array.isArray(o.gymDrafts) ? o.gymDrafts : [],
     swaps: Array.isArray(o.swaps) ? o.swaps : [],
     gymEasies: Array.isArray(o.gymEasies) ? o.gymEasies : [],
+    dayExtras: Array.isArray(o.dayExtras) ? o.dayExtras : [],
+    emomLogs: Array.isArray(o.emomLogs) ? o.emomLogs : [],
+    customActivities: Array.isArray(o.customActivities) ? o.customActivities : [],
     onboardingDone: o.onboardingDone === true,
   } as AppState;
 }

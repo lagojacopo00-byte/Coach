@@ -334,6 +334,11 @@ export function exerciseHistory(logs: readonly GymLog[], exerciseId: string): Hi
   return out;
 }
 
+/** Allenamento di una sessione palestra: per id (A/B), altrimenti per giorno base. */
+export function workoutFor(plan: readonly Workout[], s: { workoutId?: string; weekday: Weekday; from?: Weekday }): Workout | undefined {
+  return (s.workoutId ? plan.find((w) => w.id === s.workoutId) : undefined) ?? workoutOn(plan, s.from ?? s.weekday);
+}
+
 /** Allenamento previsto per un giorno della settimana, se c'è. */
 export function workoutOn(plan: readonly Workout[], weekday: Weekday): Workout | undefined {
   return plan.find((w) => w.weekday === weekday);

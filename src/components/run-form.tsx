@@ -58,6 +58,7 @@ export function RunForm({
   const [time, setTime] = useState(seed && seed.durationSec > 0 ? formatDuration(seed.durationSec) : "");
   const [hr, setHr] = useState(seed?.avgHr?.toString() ?? "");
   const [gain, setGain] = useState(seed?.elevationGainM?.toString() ?? "");
+  const [z2, setZ2] = useState(existing?.z2Pct?.toString() ?? "");
   const [feeling, setFeeling] = useState<RunFeeling | undefined>(existing?.feeling);
   const [pain, setPain] = useState(existing?.pain ?? 0);
   const [loc, setLoc] = useState<PainLocation>(existing?.painLocation ?? "tibia");
@@ -76,6 +77,8 @@ export function RunForm({
     if (dur === undefined) return setError("Tempo non valido: minuti e secondi arrivano al massimo a 59.");
     const hrN = hr ? Number(hr) : undefined;
     if (hrN !== undefined && !(hrN >= 40 && hrN <= 230)) return setError("FC media non plausibile.");
+    const z2N = z2.trim() === "" ? undefined : Number(z2.replace(",", "."));
+    if (z2N !== undefined && !(z2N >= 0 && z2N <= 100)) return setError("% in Z2 da 0 a 100.");
     const run: Run = {
       id: existing?.id ?? (prefill ? `${prefill.source}-${prefill.id}` : crypto.randomUUID()),
       ...(existing?.stravaId !== undefined ? { stravaId: existing.stravaId } : prefill?.source === "strava" ? { stravaId: prefill.id } : {}),
@@ -86,6 +89,7 @@ export function RunForm({
       durationSec: dur,
       ...(kmN > 0 && dur > 0 ? { avgPaceSecPerKm: Math.round(dur / kmN) } : {}),
       ...(hrN ? { avgHr: hrN } : {}),
+      ...(z2N !== undefined ? { z2Pct: Math.round(z2N) } : {}),
       ...(gain ? { elevationGainM: Number(gain) } : {}),
       ...(feeling ? { feeling } : {}),
       pain,
@@ -131,6 +135,10 @@ export function RunForm({
         <Field label="FC media"><input inputMode="numeric" placeholder="bpm" className={inputCls} value={hr} onChange={(e) => setHr(e.target.value)} /></Field>
         <Field label="D+ (m)"><input inputMode="numeric" placeholder="0" className={inputCls} value={gain} onChange={(e) => setGain(e.target.value)} /></Field>
       </div>
+
+      <Field label="% del tempo in Z2" hint="Facoltativo: lo trovi nel Garmin (tempo in zona). Senza, il coach stima dalla FC media.">
+        <input inputMode="numeric" placeholder="es. 85" className={inputCls} value={z2} onChange={(e) => setZ2(e.target.value)} />
+      </Field>
 
       <div>
         <span className="mb-1 block text-sm font-medium">Sensazioni</span>

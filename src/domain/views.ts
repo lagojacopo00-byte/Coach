@@ -1,4 +1,4 @@
-import { adviceForWeek, easyPaceOf, effectiveWeek, extraEasyReport, globalAdvice, type EffectiveWeek } from "./coach";
+import { adviceForWeek, easyPaceOf, effectiveWeek, globalAdvice, type EffectiveWeek } from "./coach";
 import { CHECKLIST_SEED, type ChecklistItem } from "./checklist.seed";
 import { PLAN_WEEKS } from "./plan.seed";
 import type { AppState } from "./state";
@@ -86,7 +86,6 @@ export interface TodayView {
   adjusted: boolean;
   advices: Advice[];
   /** Venerdì: perché l'easy facoltativa non è attiva (se non lo è). */
-  extraEasyNote?: string;
 }
 
 export function todayView(state: AppState, today: IsoDate): TodayView {
@@ -101,11 +100,7 @@ export function todayView(state: AppState, today: IsoDate): TodayView {
     daysToRace: daysToRace(today, state.profile.raceDate),
     weekView: wv,
     todaySession,
-    adjusted: wv?.effective.adjustments.some((a) => a.weekday === wd && a.rule !== "R8") ?? false,
-    extraEasyNote:
-      week && wd === "ven" && week.index >= 5 && state.extraEasyOff !== true && todaySession?.kind === "rest"
-        ? extraEasyReport(week, state, today).reasons.join(" ")
-        : undefined,
+    adjusted: wv?.effective.adjustments.some((a) => a.weekday === wd) ?? false,
     advices: [...globalAdvice(state, today), ...(wv?.advices.filter((a) => a.rule === "R2") ?? [])],
   };
 }
