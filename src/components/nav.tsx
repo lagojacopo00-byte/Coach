@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconDumbbell, IconRuns, IconUser, IconWeeks } from "./icons";
+import { IconDumbbell, IconRuns, IconSettings, IconWeeks } from "./icons";
 import { IconHome } from "./icons";
 
 const TABS = [
@@ -10,7 +10,7 @@ const TABS = [
   { href: "/settimane", label: "Settimane", Icon: IconWeeks },
   { href: "/corsa", label: "Corse", Icon: IconRuns },
   { href: "/palestra", label: "Palestra", Icon: IconDumbbell },
-  { href: "/profilo", label: "Profilo", Icon: IconUser },
+  { href: "/profilo", label: "Impostazioni", Icon: IconSettings },
 ];
 
 export function Nav() {

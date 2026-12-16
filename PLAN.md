@@ -79,3 +79,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Settimane: card settimana corrente, fasi colorate, km per settimana con barra
 - [x] Settimane: barra solo nella settimana corrente, tolti i commenti delle fasi
 - [x] Import automatico delle corse all'apertura (Strava, altrimenti Garmin) con interruttore
+- [x] Impostazioni riordinate per chi non conosce l'app (guida, gruppi, collegamenti, avanzate)

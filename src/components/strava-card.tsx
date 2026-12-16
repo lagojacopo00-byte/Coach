@@ -3,7 +3,6 @@
 import { IconRuns } from "./icons";
 import { useEffect, useState } from "react";
 import { disconnectStrava, errorText, fetchStravaActivities, getStravaStatus, type StravaStatus } from "../data/strava-client";
-import { useGarminStatus } from "./garmin-card";
 import { AutoSyncToggle } from "./auto-sync";
 import { applyImport } from "./import-runs";
 import { btnDanger, btnPrimary, btnSecondary, Section } from "./ui";
@@ -39,7 +38,6 @@ export function StravaSection() {
   const [busy, setBusy] = useState(false);
   // Si apre da solo quando si torna da Strava con un messaggio (?strava=…).
   const [startOpen] = useState(() => new URLSearchParams(window.location.search).has("strava"));
-  const garmin = useGarminStatus();
 
   useEffect(() => {
     // Tolgo ?strava=… dall'indirizzo: il messaggio resta, il parametro no.
@@ -59,11 +57,8 @@ export function StravaSection() {
     setBusy(false);
   }
 
-  // Se Garmin è configurato e Strava no, non serve mostrare anche le istruzioni di Strava.
-  if (garmin?.configured && status && !status.connected) return null;
-
   return (
-    <Section title="Strava (alternativa a Garmin)" icon={<IconRuns className="h-5 w-5" />} tint="bg-orange-500" open={startOpen} hint={status?.connected ? "collegato" : undefined}>
+    <Section title="Strava" icon={<IconRuns className="h-5 w-5" />} tint="bg-orange-500" open={startOpen} hint={status?.connected ? "collegato" : "consigliato"}>
         {!status ? (
           <p className="text-sm text-zinc-500">Controllo…</p>
         ) : !status.configured ? (

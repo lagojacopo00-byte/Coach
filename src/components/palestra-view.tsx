@@ -36,6 +36,7 @@ function modeFromUrl(plan: Workout[], today: IsoDate, start?: string, raw?: stri
   const date = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : today;
   if (start === "emom") return { type: "emom", date };
   if (start === "custom") return { type: "custom", date };
+  if (start === "edit") return { type: "edit" };
   if (start && plan.some((w) => w.id === start)) return { type: "log", workoutId: start, date };
   return { type: "list" };
 }
