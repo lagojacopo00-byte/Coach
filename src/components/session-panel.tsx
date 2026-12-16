@@ -145,7 +145,7 @@ export function SessionPanel({
         <p className="mt-4 text-sm text-zinc-500">Potrai registrarla {date === today ? "oggi" : `da ${shortDate(date)}`}.</p>
       )}
 
-      <DayExtrasBlock state={state} date={date} />
+      <DayExtrasBlock state={state} date={date} plannedWorkoutId={session.kind === "gym" ? workoutFor(gymPlanOf(state), session)?.id : undefined} />
 
       {mode === "idle" ? <MoveChips status={status} state={state} today={today} onMoved={onMoved} /> : null}
 
