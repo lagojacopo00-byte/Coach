@@ -76,3 +76,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Palestra: A, B, EMOM in primo piano (guarda/modifica scheda e sedute), storico richiudibile
 - [x] Freccia indietro in alto in ogni pagina/schermata aperta
 - [x] Tempi e ritmi scritti liberi (5, 541, 5,30), formato in grigio nel campo
+- [x] Settimane: card settimana corrente, fasi colorate, km per settimana con barra

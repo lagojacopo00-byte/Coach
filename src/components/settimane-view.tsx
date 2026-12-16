@@ -5,15 +5,23 @@ import { KIND_LABEL, KIND_SHORT, sessionBrief, shortDate, WEEKDAY_LABEL, WEEKDAY
 import { PHASES, PLAN_WEEKS } from "../domain/plan.seed";
 import { WEEKDAYS, type Weekday } from "../domain/types";
 import { trendSeries, weekView } from "../domain/views";
-import { weekForDate } from "../domain/week";
+import { daysToRace, weekForDate } from "../domain/week";
 import { IconCheck, IconX } from "./icons";
 import { KIND_STYLE, LEGEND } from "./kind-style";
 import { SessionPanel } from "./session-panel";
 import { Sheet } from "./sheet";
 import { TrendChart } from "./trend-charts";
-import { Card, H2 } from "./ui";
+import { Card, H2, ProgressBar } from "./ui";
 import { WeekPanel } from "./week-panel";
 import { WithCoach } from "./with-coach";
+
+const PHASE_TINT: Record<number, string> = {
+  0: "bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200",
+  1: "bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-100",
+  2: "bg-orange-100 text-orange-900 dark:bg-orange-900/50 dark:text-orange-100",
+  3: "bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-100",
+  4: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100",
+};
 
 type Selection = { type: "session"; week: number; weekday: Weekday } | { type: "week"; week: number };
 
@@ -37,6 +45,26 @@ export function SettimaneView() {
 
         return (
           <>
+            {cur ? (
+              <div className="mb-3 rounded-3xl bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 p-4 text-white shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium opacity-90">{PHASES.find((p) => p.id === cur.phase)?.name}</p>
+                    <p className="text-2xl font-bold leading-tight">Settimana {cur.index}</p>
+                  </div>
+                  <div className="rounded-2xl bg-white/15 px-3 py-1.5 text-center">
+                    <p className="text-xl font-bold leading-tight">{daysToRace(today)}</p>
+                    <p className="text-xs opacity-90">giorni a Roma</p>
+                  </div>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25">
+                  <div className="h-full rounded-full bg-white" style={{ width: `${Math.round(Math.min(1, views[cur.index].plannedKm > 0 ? views[cur.index].actualKm / views[cur.index].plannedKm : 0) * 100)}%` }} />
+                </div>
+                <p className="mt-1 text-sm opacity-90">
+                  {views[cur.index].actualKm.toFixed(1).replace(".", ",")} di {Math.round(views[cur.index].plannedKm)} km questa settimana
+                </p>
+              </div>
+            ) : null}
             <div className="sticky top-0 z-10 -mx-1 grid grid-cols-[2.4rem_repeat(7,minmax(0,1fr))] gap-[3px] bg-[var(--background)] px-1 pb-1 pt-1 text-center text-[10px] font-semibold uppercase text-zinc-500">
               <span />
               {WEEKDAYS.map((d) => <span key={d}>{WEEKDAY_SHORT[d]}</span>)}
@@ -51,11 +79,12 @@ export function SettimaneView() {
                 return (
                   <div key={w.index} ref={isCur ? currentRef : undefined} data-index={isCur ? w.index : undefined}>
                     {firstOfPhase ? (
-                      <p className="mb-1 mt-3 px-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
-                        {phase.name} <span className="font-normal text-zinc-500">· {phase.focus}</span>
+                      <p className="mb-1.5 mt-4 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-xs text-zinc-500">
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${PHASE_TINT[w.phase]}`}>{phase.name}</span>
+                        {phase.focus}
                       </p>
                     ) : null}
-                    <div className={`grid grid-cols-[2.4rem_repeat(7,minmax(0,1fr))] gap-[3px] rounded-xl ${isCur ? "ring-2 ring-orange-500 ring-offset-2 ring-offset-[var(--background)]" : ""}`}>
+                    <div className={`grid grid-cols-[2.4rem_repeat(7,minmax(0,1fr))] gap-[3px] rounded-xl ${isCur ? "bg-orange-50 ring-2 ring-orange-500 ring-offset-2 ring-offset-[var(--background)] dark:bg-orange-950/30" : ""}`}>
                       <button
                         type="button"
                         onClick={() => setSel({ type: "week", week: w.index })}
@@ -64,6 +93,7 @@ export function SettimaneView() {
                       >
                         <span className="text-sm font-bold">{w.index}</span>
                         <span className="text-[9px] text-zinc-500">{shortDate(w.start)}</span>
+                        <span className="text-[9px] font-semibold text-zinc-600 dark:text-zinc-400">{Math.round(v.plannedKm)} km</span>
                         {w.deload ? <span className="text-[8px] font-semibold text-emerald-600 dark:text-emerald-400">scarico</span> : null}
                       </button>
                       {WEEKDAYS.map((d) => {
@@ -82,7 +112,7 @@ export function SettimaneView() {
                             type="button"
                             onClick={() => setSel({ type: "session", week: w.index, weekday: d })}
                             aria-label={`Settimana ${w.index}, ${WEEKDAY_LABEL[d]} ${shortDate(st.date)}: ${KIND_LABEL[s.kind]} ${brief.main} ${brief.sub ?? ""}${st.state === "done" ? ", fatta" : st.state === "skipped" || st.state === "missed" ? ", non fatta" : ""}`}
-                            className={`relative flex min-h-[3.6rem] flex-col items-center justify-center overflow-hidden rounded-lg px-0.5 py-1 text-center leading-tight ${style.cell} ${st.state === "today" ? "ring-2 ring-inset ring-orange-500" : ""} ${st.state === "missed" || st.state === "skipped" ? "opacity-50" : ""} ${s.optional ? "border-2 border-dashed border-emerald-500/60" : ""} ${adjusted ? "outline outline-2 -outline-offset-2 outline-amber-500" : ""}`}
+                            className={`relative flex min-h-[3.6rem] flex-col items-center justify-center overflow-hidden rounded-xl px-0.5 py-1 text-center leading-tight ${style.cell} ${st.state === "today" ? "ring-2 ring-inset ring-orange-500" : ""} ${st.state === "missed" || st.state === "skipped" ? "opacity-50" : ""} ${s.optional ? "border-2 border-dashed border-emerald-500/60" : ""} ${adjusted ? "outline outline-2 -outline-offset-2 outline-amber-500" : ""}`}
                           >
                             {s.kind === "rest" ? (
                               <span className="text-xs">·</span>
@@ -99,6 +129,11 @@ export function SettimaneView() {
                         );
                       })}
                     </div>
+                    {w.start <= today && v.plannedKm > 0 && (isCur || v.actualKm > 0) ? (
+                      <div className="mx-1 mt-1">
+                        <ProgressBar value={v.actualKm / v.plannedKm} label={`Settimana ${w.index}: km fatti`} />
+                      </div>
+                    ) : null}
                   </div>
                 );
               })}
