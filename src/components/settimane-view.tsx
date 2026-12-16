@@ -81,7 +81,6 @@ export function SettimaneView() {
                     {firstOfPhase ? (
                       <p className="mb-1.5 mt-4 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-xs text-zinc-500">
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${PHASE_TINT[w.phase]}`}>{phase.name}</span>
-                        {phase.focus}
                       </p>
                     ) : null}
                     <div className={`grid grid-cols-[2.4rem_repeat(7,minmax(0,1fr))] gap-[3px] rounded-xl ${isCur ? "bg-orange-50 ring-2 ring-orange-500 ring-offset-2 ring-offset-[var(--background)] dark:bg-orange-950/30" : ""}`}>
@@ -129,7 +128,7 @@ export function SettimaneView() {
                         );
                       })}
                     </div>
-                    {w.start <= today && v.plannedKm > 0 && (isCur || v.actualKm > 0) ? (
+                    {isCur && v.plannedKm > 0 ? (
                       <div className="mx-1 mt-1">
                         <ProgressBar value={v.actualKm / v.plannedKm} label={`Settimana ${w.index}: km fatti`} />
                       </div>
