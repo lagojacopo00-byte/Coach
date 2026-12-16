@@ -2,23 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CHECKLIST_SEED, dueSoon } from "../domain/checklist.seed";
 import { KIND_LABEL, sessionBrief, shortDate, WEEKDAY_LABEL } from "../domain/guidance";
 import { PHASES } from "../domain/plan.seed";
 import { updateState } from "../data/store";
-import { allCheckIns, moveDay, resetWeekMoves, undoLastMove } from "../domain/state";
+import { moveDay, resetWeekMoves, undoLastMove } from "../domain/state";
 import { isRunSession, type SessionStatus } from "../domain/summary";
 import { todayView, weekView } from "../domain/views";
-import { diffDays, nextWeek, weekdayOf } from "../domain/week";
+import { nextWeek, weekdayOf } from "../domain/week";
 import { WeekList } from "./week-list";
 import { AddWorkoutButton } from "./add-workout";
-import { CheckInForm } from "./checkin-form";
 import { IconChevron, IconX } from "./icons";
 import { KIND_STYLE } from "./kind-style";
 import { Logo } from "./logo";
 import { SessionPanel } from "./session-panel";
 import { Sheet } from "./sheet";
-import { AdviceList, Card, CheckBadge, H2, Pill, Section } from "./ui";
+import { AdviceList, Card, CheckBadge, Pill } from "./ui";
 import { WithCoach } from "./with-coach";
 
 function DayRow({ status, done, adjusted, onOpen }: { status: SessionStatus; done: boolean; adjusted: boolean; onOpen: () => void }) {
@@ -77,8 +75,6 @@ export function OggiView() {
         const wv = v.week ? v.weekView : displayWeek ? weekView(state, displayWeek, today) : undefined;
         const statuses = wv?.summary.statuses ?? [];
         const adjustmentOn = (date: string) => wv?.effective.adjustments.find((a) => a.date === date);
-        const todayCheckIn = allCheckIns(state).find((c) => c.date === today);
-        const urgent = dueSoon(CHECKLIST_SEED, state.checklistDone, today, 5, diffDays).filter((i) => !i.optional);
         const phase = displayWeek ? PHASES.find((p) => p.id === displayWeek.phase) : undefined;
         const openStatus = statuses.find((s) => s.date === open);
         // Fatto: una corsa registrata, oppure (per la palestra) un allenamento salvato quel giorno.
@@ -149,28 +145,6 @@ export function OggiView() {
                 <p className="font-semibold">Il piano è concluso.</p>
               </Card>
             )}
-
-            {urgent.length > 0 ? (
-              <>
-                <H2 right={<Link href="/todo" className="text-sm font-medium text-orange-600 dark:text-orange-400">Tutte</Link>}>Da fare a breve</H2>
-                <Card>
-                  <ul className="space-y-2">
-                    {urgent.slice(0, 4).map((i) => (
-                      <li key={i.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span>{i.title}</span>
-                        {i.due ? <Pill tone={i.due < today ? "stop" : "warn"}>{i.due < today ? "scaduta" : `entro ${shortDate(i.due)}`}</Pill> : null}
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              </>
-            ) : null}
-
-            {v.status === "during" ? (
-              <Section title="Gambe pesanti o dolore?" hint={todayCheckIn && (todayCheckIn.heavyLegs || todayCheckIn.pain > 0) ? "segnalato oggi" : undefined}>
-                <CheckInForm key={today + (todayCheckIn ? "x" : "")} today={today} current={todayCheckIn} />
-              </Section>
-            ) : null}
 
             {openStatus ? (
               <Sheet title={`${WEEKDAY_LABEL[openStatus.session.weekday]} ${shortDate(openStatus.date)}`} onClose={() => setOpen(undefined)}>

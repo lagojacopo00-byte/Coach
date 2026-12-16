@@ -21,6 +21,7 @@ import {
   type AppState,
 } from "../domain/state";
 import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
+import { IconChevron } from "./icons";
 import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, inputCls, Section } from "./ui";
 import { GarminSection } from "./garmin-card";
 import { StravaSection } from "./strava-card";
@@ -34,6 +35,10 @@ export function ProfiloView() {
     <WithCoach>
       {({ state, today, simDate }) => (
         <>
+          <Link href="/todo" className="mb-3 flex min-h-12 items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3 font-semibold dark:border-zinc-800 dark:bg-zinc-900">
+            Cose da fare (visita, iscrizioni, attrezzatura)
+            <IconChevron className="h-4 w-4 text-zinc-500" />
+          </Link>
           <StopSection state={state} today={today} />
           <Onboarding state={state} today={today} />
           <GarminSection />
