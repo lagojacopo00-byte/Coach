@@ -11,6 +11,7 @@ import { isRunSession, type SessionStatus } from "../domain/summary";
 import { todayView, weekView } from "../domain/views";
 import { diffDays, nextWeek, weekdayOf } from "../domain/week";
 import { WeekList } from "./week-list";
+import { AddWorkoutButton } from "./add-workout";
 import { CheckInForm } from "./checkin-form";
 import { IconChevron, IconX } from "./icons";
 import { KIND_STYLE } from "./kind-style";
@@ -129,6 +130,7 @@ export function OggiView() {
                     ) : null}
                   </p>
                 ) : null}
+                <AddWorkoutButton state={state} today={today} />
                 <p className="mt-3 text-center text-sm text-zinc-500">
                   {wv.actualKm.toFixed(1).replace(".", ",")} km fatti · ~{wv.plannedKm.toFixed(0)} km previsti ·{" "}
                   <Link href="/settimane" className="font-medium text-orange-600 dark:text-orange-400">tutte le settimane</Link>

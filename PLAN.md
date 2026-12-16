@@ -68,3 +68,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Simulatore tempi (Corse → Simulatore): da ritmo o da un tempo, 5 km/10 km/mezza/maratona con Riegel e stima prudente
 - [x] Corse come dashboard: riquadri Simulatore, Mobilità, Tutte le corse (pagina /corsa/tutte); km settimanali e dati interessanti sempre aperti, senza titoli
 - [x] Oggi → palestra: scelta tra Full body A, B ed EMOM; Palestra (footer) come archivio: storico modificabile, progressi, EMOM/altro modificabili
+- [x] Aggiunta allenamenti solo da Oggi (+ Aggiungi allenamento: corsa, palestra A/B, EMOM, altro); via Aggiungi corsa da Corse e creazione da Palestra; footer solo icone senza Mobilità; nuova icona corsa

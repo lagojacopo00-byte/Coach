@@ -69,7 +69,7 @@ export function DayExtrasBlock({ state, date }: { state: AppState; date: IsoDate
                   {name}
                 </span>
                 <span className="flex gap-2">
-                  <Link href="/palestra" className="min-h-9 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-medium dark:border-zinc-700">{done ? "Rivedi" : "Apri"}</Link>
+                  <Link href={`/palestra?start=${e.kind === "gym" ? (e.workoutId ?? "") : e.kind === "emom" ? "emom" : "custom"}&date=${date}`} className="min-h-9 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-medium dark:border-zinc-700">{done ? "Rivedi" : "Apri"}</Link>
                   <button type="button" className={smallDanger} onClick={() => updateState((s) => ({ ...s, dayExtras: removeDayExtra(s.dayExtras, e.id) }))}>Togli</button>
                 </span>
               </li>
@@ -109,28 +109,20 @@ export function TodayExtras({ state, today }: { state: AppState; today: IsoDate 
 
 /* ------------------------------------------------------------------ EMOM */
 
-export function EmomSection({ state, today, open = false }: { state: AppState; today: IsoDate; open?: boolean }) {
-  const sug = suggestEmom(state.emomLogs);
-  const [editId, setEditId] = useState<string | undefined>();
-  const [date, setDate] = useState(today);
-  const [minutes, setMinutes] = useState(String(sug.minutes));
-  const [blocks, setBlocks] = useState<{ exercise: string; reps: string }[]>(sug.blocks.map((b) => ({ exercise: b.exercise, reps: String(b.reps) })));
-  const [rounds, setRounds] = useState(String(sug.minutes));
-  const [notes, setNotes] = useState("");
-  const [error, setError] = useState<string>();
-  const [saved, setSaved] = useState(false);
-  const logs = [...state.emomLogs].reverse().slice(0, 8);
-  const setBlock = (i: number, patch: Partial<{ exercise: string; reps: string }>) => setBlocks(blocks.map((b, j) => (j === i ? { ...b, ...patch } : b)));
+const editBtn = "min-h-9 rounded-xl border border-zinc-300 px-3 text-xs font-medium dark:border-zinc-700";
 
-  function startEdit(l: EmomLog) {
-    setEditId(l.id);
-    setDate(l.date);
-    setMinutes(String(l.minutes));
-    setBlocks(l.blocks.map((b) => ({ exercise: b.exercise, reps: String(b.reps) })));
-    setRounds(String(l.roundsDone));
-    setNotes(l.notes ?? "");
-    setSaved(false);
-  }
+/** Form dell'EMOM: nuovo (con la proposta) oppure modifica di uno esistente. */
+export function EmomForm({ state, today, editing, onDone }: { state: AppState; today: IsoDate; editing?: EmomLog; onDone?: () => void }) {
+  const sug = suggestEmom(state.emomLogs.filter((l) => l.id !== editing?.id));
+  const [date, setDate] = useState(editing?.date ?? today);
+  const [minutes, setMinutes] = useState(String(editing?.minutes ?? sug.minutes));
+  const [blocks, setBlocks] = useState<{ exercise: string; reps: string }[]>(
+    (editing?.blocks ?? sug.blocks).map((b) => ({ exercise: b.exercise, reps: String(b.reps) })),
+  );
+  const [rounds, setRounds] = useState(String(editing?.roundsDone ?? sug.minutes));
+  const [notes, setNotes] = useState(editing?.notes ?? "");
+  const [error, setError] = useState<string>();
+  const setBlock = (i: number, patch: Partial<{ exercise: string; reps: string }>) => setBlocks(blocks.map((b, j) => (j === i ? { ...b, ...patch } : b)));
 
   function save() {
     const parsed: EmomBlock[] = blocks.filter((b) => b.exercise.trim()).map((b) => ({ exercise: b.exercise.trim(), reps: Number(b.reps) }));
@@ -138,7 +130,7 @@ export function EmomSection({ state, today, open = false }: { state: AppState; t
       updateState((s) => ({
         ...s,
         emomLogs: saveEmom(s.emomLogs, {
-          id: editId ?? crypto.randomUUID(),
+          id: editing?.id ?? crypto.randomUUID(),
           date,
           minutes: Number(minutes),
           blocks: parsed,
@@ -147,17 +139,16 @@ export function EmomSection({ state, today, open = false }: { state: AppState; t
         }),
       }));
       setError(undefined);
-      setSaved(true);
-      setEditId(undefined);
+      onDone?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Errore");
     }
   }
 
   return (
-    <Section title="EMOM calisthenics" hint={`${state.emomLogs.length} fatti`} open={open || editId !== undefined}>
+    <div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">Ogni minuto fai le ripetizioni previste, il resto del minuto è recupero. Scegli tu gli esercizi (trazioni, flessioni, dip…).</p>
-      <p className="mt-2 rounded-xl bg-orange-50 p-3 text-sm dark:bg-orange-950/40">Proposta: {sug.minutes}&apos; · {sug.blocks.map((b) => `${b.reps} ${b.exercise.toLowerCase()}`).join(" + ")}. {sug.why}</p>
+      {!editing ? <p className="mt-2 rounded-xl bg-orange-50 p-3 text-sm dark:bg-orange-950/40">Proposta: {sug.minutes}&apos; · {sug.blocks.map((b) => `${b.reps} ${b.exercise.toLowerCase()}`).join(" + ")}. {sug.why}</p> : null}
       <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Data"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
@@ -176,12 +167,21 @@ export function EmomSection({ state, today, open = false }: { state: AppState; t
         </Field>
         <Field label="Note"><input className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
         {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
-        {saved ? <p className="text-sm font-medium text-emerald-700">Salvato nello storico.</p> : null}
-        <button type="submit" className={`${btnPrimary} w-full`}>{editId ? "Aggiorna EMOM" : "Salva EMOM"}</button>
-        {editId ? <button type="button" className={`${btnSecondary} w-full`} onClick={() => { setEditId(undefined); setSaved(false); }}>Annulla modifica</button> : null}
+        <button type="submit" className={`${btnPrimary} w-full`}>{editing ? "Aggiorna EMOM" : "Salva EMOM"}</button>
       </form>
-      {logs.length > 0 ? (
-        <ul className="mt-4 space-y-2">
+    </div>
+  );
+}
+
+/** Storico EMOM: si può modificare o eliminare, non aggiungere. */
+export function EmomHistory({ state, onEdit }: { state: AppState; onEdit: (l: EmomLog) => void }) {
+  const logs = [...state.emomLogs].reverse().slice(0, 12);
+  return (
+    <Section title="EMOM calisthenics" hint={`${state.emomLogs.length} fatti`}>
+      {logs.length === 0 ? (
+        <p className="text-sm text-zinc-500">Nessun EMOM registrato. Lo aggiungi da Oggi.</p>
+      ) : (
+        <ul className="space-y-2">
           {logs.map((l) => (
             <li key={l.id} className="rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-800">
               <div className="flex items-start justify-between gap-2">
@@ -191,44 +191,31 @@ export function EmomSection({ state, today, open = false }: { state: AppState; t
                   {l.notes ? <p className="italic">{l.notes}</p> : null}
                 </div>
                 <span className="flex shrink-0 gap-2">
-                <button type="button" className="min-h-9 rounded-xl border border-zinc-300 px-3 text-xs font-medium dark:border-zinc-700" onClick={() => startEdit(l)}>Modifica</button>
-                <button type="button" className={smallDanger} onClick={() => { if (window.confirm("Eliminare questo EMOM?")) updateState((s) => ({ ...s, emomLogs: removeEmom(s.emomLogs, l.id) })); }}>Elimina</button>
+                  <button type="button" className={editBtn} onClick={() => onEdit(l)}>Modifica</button>
+                  <button type="button" className={smallDanger} onClick={() => { if (window.confirm("Eliminare questo EMOM?")) updateState((s) => ({ ...s, emomLogs: removeEmom(s.emomLogs, l.id) })); }}>Elimina</button>
                 </span>
               </div>
             </li>
           ))}
         </ul>
-      ) : null}
+      )}
     </Section>
   );
 }
 
 /* ------------------------------------------------------------------ personalizzati */
 
-export function CustomSection({ state, today }: { state: AppState; today: IsoDate }) {
-  const [editId, setEditId] = useState<string | undefined>();
-  const [date, setDate] = useState(today);
-  const [name, setName] = useState("");
-  const [dur, setDur] = useState("");
-  const [hr, setHr] = useState("");
-  const [stats, setStats] = useState<CustomStat[]>([{ label: "", value: "" }]);
-  const [notes, setNotes] = useState("");
+/** Form di un allenamento personalizzato: nuovo oppure modifica. */
+export function CustomForm({ state, today, editing, onDone }: { state: AppState; today: IsoDate; editing?: CustomActivity; onDone?: () => void }) {
+  const [date, setDate] = useState(editing?.date ?? today);
+  const [name, setName] = useState(editing?.name ?? "");
+  const [dur, setDur] = useState(editing?.durationMin !== undefined ? String(editing.durationMin) : "");
+  const [hr, setHr] = useState(editing?.avgHr !== undefined ? String(editing.avgHr) : "");
+  const [stats, setStats] = useState<CustomStat[]>(editing && editing.stats.length > 0 ? editing.stats.map((x) => ({ ...x })) : [{ label: "", value: "" }]);
+  const [notes, setNotes] = useState(editing?.notes ?? "");
   const [error, setError] = useState<string>();
-  const [saved, setSaved] = useState(false);
-  const logs = [...state.customActivities].reverse().slice(0, 10);
   const names = [...new Set(state.customActivities.map((a) => a.name))];
   const setStat = (i: number, patch: Partial<CustomStat>) => setStats(stats.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-
-  function startEdit(a: CustomActivity) {
-    setEditId(a.id);
-    setDate(a.date);
-    setName(a.name);
-    setDur(a.durationMin !== undefined ? String(a.durationMin) : "");
-    setHr(a.avgHr !== undefined ? String(a.avgHr) : "");
-    setStats(a.stats.length > 0 ? a.stats.map((x) => ({ ...x })) : [{ label: "", value: "" }]);
-    setNotes(a.notes ?? "");
-    setSaved(false);
-  }
 
   function save() {
     const durN = dur.trim() ? Number(dur.replace(",", ".")) : undefined;
@@ -237,7 +224,7 @@ export function CustomSection({ state, today }: { state: AppState; today: IsoDat
       updateState((s) => ({
         ...s,
         customActivities: saveCustom(s.customActivities, {
-          id: editId ?? crypto.randomUUID(),
+          id: editing?.id ?? crypto.randomUUID(),
           date,
           name,
           ...(durN !== undefined ? { durationMin: durN } : {}),
@@ -247,16 +234,14 @@ export function CustomSection({ state, today }: { state: AppState; today: IsoDat
         }),
       }));
       setError(undefined);
-      setSaved(true);
-      setEditId(undefined);
-      setName(""); setDur(""); setHr(""); setNotes(""); setStats([{ label: "", value: "" }]);
+      onDone?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Errore");
     }
   }
 
   return (
-    <Section title="Allenamenti personalizzati" hint={`${state.customActivities.length} registrati`} open={editId !== undefined}>
+    <div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">Nuoto, bici, yoga, camminata… dai un nome e scrivi i dati che vuoi (vasche, distanza, quello che ti serve).</p>
       <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="grid grid-cols-2 gap-3">
@@ -275,11 +260,20 @@ export function CustomSection({ state, today }: { state: AppState; today: IsoDat
         <button type="button" className={`${btnSecondary} w-full`} onClick={() => setStats([...stats, { label: "", value: "" }])}>+ Dato</button>
         <Field label="Note"><input className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
         {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
-        {saved ? <p className="text-sm font-medium text-emerald-700">Salvato nello storico.</p> : null}
-        <button type="submit" className={`${btnPrimary} w-full`}>{editId ? "Aggiorna allenamento" : "Salva allenamento"}</button>
+        <button type="submit" className={`${btnPrimary} w-full`}>{editing ? "Aggiorna allenamento" : "Salva allenamento"}</button>
       </form>
-      {logs.length > 0 ? (
-        <ul className="mt-4 space-y-2">
+    </div>
+  );
+}
+
+export function CustomHistory({ state, onEdit }: { state: AppState; onEdit: (a: CustomActivity) => void }) {
+  const logs = [...state.customActivities].reverse().slice(0, 12);
+  return (
+    <Section title="Allenamenti personalizzati" hint={`${state.customActivities.length} registrati`}>
+      {logs.length === 0 ? (
+        <p className="text-sm text-zinc-500">Nessun allenamento personalizzato. Lo aggiungi da Oggi.</p>
+      ) : (
+        <ul className="space-y-2">
           {logs.map((a) => (
             <li key={a.id} className="rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-800">
               <div className="flex items-start justify-between gap-2">
@@ -289,15 +283,14 @@ export function CustomSection({ state, today }: { state: AppState; today: IsoDat
                   {a.notes ? <p className="italic">{a.notes}</p> : null}
                 </div>
                 <span className="flex shrink-0 gap-2">
-                <button type="button" className="min-h-9 rounded-xl border border-zinc-300 px-3 text-xs font-medium dark:border-zinc-700" onClick={() => startEdit(a)}>Modifica</button>
-                <button type="button" className={smallDanger} onClick={() => { if (window.confirm("Eliminare questo allenamento?")) updateState((s) => ({ ...s, customActivities: removeCustom(s.customActivities, a.id) })); }}>Elimina</button>
+                  <button type="button" className={editBtn} onClick={() => onEdit(a)}>Modifica</button>
+                  <button type="button" className={smallDanger} onClick={() => { if (window.confirm("Eliminare questo allenamento?")) updateState((s) => ({ ...s, customActivities: removeCustom(s.customActivities, a.id) })); }}>Elimina</button>
                 </span>
               </div>
             </li>
           ))}
         </ul>
-      ) : null}
+      )}
     </Section>
   );
 }
-

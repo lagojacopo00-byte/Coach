@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconDumbbell, IconRuns, IconToday, IconStretch, IconUser, IconWeeks } from "./icons";
+import { IconDumbbell, IconRuns, IconToday, IconUser, IconWeeks } from "./icons";
 
 const TABS = [
   { href: "/", label: "Oggi", Icon: IconToday },
   { href: "/settimane", label: "Settimane", Icon: IconWeeks },
   { href: "/palestra", label: "Palestra", Icon: IconDumbbell },
   { href: "/corsa", label: "Corse", Icon: IconRuns },
-  { href: "/mobilita", label: "Mobilità", Icon: IconStretch },
   { href: "/profilo", label: "Profilo", Icon: IconUser },
 ];
 
@@ -23,16 +22,16 @@ export function Nav() {
     >
       <ul className="mx-auto flex max-w-md">
         {TABS.map(({ href, label, Icon }) => {
-          const active = href === "/" ? path === "/" : path.startsWith(href);
+          const active = href === "/" ? path === "/" : path.startsWith(href) || (href === "/corsa" && path.startsWith("/mobilita"));
           return (
             <li key={href} className="flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "font-semibold text-orange-600 dark:text-orange-400" : "text-zinc-500"}`}
+                aria-label={label}
+                className={`flex min-h-14 items-center justify-center ${active ? "text-orange-600 dark:text-orange-400" : "text-zinc-500"}`}
               >
-                <Icon className="h-6 w-6" />
-                {label}
+                <Icon className="h-7 w-7" />
               </Link>
             </li>
           );
