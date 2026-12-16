@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, useState } from "react";
-import { activeSession, cloudConfigured, fetchBackup, loadSession, requestCode, saveBackup, signOut, verifyCode, type CloudError, type RemoteBackup } from "../data/supabase";
+import { activeSession, cloudConfigured, fetchBackup, loadSession, saveBackup, signIn, signOut, type CloudError, type RemoteBackup } from "../data/supabase";
 import { replaceState, useCoach } from "../data/store";
 import { isFreshState, shouldUpload, stateCounts } from "../domain/backup";
 import type { AppState } from "../domain/state";
@@ -29,7 +29,8 @@ const useStatus = () => useSyncExternalStore(subscribeStatus, () => status, () =
 const ERR: Record<CloudError, string> = {
   not_configured: "Il backup nel cloud non è ancora configurato.",
   network: "Nessuna connessione: riprovo più tardi.",
-  bad_code: "Codice sbagliato o scaduto.",
+  bad_login: "Email o password sbagliata. Se hai appena creato il progetto Supabase, controlla che «Confirm email» sia spento.",
+  weak_password: "Password troppo corta: servono almeno 8 caratteri.",
   rate_limit: "Troppi tentativi: aspetta qualche minuto e riprova.",
   signed_out: "Sessione scaduta: rientra con l'email.",
   server: "Il server non risponde: riprovo più tardi.",
@@ -97,8 +98,7 @@ const dateText = (iso: string) => new Date(iso).toLocaleString("it-IT", { day: "
 export function CloudBackupSection({ state }: { state: AppState }) {
   const st = useStatus();
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -110,7 +110,7 @@ export function CloudBackupSection({ state }: { state: AppState }) {
           <ol className="list-decimal space-y-1 pl-5 text-zinc-600 dark:text-zinc-400">
             <li>Crea un progetto gratuito su supabase.com.</li>
             <li>In SQL Editor incolla ed esegui il contenuto di <span className="font-mono">supabase/schema.sql</span> (è nel repository).</li>
-            <li>In Authentication → Email Templates, in «Confirm signup» e «Magic Link» scrivi <span className="font-mono">{"{{ .Token }}"}</span>: è il codice a 6 cifre che arriva per email.</li>
+            <li>In Authentication → Sign In / Providers → Email spegni «Confirm email» (così l&apos;account si crea senza mandare email).</li>
             <li>Su Vercel → Settings → Environment Variables aggiungi <span className="font-mono">NEXT_PUBLIC_SUPABASE_URL</span> e <span className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</span> (Project Settings → API), poi Redeploy.</li>
           </ol>
         </div>
@@ -151,21 +151,15 @@ export function CloudBackupSection({ state }: { state: AppState }) {
           e.preventDefault();
           setBusy(true);
           setMsg(undefined);
-          if (!sent) {
-            const r = await requestCode(email.trim());
-            if (r === "ok") { setSent(true); setMsg("Ti ho scritto: inserisci il codice a 6 cifre."); } else setMsg(ERR[r]);
-          } else {
-            const r = await verifyCode(email.trim(), code);
-            if (typeof r === "string") setMsg(ERR[r]);
-            else { setCode(""); setSent(false); await afterSignIn(state, true); }
-          }
+          const r = await signIn(email.trim(), password);
+          if (typeof r === "string") setMsg(ERR[r]);
+          else { setPassword(""); await afterSignIn(state, true); }
           setBusy(false);
         }}>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Salva i dati nel cloud, sempre e da solo. Accedi con la tua email: ti mando un codice, niente password.</p>
-          <Field label="Email"><input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} disabled={sent} required /></Field>
-          {sent ? <Field label="Codice ricevuto"><input inputMode="numeric" autoComplete="one-time-code" className={inputCls} value={code} onChange={(e) => setCode(e.target.value)} required /></Field> : null}
-          <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>{busy ? "Un attimo…" : sent ? "Conferma codice" : "Mandami il codice"}</button>
-          {sent ? <button type="button" className={`${btnSecondary} w-full`} onClick={() => { setSent(false); setCode(""); setMsg(undefined); }}>Cambia email</button> : null}
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Salva i dati nel cloud, sempre e da solo. Scrivi email e una password (almeno 8 caratteri): la prima volta l&apos;account si crea da solo.</p>
+          <Field label="Email"><input type="email" autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
+          <Field label="Password"><input type="password" autoComplete="current-password" className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required /></Field>
+          <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>{busy ? "Un attimo…" : "Accedi o crea account"}</button>
           {msg ? <p role="status" className="rounded-xl bg-zinc-100 p-3 text-sm dark:bg-zinc-800">{msg}</p> : null}
         </form>
       )}
