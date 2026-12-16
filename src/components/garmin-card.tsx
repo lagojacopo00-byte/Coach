@@ -57,7 +57,7 @@ export function GarminSection() {
   }
 
   return (
-    <Section title="Garmin" icon={<IconTimer className="h-5 w-5" />} tint="bg-cyan-500" hint={!status ? undefined : !status.configured ? "da configurare" : status.unlocked ? "attivo" : "bloccato"}>
+    <Section title="Garmin (avanzato)" icon={<IconTimer className="h-5 w-5" />} tint="bg-cyan-500" hint={!status ? undefined : !status.configured ? "da configurare" : status.unlocked ? "attivo" : "bloccato"}>
         {!status ? (
           <p className="text-sm text-zinc-500">Controllo…</p>
         ) : !status.configured ? (

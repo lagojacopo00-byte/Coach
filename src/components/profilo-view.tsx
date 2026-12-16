@@ -21,8 +21,8 @@ import {
   type AppState,
 } from "../domain/state";
 import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
-import { IconChevron, IconDumbbell, IconInfo, IconRuns, IconTimer, IconUser } from "./icons";
-import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, inputCls, Section } from "./ui";
+import { IconCheck, IconChevron, IconDumbbell, IconInfo, IconRuns, IconStretch, IconTimer, IconUser } from "./icons";
+import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, H2, inputCls, Section } from "./ui";
 import { GarminSection } from "./garmin-card";
 import { StravaSection } from "./strava-card";
 import { TimeInput } from "./time-input";
@@ -36,24 +36,91 @@ export function ProfiloView() {
       {({ state, today, simDate }) => (
         <>
           <Hero state={state} />
-          <Link href="/todo" className="mb-3 flex min-h-12 items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3 font-semibold dark:border-zinc-800 dark:bg-zinc-900">
-            <span className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-white"><IconInfo className="h-5 w-5" /></span>Cose da fare (visita, iscrizioni…)</span>
-            <IconChevron className="h-4 w-4 text-zinc-500" />
-          </Link>
           <StopSection state={state} today={today} />
-          <Onboarding state={state} today={today} />
-          <GarminSection />
-          <StravaSection />
-          <Zones state={state} />
-          <ThresholdTest state={state} today={today} />
-          <HalfTest state={state} today={today} />
-          <Backup state={state} />
-          <p className="mt-4 text-center text-xs text-zinc-500">Versione {process.env.NEXT_PUBLIC_BUILD}</p>
-          <Tools simDate={simDate} today={today} />
-          <p className="mt-6 text-center text-sm"><Link href="/todo" className="text-orange-600">Elementi da fare</Link></p>
+
+          <Group title="Come si usa">
+            <HelpSection />
+          </Group>
+
+          <Group title="Il tuo profilo">
+            <Onboarding state={state} today={today} />
+            <Zones state={state} />
+          </Group>
+
+          <Group title="Allenamento">
+            <SettingsLink href="/palestra?start=edit" icon={<IconDumbbell className="h-5 w-5" />} tint="bg-blue-500" title="Modifica la scheda di palestra" sub="Esercizi, serie e ripetizioni" />
+            <SettingsLink href="/mobilita" icon={<IconStretch className="h-5 w-5" />} tint="bg-teal-500" title="Mobilità e stretching" sub="Routine con cronometro" />
+            <SettingsLink href="/todo" icon={<IconCheck className="h-5 w-5" />} tint="bg-amber-500" title="Cose da fare" sub="Visita, iscrizioni, attrezzatura" />
+            <ThresholdTest state={state} today={today} />
+            <HalfTest state={state} today={today} />
+          </Group>
+
+          <Group title="Collegamenti">
+            <StravaSection />
+            <GarminSection />
+          </Group>
+
+          <Group title="I tuoi dati">
+            <Backup state={state} />
+          </Group>
+
+          <Group title="Avanzate">
+            <Tools simDate={simDate} today={today} />
+          </Group>
+          <p className="mt-6 text-center text-xs text-zinc-500">Versione {process.env.NEXT_PUBLIC_BUILD}</p>
         </>
       )}
     </WithCoach>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <>
+      <H2>{title}</H2>
+      <div className="space-y-3 [&>details]:mt-0">{children}</div>
+    </>
+  );
+}
+
+function SettingsLink({ href, icon, tint, title, sub }: { href: string; icon: React.ReactNode; tint: string; title: string; sub: string }) {
+  return (
+    <Link href={href} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <span className="flex items-center gap-3">
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white ${tint}`}>{icon}</span>
+        <span>
+          <span className="block font-semibold">{title}</span>
+          <span className="block text-sm text-zinc-500">{sub}</span>
+        </span>
+      </span>
+      <IconChevron className="h-4 w-4 shrink-0 text-zinc-500" />
+    </Link>
+  );
+}
+
+const HELP: { q: string; a: string }[] = [
+  { q: "Come segno un allenamento?", a: "Dalla pagina Oggi tocca «Fatto» (o «Non fatto»). Per un altro giorno, tocca il giorno in Settimane." },
+  { q: "Come aggiungo un allenamento in più?", a: "Tocca un giorno (in Oggi o in Settimane) e poi «+ Aggiungi allenamento»: corsa, palestra, EMOM o altro." },
+  { q: "Come sposto un allenamento?", a: "Tocca il giorno e scegli su quale giorno della settimana spostarlo." },
+  { q: "Dove vedo e modifico la palestra?", a: "Nella scheda Palestra: apri Full body A, B o EMOM per vedere gli esercizi, modificarli e rivedere gli allenamenti fatti." },
+  { q: "Come importo le corse dal Garmin?", a: "Collega Strava qui sotto («Collegamenti»): il Garmin sincronizza su Strava e l'app importa da sola le corse nuove ogni volta che la apri." },
+  { q: "Cosa sono le zone e il ritmo?", a: "Dopo un test (20 minuti o 5 km) l'app calcola le tue zone di frequenza cardiaca e i ritmi di allenamento. Fino ad allora si corre a sensazione: dovresti riuscire a parlare." },
+  { q: "Dove sono salvati i miei dati?", a: "Solo su questo telefono. Fai ogni tanto un backup (sezione «I tuoi dati»): se cancelli i dati di Safari li perdi." },
+  { q: "E se ho dolore?", a: "Scrivilo nel check-in («Come stai?»). Un dolore puntiforme sull'osso della tibia significa stop alla corsa e visita da un professionista: il coach non è un medico." },
+];
+
+function HelpSection() {
+  return (
+    <Section title="Domande frequenti" icon={<IconInfo className="h-5 w-5" />} tint="bg-sky-500">
+      <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+        {HELP.map((h) => (
+          <li key={h.q} className="py-3">
+            <p className="font-semibold">{h.q}</p>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{h.a}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
@@ -389,7 +456,7 @@ function Backup({ state }: { state: AppState }) {
 function Tools({ simDate, today }: { simDate?: string; today: string }) {
   const [d, setD] = useState(simDate ?? today);
   return (
-    <Section title="Strumenti" icon={<IconInfo className="h-5 w-5" />} tint="bg-zinc-500">
+    <Section title="Strumenti per provare l&apos;app" icon={<IconInfo className="h-5 w-5" />} tint="bg-zinc-500">
         <p className="mb-2 text-sm font-medium">Simula la data (per provare l&apos;app in un&apos;altra settimana)</p>
         <div className="flex gap-2">
           <input type="date" className={inputCls} value={d} onChange={(e) => setD(e.target.value)} />
