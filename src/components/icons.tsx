@@ -27,7 +27,12 @@ export const IconWeeks = ({ className }: IconProps) => (
 
 export const IconRuns = ({ className }: IconProps) => (
   <Svg className={className}>
-    <path d="M3 12h4l2.5-7 5 14 2.5-7h4" />
+    <circle cx="15.5" cy="4.5" r="1.7" />
+    <path d="M13.5 8.5 11 13.5" />
+    <path d="M13.5 8.5 16.5 11 19.5 9.5" />
+    <path d="M13.5 8.5 10 9.5 8 12.5" />
+    <path d="M11 13.5 14.5 15.5 13.5 20" />
+    <path d="M11 13.5 8 16.5 4.5 15.5" />
   </Svg>
 );
 

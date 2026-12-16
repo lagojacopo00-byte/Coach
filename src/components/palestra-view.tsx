@@ -5,16 +5,22 @@ import { useState } from "react";
 import { updateState } from "../data/store";
 import { exerciseHistory, logVolume, type Workout } from "../domain/gym";
 import { shortDate } from "../domain/guidance";
+import type { CustomActivity, EmomLog } from "../domain/extras";
 import { gymPlanOf, removeGymLog, type AppState } from "../domain/state";
 import type { IsoDate } from "../domain/types";
-import { CustomSection, EmomSection, TodayExtras } from "./extras-ui";
+import { CustomForm, CustomHistory, EmomForm, EmomHistory, TodayExtras } from "./extras-ui";
 import { GymEditor } from "./gym-edit";
 import { GymLogForm } from "./gym-log";
 import { IconCheck } from "./icons";
-import { btnPrimary, btnSecondary, Card, H2, inputCls, PageTitle, Section } from "./ui";
+import { btnPrimary, btnSecondary, Card, H2, inputCls, PageTitle } from "./ui";
 import { WithCoach } from "./with-coach";
 
-type Mode = { type: "list" } | { type: "log"; workoutId: string; date: IsoDate } | { type: "emom"; date: IsoDate } | { type: "edit" };
+type Mode =
+  | { type: "list" }
+  | { type: "log"; workoutId: string; date: IsoDate }
+  | { type: "emom"; date: IsoDate; editing?: EmomLog }
+  | { type: "custom"; date: IsoDate; editing?: CustomActivity }
+  | { type: "edit" };
 
 export function PalestraView() {
   const q = useSearchParams();
@@ -27,6 +33,7 @@ export function PalestraView() {
 function modeFromUrl(plan: Workout[], today: IsoDate, start?: string, raw?: string): Mode {
   const date = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : today;
   if (start === "emom") return { type: "emom", date };
+  if (start === "custom") return { type: "custom", date };
   if (start && plan.some((w) => w.id === start)) return { type: "log", workoutId: start, date };
   return { type: "list" };
 }
@@ -54,7 +61,17 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
       <>
         <PageTitle sub="Pull e push a ogni minuto">EMOM calisthenics</PageTitle>
         <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={back}>Indietro</button>
-        <EmomSection state={state} today={mode.date} open />
+        <EmomForm state={state} today={mode.date} editing={mode.editing} onDone={() => { setSaved(true); back(); }} />
+      </>
+    );
+  }
+
+  if (mode.type === "custom") {
+    return (
+      <>
+        <PageTitle sub="Nuoto, bici, yoga…">Allenamento personalizzato</PageTitle>
+        <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={back}>Indietro</button>
+        <CustomForm state={state} today={mode.date} editing={mode.editing} onDone={() => { setSaved(true); back(); }} />
       </>
     );
   }
@@ -90,7 +107,7 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
 
       <H2>Storico</H2>
       {logs.length === 0 ? (
-        <Card>Ancora nessun allenamento registrato. Parti da Oggi o da &quot;Registra un allenamento&quot; qui sotto.</Card>
+        <Card>Ancora nessun allenamento registrato. Si aggiunge dalla pagina Oggi.</Card>
       ) : (
         <ul className="space-y-2">
           {logs.map((l) => (
@@ -109,17 +126,8 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
       <Progress state={state} plan={plan} />
 
       <H2>Altri allenamenti</H2>
-      <EmomSection state={state} today={today} />
-      <CustomSection state={state} today={today} />
-
-      <Section title="Registra un allenamento" hint="anche di un altro giorno">
-        <div className="grid grid-cols-1 gap-2">
-          {plan.map((w) => (
-            <button key={w.id} type="button" className={btnSecondary} onClick={() => { setSaved(false); setMode({ type: "log", workoutId: w.id, date: today }); }}>{w.name}</button>
-          ))}
-          <button type="button" className={btnSecondary} onClick={() => { setSaved(false); setMode({ type: "emom", date: today }); }}>EMOM calisthenics</button>
-        </div>
-      </Section>
+      <EmomHistory state={state} onEdit={(l) => { setSaved(false); setMode({ type: "emom", date: l.date, editing: l }); }} />
+      <CustomHistory state={state} onEdit={(a) => { setSaved(false); setMode({ type: "custom", date: a.date, editing: a }); }} />
       <button type="button" className={`${btnSecondary} mt-3 w-full`} onClick={() => setMode({ type: "edit" })}>Modifica scheda</button>
     </>
   );
