@@ -5,25 +5,21 @@ import Link from "next/link";
 import { useState } from "react";
 import { fetchGarminActivities, garminErrorText } from "../data/garmin-client";
 import { errorText, fetchStravaActivities } from "../data/strava-client";
-import { updateState } from "../data/store";
-import { formatDuration, formatPaceOrDash, KIND_SHORT, shortDate, WEEKDAY_LABEL } from "../domain/guidance";
+import { formatDuration, formatPaceOrDash, KIND_SHORT, shortDate } from "../domain/guidance";
 import { PLAN_WEEKS } from "../domain/plan.seed";
-import { removeRun, type AppState } from "../domain/state";
-import { groupByWeek, kmInsights, runStats, type RunStats } from "../domain/stats";
+import { type AppState } from "../domain/state";
+import { kmInsights, runStats, type RunStats } from "../domain/stats";
 import { notImported, type ImportedActivity } from "../domain/strava";
-import { paceOf } from "../domain/summary";
-import type { Run } from "../domain/types";
 import { trendSeries } from "../domain/views";
-import { weekdayOf, weekForDate } from "../domain/week";
+import { weekForDate } from "../domain/week";
 import { useGarminStatus } from "./garmin-card";
 import { applyImport } from "./import-runs";
 import { KIND_STYLE } from "./kind-style";
 import { plannedKindOn, RunForm } from "./run-form";
-import { Sheet } from "./sheet";
 import { useStravaStatus } from "./strava-card";
 import { TrendChart } from "./trend-charts";
-import { IconChevron } from "./icons";
-import { btnDanger, btnPrimary, btnSecondary, Card, CheckBadge, H2, Section } from "./ui";
+import { IconRuns, IconStretch, IconTimer } from "./icons";
+import { btnPrimary, btnSecondary, Card, CheckBadge, Section } from "./ui";
 import { WithCoach } from "./with-coach";
 
 const km1 = (n: number) => `${n.toFixed(1).replace(".", ",")} km`;
@@ -36,8 +32,6 @@ function Content({ state, today }: { state: AppState; today: string }) {
   const stats = runStats(state.runs, today);
   const trend = trendSeries(state, PLAN_WEEKS, today);
   const cur = weekForDate(today);
-  const [editing, setEditing] = useState<Run | undefined>();
-  const groups = groupByWeek([...state.runs].filter((r) => r.date <= today).sort((a, b) => b.date.localeCompare(a.date)));
   const thisWeekKm = cur ? (trend[cur.index]?.actualKm ?? 0) : 0;
   const thisWeekPlanned = cur ? (trend[cur.index]?.plannedKm ?? 0) : 0;
   const insights = kmInsights(stats);
@@ -46,18 +40,17 @@ function Content({ state, today }: { state: AppState; today: string }) {
 
   return (
     <>
-      <Link href="/corsa/simulatore" className="mb-3 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-orange-500 px-4 py-3 text-white shadow-sm active:bg-orange-600">
-        <span>
-          <span className="block text-lg font-bold">Simulatore</span>
-          <span className="block text-sm opacity-90">Che tempo fai su 5 km, 10 km, mezza e maratona?</span>
-        </span>
-        <IconChevron className="h-5 w-5 shrink-0" />
-      </Link>
+      <div className="grid grid-cols-3 gap-3">
+        <DashTile href="/corsa/simulatore" label="Simulatore" sub="5K · 10K · mezza · maratona" Icon={IconTimer} primary />
+        <DashTile href="/mobilita" label="Mobilità" sub="3 routine" Icon={IconStretch} />
+        <DashTile href="/corsa/tutte" label="Tutte le corse" sub={`${state.runs.length} registrate`} Icon={IconRuns} />
+      </div>
 
-      <AddRunBox state={state} today={today} />
+      <div className="mt-3">
+        <AddRunBox state={state} today={today} />
+      </div>
 
-      <H2>Chilometri settimanali</H2>
-      <Card>
+      <Card className="mt-3">
         <TrendChart title="Km a settimana" unit="km" data={trend} pick={(p) => ({ planned: p.plannedKm, actual: p.actualKm })} currentIndex={cur?.index} />
         <div className="mt-4 grid grid-cols-2 gap-2">
           {cur ? <Tile label="Questa settimana" value={km1(thisWeekKm)} sub={`previsti ~${thisWeekPlanned.toFixed(0)} km`} /> : null}
@@ -78,47 +71,21 @@ function Content({ state, today }: { state: AppState; today: string }) {
         ) : null}
       </Card>
 
-      <H2>Tutte le corse</H2>
-      {groups.length === 0 ? (
-        <Card>Ancora nessuna corsa registrata.</Card>
-      ) : (
-        <div className="space-y-4">
-          {groups.map((g) => (
-            <section key={g.monday}>
-              <div className="mb-1.5 flex items-baseline justify-between px-1 text-sm">
-                <span className="font-semibold">{g.planIndex !== undefined ? `Settimana ${g.planIndex}` : `Settimana del ${shortDate(g.monday)}`}</span>
-                <span className="text-zinc-500">{km1(g.items.reduce((s, r) => s + r.km, 0))}</span>
-              </div>
-              <ul className="space-y-2">
-                {g.items.map((r) => (
-                  <RunRow key={r.id} run={r} onOpen={() => setEditing(r)} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      )}
-
       <Curiosities stats={stats} z2Week={z2Week} z2All={z2All} />
-
-      {editing ? (
-        <Sheet title={`Corsa del ${shortDate(editing.date)}`} onClose={() => setEditing(undefined)}>
-          <RunForm existing={editing} date={editing.date} defaultKind={editing.kind} dateEditable onSaved={() => setEditing(undefined)} onCancel={() => setEditing(undefined)} />
-          <button
-            type="button"
-            className={`${btnDanger} mt-3 w-full`}
-            onClick={() => {
-              if (window.confirm("Eliminare questa corsa?")) {
-                updateState((s) => removeRun(s, editing.id));
-                setEditing(undefined);
-              }
-            }}
-          >
-            Elimina corsa
-          </button>
-        </Sheet>
-      ) : null}
     </>
+  );
+}
+
+function DashTile({ href, label, sub, Icon, primary = false }: { href: string; label: string; sub: string; Icon: (p: { className?: string }) => React.JSX.Element; primary?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl p-2 text-center shadow-sm ${primary ? "bg-orange-500 text-white active:bg-orange-600" : "border border-zinc-200 bg-white active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:active:bg-zinc-800"}`}
+    >
+      <Icon className="h-8 w-8" />
+      <span className="text-sm font-bold leading-tight">{label}</span>
+      <span className={`text-[11px] leading-tight ${primary ? "opacity-90" : "text-zinc-500"}`}>{sub}</span>
+    </Link>
   );
 }
 
@@ -129,38 +96,6 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
       <p className="text-xl font-bold tabular-nums">{value}</p>
       {sub ? <p className="text-xs text-zinc-500">{sub}</p> : null}
     </div>
-  );
-}
-
-function RunRow({ run, onOpen }: { run: Run; onOpen: () => void }) {
-  const style = KIND_STYLE[run.kind];
-  const pace = paceOf(run);
-  const bits = [
-    run.durationSec > 0 ? formatDuration(run.durationSec) : undefined,
-    pace ? `${formatPaceOrDash(pace)}/km` : undefined,
-    run.avgHr ? `${run.avgHr} bpm` : undefined,
-    run.elevationGainM ? `D+ ${run.elevationGainM} m` : undefined,
-  ].filter(Boolean);
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className="flex w-full items-stretch gap-3 rounded-xl border border-zinc-200 bg-white p-0 text-left active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:active:bg-zinc-800">
-        <span className={`w-2 shrink-0 rounded-l-xl ${style.bar}`} aria-hidden />
-        <span className="flex flex-1 items-center justify-between gap-2 py-2.5 pr-3">
-          <span className="min-w-0">
-            <span className="block text-xs text-zinc-500">{WEEKDAY_LABEL[weekdayOf(run.date)]} {shortDate(run.date)}</span>
-            <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${style.cell}`}>{KIND_SHORT[run.kind]}</span>
-            {bits.length > 0 ? <span className="mt-0.5 block truncate text-xs text-zinc-500">{bits.join(" · ")}</span> : <span className="mt-0.5 block text-xs text-zinc-500">senza km e tempo</span>}
-          </span>
-          <span className="shrink-0 text-right">
-            {run.km > 0 ? (
-              <span className="text-2xl font-bold tabular-nums">{run.km.toFixed(1).replace(".", ",")}<span className="ml-0.5 text-sm font-medium text-zinc-500">km</span></span>
-            ) : (
-              <CheckBadge />
-            )}
-          </span>
-        </span>
-      </button>
-    </li>
   );
 }
 
@@ -179,8 +114,7 @@ function Curiosities({ stats: s, z2Week, z2All }: { stats: RunStats; z2Week?: Zo
   if (tiles.length === 0) return null;
   return (
     <>
-      <H2>Dati interessanti</H2>
-      <Card>
+      <Card className="mt-3">
         <div className="grid grid-cols-2 gap-2">
           {tiles.map((t) => (
             <Tile key={t.label} {...t} />
