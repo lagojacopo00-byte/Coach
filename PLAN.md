@@ -65,3 +65,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] 4 corse a settimana dalla sett. 5 (lun easy 35', mar soglia, mer pesi A, gio easy, ven pesi B, sab riposo, dom lungo; scarico e tapering con easy da 30'); extra del giorno (pesi, EMOM calisthenics, altro) aggiungibili a qualsiasi giorno; EMOM calisthenics con proposta di progressione; allenamenti personalizzati con dati liberi; % tempo in Z2 (dato Garmin o stima dalla FC) in report settimanale e Corse
 - [x] Mobilità: pagina /mobilita con 3 routine (Anche aperte, Dopo la corsa, Sciogli tutto) e foto di free-exercise-db (pubblico dominio)
 - [x] Roma-Ostia il 28/02 fa da mezza di prova: lungo da 32 km al 21/02, settimana 13 leggera; cronometro fisso nella pagina Mobilità con cronoprogramma e tempi per esercizio
+- [x] Simulatore tempi (Corse → Simulatore): da ritmo o da un tempo, 5 km/10 km/mezza/maratona con Riegel e stima prudente
