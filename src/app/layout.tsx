@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AutoSync } from "../components/auto-sync";
 import { Nav } from "../components/nav";
 import { RouteBack } from "../components/route-back";
 import { SwRegister } from "../components/sw-register";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <RouteBack />
           {children}
         </main>
+        <AutoSync />
         <Nav />
         <SwRegister />
       </body>
