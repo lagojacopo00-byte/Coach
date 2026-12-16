@@ -71,3 +71,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Aggiunta allenamenti solo da Oggi (+ Aggiungi allenamento: corsa, palestra A/B, EMOM, altro); via Aggiungi corsa da Corse e creazione da Palestra; footer solo icone senza Mobilità; nuova icona corsa
 - [x] Oggi più pulita: via 'Da fare a breve' e 'Gambe pesanti o dolore?' (check-in dentro + Aggiungi allenamento, cose da fare dal Profilo); tab Oggi = logo
 - [x] Anelli della settimana in Oggi (km, corse, palestra, stile Apple Watch) e più colore: riquadri Corse a gradiente, tile colorati, pulsante Aggiungi a gradiente, accenti nelle routine di Mobilità
+- [x] Aggiungi allenamento dentro la scheda del giorno (non più in home); icona casetta per Oggi

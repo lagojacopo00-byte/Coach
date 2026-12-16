@@ -101,3 +101,11 @@ export const IconTimer = ({ className }: IconProps) => (
     <path d="M12 9v4l3 2M9 2h6" />
   </Svg>
 );
+
+export const IconHome = ({ className }: IconProps) => (
+  <Svg className={className}>
+    <path d="M3 11.5 12 4l9 7.5" />
+    <path d="M5.5 10v9.5h13V10" />
+    <path d="M10 19.5v-5.5h4v5.5" />
+  </Svg>
+);

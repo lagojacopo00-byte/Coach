@@ -11,7 +11,6 @@ import { todayView, weekView } from "../domain/views";
 import { nextWeek, weekdayOf } from "../domain/week";
 import { Rings, RingsLegend, type RingSpec } from "./rings";
 import { WeekList } from "./week-list";
-import { AddWorkoutButton } from "./add-workout";
 import { IconChevron, IconX } from "./icons";
 import { KIND_STYLE } from "./kind-style";
 import { Logo } from "./logo";
@@ -139,7 +138,6 @@ export function OggiView() {
                     ) : null}
                   </p>
                 ) : null}
-                <AddWorkoutButton state={state} today={today} />
                 <WeekRings
                   rings={[
                     { label: "Km", done: wv.actualKm, planned: wv.plannedKm, from: "#ff375f", to: "#ff9f0a", text: `${wv.actualKm.toFixed(1).replace(".", ",")} / ${wv.plannedKm.toFixed(0)} km` },

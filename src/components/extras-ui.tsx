@@ -5,7 +5,6 @@ import { useState } from "react";
 import { updateState } from "../data/store";
 import { shortDate } from "../domain/guidance";
 import {
-  addDayExtra,
   emomTotals,
   extraTitle,
   removeCustom,
@@ -23,6 +22,7 @@ import {
 import { gymPlanOf, type AppState } from "../domain/state";
 import type { IsoDate } from "../domain/types";
 import { IconCheck } from "./icons";
+import { AddWorkoutSection } from "./add-workout";
 import { btnPrimary, btnSecondary, Card, Field, inputCls, Section } from "./ui";
 
 const smallDanger =
@@ -40,21 +40,9 @@ export function extrasOn(state: AppState, date: IsoDate): DayExtra[] {
 }
 
 /** Nella scheda del giorno: cosa c'è in più (pesi, EMOM, altro) e come aggiungerlo. */
-export function DayExtrasBlock({ state, date }: { state: AppState; date: IsoDate }) {
+export function DayExtrasBlock({ state, date, plannedWorkoutId }: { state: AppState; date: IsoDate; plannedWorkoutId?: string }) {
   const plan = gymPlanOf(state);
   const list = extrasOn(state, date);
-  const [label, setLabel] = useState("");
-  const [error, setError] = useState<string>();
-  const add = (e: Omit<DayExtra, "id" | "date">) => {
-    try {
-      updateState((s) => ({ ...s, dayExtras: addDayExtra(s.dayExtras, { id: crypto.randomUUID(), date, ...e }) }));
-      setError(undefined);
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Errore");
-      return false;
-    }
-  };
   return (
     <div className="mt-4">
       {list.length > 0 ? (
@@ -77,20 +65,7 @@ export function DayExtrasBlock({ state, date }: { state: AppState; date: IsoDate
           })}
         </ul>
       ) : null}
-      <Section title="Aggiungi a questo giorno" hint="pesi, EMOM, altro">
-        <div className="flex flex-wrap gap-2">
-          {plan.map((w) => (
-            <button key={w.id} type="button" className={btnSecondary} onClick={() => add({ kind: "gym", workoutId: w.id })}>+ {w.name}</button>
-          ))}
-          <button type="button" className={btnSecondary} onClick={() => add({ kind: "emom" })}>+ EMOM calisthenics</button>
-        </div>
-        <div className="mt-3 flex gap-2">
-          <input className={`${inputCls} flex-1`} placeholder="Altro: es. Nuotata in piscina" value={label} onChange={(e) => setLabel(e.target.value)} />
-          <button type="button" className={btnSecondary} onClick={() => { if (add({ kind: "custom", label })) setLabel(""); }}>Aggiungi</button>
-        </div>
-        {error ? <p role="alert" className="mt-2 text-sm font-medium text-red-600">{error}</p> : null}
-        <p className="mt-2 text-xs text-zinc-500">Si sommano a quello che è già in programma: ad esempio pesi + easy sul tapis roulant il lunedì.</p>
-      </Section>
+      <AddWorkoutSection state={state} date={date} plannedWorkoutId={plannedWorkoutId} />
     </div>
   );
 }

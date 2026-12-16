@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconDumbbell, IconRuns, IconUser, IconWeeks } from "./icons";
-import { Logo } from "./logo";
-
-const IconHome = ({ className }: { className?: string }) => <Logo className={className} />;
+import { IconHome } from "./icons";
 
 const TABS = [
   { href: "/", label: "Oggi", Icon: IconHome },
