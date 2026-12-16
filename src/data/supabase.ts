@@ -33,7 +33,8 @@ function saveSession(s: CloudSession | undefined): void {
 }
 
 const nowSec = () => Math.floor(Date.now() / 1000);
-const headers = (token?: string): Record<string, string> => ({ apikey: ANON, "content-type": "application/json", authorization: `Bearer ${token ?? ANON}` });
+// Con la chiave nuova ("publishable") la chiave non va mandata come Bearer: solo `apikey`; il Bearer è per il token dell'utente.
+const headers = (token?: string): Record<string, string> => ({ apikey: ANON, "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) });
 
 export type CloudError = "not_configured" | "network" | "bad_login" | "weak_password" | "rate_limit" | "signed_out" | "server";
 
