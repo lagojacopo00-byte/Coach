@@ -83,3 +83,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Backup automatico nel cloud con Supabase (codice via email, salva da solo, ripristino)
 - [x] Backup cloud: accesso con email e password (senza SMTP)
 - [x] Backup cloud: compatibile con la chiave publishable di Supabase
+- [x] Widget iPhone (Scriptable): anelli e allenamento di oggi, dati da Supabase con link segreto

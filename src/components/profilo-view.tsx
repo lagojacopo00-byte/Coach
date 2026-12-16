@@ -24,6 +24,7 @@ import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domai
 import { IconCheck, IconChevron, IconDumbbell, IconInfo, IconRuns, IconStretch, IconTimer, IconUser } from "./icons";
 import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, H2, inputCls, Section } from "./ui";
 import { CloudBackupSection } from "./cloud-backup";
+import { WidgetSection } from "./widget-section";
 import { GarminSection } from "./garmin-card";
 import { StravaSection } from "./strava-card";
 import { TimeInput } from "./time-input";
@@ -59,10 +60,11 @@ export function ProfiloView() {
           <Group title="Collegamenti">
             <StravaSection />
             <GarminSection />
+            <WidgetSection />
           </Group>
 
           <Group title="I tuoi dati">
-            <CloudBackupSection state={state} />
+            <CloudBackupSection state={state} today={today} />
             <Backup state={state} />
           </Group>
 
