@@ -149,10 +149,10 @@ export function EmomForm({ state, today, editing, onDone }: { state: AppState; t
 }
 
 /** Storico EMOM: si può modificare o eliminare, non aggiungere. */
-export function EmomHistory({ state, onEdit }: { state: AppState; onEdit: (l: EmomLog) => void }) {
+export function EmomHistory({ state, onEdit, open }: { state: AppState; onEdit: (l: EmomLog) => void; open?: boolean }) {
   const logs = [...state.emomLogs].reverse().slice(0, 12);
   return (
-    <Section title="EMOM calisthenics" hint={`${state.emomLogs.length} fatti`}>
+    <Section title="EMOM calisthenics" open={open} hint={`${state.emomLogs.length} fatti`}>
       {logs.length === 0 ? (
         <p className="text-sm text-zinc-500">Nessun EMOM registrato. Lo aggiungi da Oggi.</p>
       ) : (
