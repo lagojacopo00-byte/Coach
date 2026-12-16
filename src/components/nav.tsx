@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconDumbbell, IconRuns, IconToday, IconUser, IconWeeks } from "./icons";
+import { IconDumbbell, IconRuns, IconUser, IconWeeks } from "./icons";
+import { Logo } from "./logo";
+
+const IconHome = ({ className }: { className?: string }) => <Logo className={className} />;
 
 const TABS = [
-  { href: "/", label: "Oggi", Icon: IconToday },
+  { href: "/", label: "Oggi", Icon: IconHome },
   { href: "/settimane", label: "Settimane", Icon: IconWeeks },
   { href: "/palestra", label: "Palestra", Icon: IconDumbbell },
   { href: "/corsa", label: "Corse", Icon: IconRuns },
