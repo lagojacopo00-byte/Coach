@@ -21,7 +21,7 @@ import {
   type AppState,
 } from "../domain/state";
 import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
-import { IconChevron } from "./icons";
+import { IconChevron, IconDumbbell, IconInfo, IconRuns, IconTimer, IconUser } from "./icons";
 import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, inputCls, Section } from "./ui";
 import { GarminSection } from "./garmin-card";
 import { StravaSection } from "./strava-card";
@@ -35,8 +35,9 @@ export function ProfiloView() {
     <WithCoach>
       {({ state, today, simDate }) => (
         <>
+          <Hero state={state} />
           <Link href="/todo" className="mb-3 flex min-h-12 items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3 font-semibold dark:border-zinc-800 dark:bg-zinc-900">
-            Cose da fare (visita, iscrizioni, attrezzatura)
+            <span className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-white"><IconInfo className="h-5 w-5" /></span>Cose da fare (visita, iscrizioni…)</span>
             <IconChevron className="h-4 w-4 text-zinc-500" />
           </Link>
           <StopSection state={state} today={today} />
@@ -53,6 +54,32 @@ export function ProfiloView() {
         </>
       )}
     </WithCoach>
+  );
+}
+
+function Hero({ state }: { state: AppState }) {
+  const p = state.profile;
+  const cell = (v: string | number | undefined, label: string) => (
+    <div className="rounded-2xl bg-white/15 px-2 py-2 text-center">
+      <div className="text-xl font-bold leading-tight">{v ?? "–"}</div>
+      <div className="text-xs opacity-90">{label}</div>
+    </div>
+  );
+  return (
+    <div className="mb-3 rounded-3xl bg-gradient-to-br from-violet-500 via-purple-600 to-fuchsia-600 p-4 text-white shadow-sm">
+      <div className="flex items-center gap-3">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20"><IconUser className="h-7 w-7" /></span>
+        <div>
+          <p className="text-lg font-bold leading-tight">{p.name || "Il tuo profilo"}</p>
+          <p className="text-sm opacity-90">Roma {shortDate(p.raceDate)} · obiettivo {formatPace(p.targetPaceSecPerKm)}/km</p>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {cell(p.age, "anni")}
+        {cell(p.maxHr, "FC max")}
+        {cell(p.lthr, "FC soglia")}
+      </div>
+    </div>
   );
 }
 
@@ -114,7 +141,7 @@ function Onboarding({ state, today }: { state: AppState; today: string }) {
   }
 
   return (
-    <Section title="I tuoi dati" hint={state.onboardingDone ? undefined : "da completare"}>
+    <Section title="I tuoi dati" icon={<IconUser className="h-5 w-5" />} tint="bg-violet-500" hint={state.onboardingDone ? undefined : "da completare"}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div className="grid grid-cols-3 gap-3">
             <Field label="Età"><input inputMode="numeric" className={inputCls} value={age} onChange={(e) => setAge(e.target.value)} /></Field>
@@ -198,11 +225,11 @@ function Zones({ state }: { state: AppState }) {
   const p = state.profile;
   if (!p.lthr || !p.thresholdPaceSecPerKm) {
     return (
-      <Section title="Zone e ritmi"><p className="text-sm">Dopo il test (20&apos; o 5 km) inserisci il risultato nella sezione «Test»: l&apos;app stima soglia e zone FC e ricalcola i ritmi. Fino ad allora si corre a sensazione (talk test).</p></Section>
+      <Section title="Zone e ritmi" icon={<IconRuns className="h-5 w-5" />} tint="bg-emerald-500"><p className="text-sm">Dopo il test (20&apos; o 5 km) inserisci il risultato nella sezione «Test»: l&apos;app stima soglia e zone FC e ricalcola i ritmi. Fino ad allora si corre a sensazione (talk test).</p></Section>
     );
   }
   return (
-    <Section title="Zone e ritmi" hint={`LTHR ${p.lthr}`}>
+    <Section title="Zone e ritmi" icon={<IconRuns className="h-5 w-5" />} tint="bg-emerald-500" hint={`LTHR ${p.lthr}`}>
         <ZonesTable lthr={p.lthr} thresholdPace={p.thresholdPaceSecPerKm} />
         <LthrEditor current={p.lthr} />
         <p className="mt-2 text-xs text-zinc-500">Imposta la stessa LTHR sul Garmin per avere le zone giuste sull&apos;orologio. I ritmi sono indicazioni: il talk test resta il criterio per l&apos;easy. La LTHR del test è una stima: se non sei riuscito a spingere esce troppo bassa.</p>
@@ -256,7 +283,7 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
   );
 
   return (
-    <Section title="Test · ricalcolo ritmi">
+    <Section title="Test · ricalcolo ritmi" icon={<IconTimer className="h-5 w-5" />} tint="bg-sky-500">
         <div className="mb-3 flex gap-2" role="group" aria-label="Tipo di test">{tab("5k", "5 km")}{tab("20min", "20 minuti")}</div>
         {method === "5k" ? (
           <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">A riposo da 48h, in piano: 15&apos; di riscaldamento, poi 5 km il più veloce che riesci a tenere. Inserisci il <b>tempo</b> e la <b>FC media</b> di tutto il 5 km.</p>
@@ -311,7 +338,7 @@ function HalfTest({ state, today }: { state: AppState; today: string }) {
   const [error, setError] = useState<string>();
   const advice = state.halfResult ? halfAdvice(state.halfResult.timeSec) : undefined;
   return (
-    <Section title="Roma-Ostia (mezza di prova) · 28 febbraio">
+    <Section title="Roma-Ostia (mezza di prova) · 28 febbraio" icon={<IconRuns className="h-5 w-5" />} tint="bg-rose-500">
         <form className="space-y-3" onSubmit={(e) => {
           e.preventDefault();
           const sec = parseDuration(time);
@@ -332,7 +359,7 @@ function Backup({ state }: { state: AppState }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<string>();
   return (
-    <Section title="Backup">
+    <Section title="Backup" icon={<IconDumbbell className="h-5 w-5" />} tint="bg-indigo-500">
         <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">I dati sono salvati su questo dispositivo. Esporta un backup ogni tanto (e prima di cambiare telefono o cancellare i dati di Safari).</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={btnSecondary} onClick={async () => {
@@ -362,7 +389,7 @@ function Backup({ state }: { state: AppState }) {
 function Tools({ simDate, today }: { simDate?: string; today: string }) {
   const [d, setD] = useState(simDate ?? today);
   return (
-    <Section title="Strumenti">
+    <Section title="Strumenti" icon={<IconInfo className="h-5 w-5" />} tint="bg-zinc-500">
         <p className="mb-2 text-sm font-medium">Simula la data (per provare l&apos;app in un&apos;altra settimana)</p>
         <div className="flex gap-2">
           <input type="date" className={inputCls} value={d} onChange={(e) => setD(e.target.value)} />

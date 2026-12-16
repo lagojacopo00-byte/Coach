@@ -110,10 +110,15 @@ export function Loading() {
 export function Section({
   title,
   hint,
+  icon,
+  tint = "bg-zinc-500",
   open = false,
   children,
 }: {
   title: ReactNode;
+  /** Icona in un quadratino colorato a sinistra del titolo. */
+  icon?: ReactNode;
+  tint?: string;
   /** Piccola nota a destra del titolo (es. "da completare"). */
   hint?: ReactNode;
   open?: boolean;
@@ -122,7 +127,10 @@ export function Section({
   return (
     <details open={open} className="group mt-3 rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="font-semibold">{title}</span>
+        <span className="flex items-center gap-3 font-semibold">
+          {icon ? <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white ${tint}`}>{icon}</span> : null}
+          {title}
+        </span>
         <span className="flex items-center gap-2 text-sm text-zinc-500">
           {hint}
           <IconChevron className="h-4 w-4 transition-transform group-open:rotate-90" />

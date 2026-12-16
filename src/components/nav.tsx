@@ -8,8 +8,8 @@ import { IconHome } from "./icons";
 const TABS = [
   { href: "/", label: "Oggi", Icon: IconHome },
   { href: "/settimane", label: "Settimane", Icon: IconWeeks },
-  { href: "/palestra", label: "Palestra", Icon: IconDumbbell },
   { href: "/corsa", label: "Corse", Icon: IconRuns },
+  { href: "/palestra", label: "Palestra", Icon: IconDumbbell },
   { href: "/profilo", label: "Profilo", Icon: IconUser },
 ];
 

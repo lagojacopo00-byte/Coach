@@ -1,5 +1,6 @@
 "use client";
 
+import { IconTimer } from "./icons";
 import { useEffect, useState } from "react";
 import { fetchGarminActivities, garminErrorText, getGarminStatus, lockGarmin, unlockGarmin, type GarminStatus } from "../data/garmin-client";
 import { applyImport } from "./import-runs";
@@ -56,7 +57,7 @@ export function GarminSection() {
   }
 
   return (
-    <Section title="Garmin" hint={!status ? undefined : !status.configured ? "da configurare" : status.unlocked ? "attivo" : "bloccato"}>
+    <Section title="Garmin" icon={<IconTimer className="h-5 w-5" />} tint="bg-cyan-500" hint={!status ? undefined : !status.configured ? "da configurare" : status.unlocked ? "attivo" : "bloccato"}>
         {!status ? (
           <p className="text-sm text-zinc-500">Controllo…</p>
         ) : !status.configured ? (
