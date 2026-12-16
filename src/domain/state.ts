@@ -302,6 +302,12 @@ function prunedBefore(date: IsoDate): IsoDate {
   return new Date(Date.parse(`${date}T00:00:00Z`) - 14 * 86_400_000).toISOString().slice(0, 10);
 }
 
+/** Un allenamento non ripreso entro la fine della giornata si chiude: la bozza sparisce, i dati restano nello storico. */
+export function closeStaleDrafts(s: AppState, today: IsoDate): AppState {
+  if (!s.gymDrafts.some((d) => d.date < today)) return s;
+  return { ...s, gymDrafts: s.gymDrafts.filter((d) => d.date >= today) };
+}
+
 /** Chiudi l'allenamento: la bozza non serve più (i dati restano nello storico). */
 export function finishGymDraft(s: AppState, date: IsoDate, workoutId: string): AppState {
   return { ...s, gymDrafts: s.gymDrafts.filter((d) => !(d.date === date && d.workoutId === workoutId)) };

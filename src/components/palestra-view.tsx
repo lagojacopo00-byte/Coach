@@ -1,18 +1,18 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { updateState } from "../data/store";
 import { exerciseHistory, logVolume, type Workout } from "../domain/gym";
 import { shortDate } from "../domain/guidance";
 import type { CustomActivity, EmomLog } from "../domain/extras";
-import { gymPlanOf, removeGymLog, type AppState } from "../domain/state";
+import { closeStaleDrafts, gymPlanOf, removeGymLog, type AppState } from "../domain/state";
 import type { IsoDate } from "../domain/types";
 import { CustomForm, CustomHistory, EmomForm, EmomHistory, TodayExtras } from "./extras-ui";
 import { GymEditor } from "./gym-edit";
 import { GymLogForm } from "./gym-log";
-import { IconCheck } from "./icons";
-import { btnPrimary, btnSecondary, Card, H2, inputCls, PageTitle } from "./ui";
+import { IconCheck, IconDumbbell } from "./icons";
+import { btnSecondary, Card, H2, inputCls, PageTitle, Pill } from "./ui";
 import { WithCoach } from "./with-coach";
 
 type Mode =
@@ -42,6 +42,10 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   const plan = gymPlanOf(state);
   const [mode, setMode] = useState<Mode>(() => modeFromUrl(plan, today, start, startDate));
   const [saved, setSaved] = useState(false);
+  // Un allenamento non ripreso entro fine giornata si chiude (resta nello storico).
+  useEffect(() => {
+    if (state.gymDrafts.some((d) => d.date < today)) updateState((s) => closeStaleDrafts(s, today));
+  }, [state.gymDrafts, today]);
   const back = () => {
     setMode({ type: "list" });
     if (window.location.search) window.history.replaceState(null, "", "/palestra");
@@ -92,16 +96,28 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   }
 
   const logs = [...state.gymLogs].reverse().slice(0, 15);
-  const drafts = state.gymDrafts.filter((d) => plan.some((w) => w.id === d.workoutId));
+  const drafts = state.gymDrafts.filter((d) => d.date >= today && plan.some((w) => w.id === d.workoutId));
+  const weekAgo = new Date(Date.parse(`${today}T00:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
+  const recent = state.gymLogs.filter((l) => l.date >= weekAgo && l.date <= today);
+  const weekVolume = recent.reduce((t, l) => t + logVolume(l), 0);
   return (
     <>
+      <div className="mb-4 rounded-3xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 p-4 text-white shadow-sm">
+        <div className="flex items-center gap-2 text-sm font-medium opacity-90"><IconDumbbell className="h-5 w-5" /> Palestra</div>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <Stat value={String(state.gymLogs.length)} label="allenamenti" />
+          <Stat value={String(recent.length)} label="ultimi 7 gg" />
+          <Stat value={weekVolume > 0 ? `${(weekVolume / 1000).toFixed(1).replace(".", ",")} t` : "–"} label="volume 7 gg" />
+        </div>
+      </div>
+
       {saved ? <Card tone="ok" className="mb-3 flex items-center gap-2 !p-3"><IconCheck className="h-5 w-5" /> Allenamento chiuso: è nello storico</Card> : null}
 
       <TodayExtras state={state} today={today} />
       {drafts.map((d) => (
-        <Card key={`${d.date}-${d.workoutId}`} tone="accent" className="mb-3 flex items-center justify-between gap-2 !p-3 text-sm">
+        <Card key={`${d.date}-${d.workoutId}`} className="mb-3 flex items-center justify-between gap-2 !border-0 !bg-gradient-to-r from-orange-500 to-rose-500 !p-3 text-sm text-white">
           <span>In corso: <b>{plan.find((w) => w.id === d.workoutId)?.name}</b> del {shortDate(d.date)}</span>
-          <button type="button" className={btnPrimary} onClick={() => { setSaved(false); setMode({ type: "log", workoutId: d.workoutId, date: d.date }); }}>Riprendi</button>
+          <button type="button" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-4 py-2 font-semibold text-orange-600 active:bg-orange-50" onClick={() => { setSaved(false); setMode({ type: "log", workoutId: d.workoutId, date: d.date }); }}>Riprendi</button>
         </Card>
       ))}
 
@@ -112,9 +128,12 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
         <ul className="space-y-2">
           {logs.map((l) => (
             <li key={l.id} className="flex items-stretch gap-2">
-              <button type="button" className="flex-1 rounded-xl border border-zinc-200 bg-white p-3 text-left text-sm active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900" onClick={() => { setSaved(false); setMode({ type: "log", workoutId: l.workoutId, date: l.date }); }}>
-                <span className="block font-medium">{shortDate(l.date)} · {plan.find((w) => w.id === l.workoutId)?.name ?? l.workoutId}</span>
-                <span className="block text-zinc-500">{l.entries.length} esercizi · volume {Math.round(logVolume(l))} kg · tocca per vedere o modificare</span>
+              <button type="button" className="flex flex-1 items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3 text-left text-sm active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900" onClick={() => { setSaved(false); setMode({ type: "log", workoutId: l.workoutId, date: l.date }); }}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-lg font-bold text-white">{l.workoutId}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium">{shortDate(l.date)} · {plan.find((w) => w.id === l.workoutId)?.name ?? l.workoutId}</span>
+                  <span className="block text-zinc-500">{l.entries.length} esercizi · {Math.round(logVolume(l))} kg · tocca per aprire</span>
+                </span>
               </button>
               <button type="button" aria-label="Elimina" className="min-h-9 shrink-0 rounded-xl border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" onClick={() => { if (window.confirm("Eliminare questo allenamento?")) updateState((st) => removeGymLog(st, l.id)); }}>Elimina</button>
             </li>
@@ -130,6 +149,15 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
       <CustomHistory state={state} onEdit={(a) => { setSaved(false); setMode({ type: "custom", date: a.date, editing: a }); }} />
       <button type="button" className={`${btnSecondary} mt-3 w-full`} onClick={() => setMode({ type: "edit" })}>Modifica scheda</button>
     </>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="rounded-2xl bg-white/15 px-2 py-2">
+      <div className="text-xl font-bold leading-tight">{value}</div>
+      <div className="text-xs opacity-90">{label}</div>
+    </div>
   );
 }
 
@@ -150,8 +178,9 @@ function Progress({ state, plan }: { state: AppState; plan: Workout[] }) {
           return (
             <li key={e.id} className="flex items-baseline justify-between gap-2 py-2 text-sm">
               <span className="font-medium">{e.name}</span>
-              <span className="shrink-0 text-zinc-600 dark:text-zinc-400">
-                {h.length === 1 ? `${lastP.topWeightKg} kg × ${lastP.repsAtTop}` : `${first.topWeightKg} → ${lastP.topWeightKg} kg (${diff >= 0 ? "+" : ""}${diff.toFixed(1).replace(".0", "")})`}
+              <span className="flex shrink-0 items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                {h.length === 1 ? `${lastP.topWeightKg} kg × ${lastP.repsAtTop}` : `${first.topWeightKg} → ${lastP.topWeightKg} kg`}
+                {h.length > 1 ? <Pill tone={diff > 0 ? "ok" : diff < 0 ? "warn" : "default"}>{diff >= 0 ? "+" : ""}{diff.toFixed(1).replace(".0", "")}</Pill> : null}
               </span>
             </li>
           );

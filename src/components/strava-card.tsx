@@ -1,5 +1,6 @@
 "use client";
 
+import { IconRuns } from "./icons";
 import { useEffect, useState } from "react";
 import { disconnectStrava, errorText, fetchStravaActivities, getStravaStatus, type StravaStatus } from "../data/strava-client";
 import { useGarminStatus } from "./garmin-card";
@@ -61,7 +62,7 @@ export function StravaSection() {
   if (garmin?.configured && status && !status.connected) return null;
 
   return (
-    <Section title="Strava (alternativa a Garmin)" open={startOpen} hint={status?.connected ? "collegato" : undefined}>
+    <Section title="Strava (alternativa a Garmin)" icon={<IconRuns className="h-5 w-5" />} tint="bg-orange-500" open={startOpen} hint={status?.connected ? "collegato" : undefined}>
         {!status ? (
           <p className="text-sm text-zinc-500">Controllo…</p>
         ) : !status.configured ? (
