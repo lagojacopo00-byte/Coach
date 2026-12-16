@@ -67,3 +67,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Roma-Ostia il 28/02 fa da mezza di prova: lungo da 32 km al 21/02, settimana 13 leggera; cronometro fisso nella pagina Mobilità con cronoprogramma e tempi per esercizio
 - [x] Simulatore tempi (Corse → Simulatore): da ritmo o da un tempo, 5 km/10 km/mezza/maratona con Riegel e stima prudente
 - [x] Corse come dashboard: riquadri Simulatore, Mobilità, Tutte le corse (pagina /corsa/tutte); km settimanali e dati interessanti sempre aperti, senza titoli
+- [x] Oggi → palestra: scelta tra Full body A, B ed EMOM; Palestra (footer) come archivio: storico modificabile, progressi, EMOM/altro modificabili

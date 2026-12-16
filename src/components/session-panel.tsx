@@ -215,19 +215,32 @@ function SkipForm({ date, onDone }: { date: IsoDate; onDone: () => void }) {
 }
 
 function GymBlock({ state, date, session }: { state: AppState; date: IsoDate; session: Session }) {
-  const workout = workoutFor(gymPlanOf(state), session);
-  const done = state.gymLogs.find((l) => l.date === date && (!workout || l.workoutId === workout.id));
-  if (!workout) return null;
+  const plan = gymPlanOf(state);
+  const planned = workoutFor(plan, session);
+  const doneLogs = state.gymLogs.filter((l) => l.date === date);
+  const emomDone = state.emomLogs.find((l) => l.date === date);
+  const link = (start: string) => `/palestra?start=${encodeURIComponent(start)}&date=${date}`;
   return (
     <div className="mt-4">
-      {done ? (
-        <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-          <IconCheck className="h-5 w-5" /> {workout.name} fatta · volume {Math.round(logVolume(done))} kg
+      {doneLogs.map((l) => (
+        <p key={l.id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+          <IconCheck className="h-5 w-5" /> {plan.find((w) => w.id === l.workoutId)?.name ?? l.workoutId} fatta · volume {Math.round(logVolume(l))} kg
+        </p>
+      ))}
+      {emomDone ? (
+        <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+          <IconCheck className="h-5 w-5" /> EMOM fatto · {emomDone.roundsDone}/{emomDone.minutes} giri
         </p>
       ) : null}
-      <Link href="/palestra" className={`${done ? btnSecondary : btnPrimary} mt-2 w-full`}>
-        {done ? "Rivedi la scheda" : `Apri la scheda: ${workout.name}`}
-      </Link>
+      <p className="mb-2 mt-2 text-sm font-semibold">Cosa fai?</p>
+      <div className="grid grid-cols-1 gap-2">
+        {plan.map((w) => (
+          <Link key={w.id} href={link(w.id)} className={`${w.id === planned?.id ? btnPrimary : btnSecondary} w-full`}>
+            {w.name}{w.id === planned?.id ? " · in programma" : ""}
+          </Link>
+        ))}
+        <Link href={link("emom")} className={`${btnSecondary} w-full`}>EMOM calisthenics</Link>
+      </div>
     </div>
   );
 }
