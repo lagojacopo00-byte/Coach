@@ -1,6 +1,7 @@
 "use client";
 
 import { zone2Share, type Zone2Share } from "../domain/extras";
+import Link from "next/link";
 import { useState } from "react";
 import { fetchGarminActivities, garminErrorText } from "../data/garmin-client";
 import { errorText, fetchStravaActivities } from "../data/strava-client";
@@ -21,6 +22,7 @@ import { plannedKindOn, RunForm } from "./run-form";
 import { Sheet } from "./sheet";
 import { useStravaStatus } from "./strava-card";
 import { TrendChart } from "./trend-charts";
+import { IconChevron } from "./icons";
 import { btnDanger, btnPrimary, btnSecondary, Card, CheckBadge, H2, Section } from "./ui";
 import { WithCoach } from "./with-coach";
 
@@ -44,6 +46,14 @@ function Content({ state, today }: { state: AppState; today: string }) {
 
   return (
     <>
+      <Link href="/corsa/simulatore" className="mb-3 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-orange-500 px-4 py-3 text-white shadow-sm active:bg-orange-600">
+        <span>
+          <span className="block text-lg font-bold">Simulatore</span>
+          <span className="block text-sm opacity-90">Che tempo fai su 5 km, 10 km, mezza e maratona?</span>
+        </span>
+        <IconChevron className="h-5 w-5 shrink-0" />
+      </Link>
+
       <AddRunBox state={state} today={today} />
 
       <H2>Chilometri settimanali</H2>
