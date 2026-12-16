@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore, useState } from "react";
 import { activeSession, cloudConfigured, fetchBackup, loadSession, saveBackup, signIn, signOut, type CloudError, type RemoteBackup } from "../data/supabase";
 import { replaceState, useCoach } from "../data/store";
 import { isFreshState, shouldUpload, stateCounts } from "../domain/backup";
+import { widgetPayload } from "../domain/widget";
 import type { AppState } from "../domain/state";
 import { btnDanger, btnPrimary, btnSecondary, Field, inputCls, Section } from "./ui";
 import { IconCheck } from "./icons";
@@ -25,6 +26,8 @@ const setStatus = (p: Partial<Status>) => {
 };
 const subscribeStatus = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
 const useStatus = () => useSyncExternalStore(subscribeStatus, () => status, () => status);
+/** Email con cui si è collegati al backup (undefined se non collegato). */
+export const useCloudEmail = (): string | undefined => useStatus().email;
 
 const ERR: Record<CloudError, string> = {
   not_configured: "Il backup nel cloud non è ancora configurato.",
@@ -38,12 +41,14 @@ const ERR: Record<CloudError, string> = {
 
 let lastUploaded: string | undefined;
 
-async function upload(state: AppState): Promise<void> {
-  const serialized = JSON.stringify(state);
+async function upload(state: AppState, today: string): Promise<void> {
+  const widget = widgetPayload(state, today);
+  // Il widget cambia anche solo col passare dei giorni: lo salvo anche se lo stato è uguale.
+  const serialized = JSON.stringify({ state, widget });
   if (!shouldUpload(state, serialized, lastUploaded)) return;
   const s = await activeSession();
   if (!s) return setStatus({ email: undefined });
-  const r = await saveBackup(s, state);
+  const r = await saveBackup(s, state, widget);
   if (r === "ok") {
     lastUploaded = serialized;
     setStatus({ lastSavedAt: new Date().toISOString(), error: undefined });
@@ -54,14 +59,14 @@ async function upload(state: AppState): Promise<void> {
 }
 
 /** Dopo l'accesso (o la riapertura): se nel cloud c'è già un backup, si sceglie; altrimenti si salva. */
-async function afterSignIn(local: AppState, fromLogin: boolean): Promise<void> {
+async function afterSignIn(local: AppState, today: string, fromLogin: boolean): Promise<void> {
   const s = await activeSession();
   if (!s) return;
   setStatus({ email: s.email, busy: true });
   const remote = await fetchBackup(s);
   setStatus({ busy: false });
   if (typeof remote === "string") return setStatus({ error: ERR[remote] });
-  if (remote === null) return void (await upload(local));
+  if (remote === null) return void (await upload(local, today));
   // Telefono nuovo (vuoto) o accesso appena fatto: decide l'utente. Alla semplice riapertura vince il telefono in uso.
   if (fromLogin || isFreshState(local)) return setStatus({ choice: remote });
   setStatus({ lastSavedAt: remote.updatedAt });
@@ -72,21 +77,22 @@ export function CloudSync() {
   const snap = useCoach();
   const st = useStatus();
   const state = snap?.state;
+  const today = snap?.today;
 
   useEffect(() => {
-    if (!state || !cloudConfigured() || !st.email || st.choice || st.busy) return;
-    const t = window.setTimeout(() => void upload(state), 15_000);
-    const flush = () => document.visibilityState === "hidden" && void upload(state);
+    if (!state || !today || !cloudConfigured() || !st.email || st.choice || st.busy) return;
+    const t = window.setTimeout(() => void upload(state, today), 15_000);
+    const flush = () => document.visibilityState === "hidden" && void upload(state, today);
     document.addEventListener("visibilitychange", flush);
     return () => {
       window.clearTimeout(t);
       document.removeEventListener("visibilitychange", flush);
     };
-  }, [state, st.email, st.choice, st.busy]);
+  }, [state, today, st.email, st.choice, st.busy]);
 
   // All'apertura con una sessione già presente: controlla se nel cloud c'è qualcosa di più nuovo.
   useEffect(() => {
-    if (state && cloudConfigured() && loadSession() && !status.choice && status.lastSavedAt === undefined) void afterSignIn(state, false);
+    if (state && cloudConfigured() && loadSession() && !status.choice && status.lastSavedAt === undefined) void afterSignIn(state, today ?? "", false);
     // solo al primo stato disponibile
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state === undefined]);
@@ -95,7 +101,7 @@ export function CloudSync() {
 
 const dateText = (iso: string) => new Date(iso).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export function CloudBackupSection({ state }: { state: AppState }) {
+export function CloudBackupSection({ state, today }: { state: AppState; today: string }) {
   const st = useStatus();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -135,7 +141,7 @@ export function CloudBackupSection({ state }: { state: AppState }) {
           <button type="button" className={`${btnSecondary} w-full`} onClick={async () => {
             if (!window.confirm("Sostituire il backup nel cloud con i dati di questo telefono?")) return;
             setStatus({ choice: undefined });
-            await upload(state);
+            await upload(state, today);
           }}>Tieni i dati di questo telefono</button>
         </div>
       ) : st.email ? (
@@ -143,7 +149,7 @@ export function CloudBackupSection({ state }: { state: AppState }) {
           <p>Collegato come <b>{st.email}</b>. I tuoi dati si salvano da soli pochi secondi dopo ogni modifica.</p>
           <p className="rounded-xl bg-zinc-100 p-3 dark:bg-zinc-800">{st.lastSavedAt ? `Ultimo backup: ${dateText(st.lastSavedAt)}` : "Nessun backup ancora in questa sessione."}</p>
           {st.error ? <p role="alert" className="font-medium text-red-600">{st.error}</p> : null}
-          <button type="button" className={`${btnPrimary} w-full`} disabled={busy} onClick={async () => { setBusy(true); lastUploaded = undefined; await upload(state); setBusy(false); }}>{busy ? "Salvo…" : "Salva ora"}</button>
+          <button type="button" className={`${btnPrimary} w-full`} disabled={busy} onClick={async () => { setBusy(true); lastUploaded = undefined; await upload(state, today); setBusy(false); }}>{busy ? "Salvo…" : "Salva ora"}</button>
           <button type="button" className={`${btnDanger} w-full`} onClick={() => { if (window.confirm("Scollegare il backup? I dati nel cloud restano.")) { signOut(); setStatus({ email: undefined, lastSavedAt: undefined }); } }}>Scollega</button>
         </div>
       ) : (
@@ -153,7 +159,7 @@ export function CloudBackupSection({ state }: { state: AppState }) {
           setMsg(undefined);
           const r = await signIn(email.trim(), password);
           if (typeof r === "string") setMsg(ERR[r]);
-          else { setPassword(""); await afterSignIn(state, true); }
+          else { setPassword(""); await afterSignIn(state, today, true); }
           setBusy(false);
         }}>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">Salva i dati nel cloud, sempre e da solo. Scrivi email e una password (almeno 8 caratteri): la prima volta l&apos;account si crea da solo.</p>

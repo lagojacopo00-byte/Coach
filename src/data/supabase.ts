@@ -1,6 +1,7 @@
 import { needsRefresh, parseSession, type CloudSession } from "../domain/backup";
 import { importBackup, exportBackup } from "./storage";
 import type { AppState } from "../domain/state";
+import type { WidgetPayload } from "../domain/widget";
 
 /**
  * Backup nel cloud su Supabase, solo con fetch (nessuna libreria in più). La chiave "anon" è pubblica per
@@ -111,7 +112,7 @@ export async function fetchBackup(s: CloudSession): Promise<RemoteBackup | null 
   return imported.ok ? { updatedAt: rows[0].updated_at ?? "", state: imported.state } : "server";
 }
 
-export async function saveBackup(s: CloudSession, state: AppState): Promise<"ok" | CloudError> {
+export async function saveBackup(s: CloudSession, state: AppState, widget?: WidgetPayload): Promise<"ok" | CloudError> {
   const r = await call("/rest/v1/backups?on_conflict=user_id", {
     method: "POST",
     headers: { ...headers(s.accessToken), prefer: "resolution=merge-duplicates,return=minimal" },
@@ -119,5 +120,28 @@ export async function saveBackup(s: CloudSession, state: AppState): Promise<"ok"
   });
   if (typeof r === "string") return r;
   if (r.status === 401) return "signed_out";
-  return r.ok ? "ok" : "server";
+  if (!r.ok) return "server";
+  // Dati del widget: a parte e senza obblighi (se la colonna non c'è, il backup è comunque salvo).
+  if (widget) await call(`/rest/v1/backups?user_id=eq.${s.userId}`, { method: "PATCH", headers: { ...headers(s.accessToken), prefer: "return=minimal" }, body: JSON.stringify({ widget }) });
+  return "ok";
+}
+
+/** URL e chiave pubblica del progetto (servono allo script del widget). */
+export const cloudPublicConfig = () => ({ url: URL_BASE, key: ANON });
+
+/** Il link segreto del widget; `null` se manca la colonna (non è stato eseguito supabase/widget.sql). */
+export async function fetchWidgetToken(s: CloudSession): Promise<string | null | CloudError> {
+  const r = await call("/rest/v1/backups?select=widget_token&limit=1", { headers: headers(s.accessToken) });
+  if (typeof r === "string") return r;
+  if (r.status === 401) return "signed_out";
+  if (!r.ok) return null;
+  const rows = (await r.json().catch(() => [])) as { widget_token?: string }[];
+  return rows[0]?.widget_token ?? null;
+}
+
+export async function rotateWidgetToken(s: CloudSession): Promise<string | CloudError> {
+  const token = crypto.randomUUID();
+  const r = await call(`/rest/v1/backups?user_id=eq.${s.userId}`, { method: "PATCH", headers: { ...headers(s.accessToken), prefer: "return=minimal" }, body: JSON.stringify({ widget_token: token }) });
+  if (typeof r === "string") return r;
+  return r.ok ? token : "server";
 }
