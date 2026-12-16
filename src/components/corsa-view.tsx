@@ -33,22 +33,23 @@ function Content({ state, today }: { state: AppState; today: string }) {
   return (
     <>
       <div className="grid grid-cols-3 gap-3">
-        <DashTile href="/corsa/simulatore" label="Simulatore" sub="5K · 10K · mezza · maratona" Icon={IconTimer} primary />
-        <DashTile href="/mobilita" label="Mobilità" sub="3 routine" Icon={IconStretch} />
-        <DashTile href="/corsa/tutte" label="Tutte le corse" sub={`${state.runs.length} registrate`} Icon={IconRuns} />
+        <DashTile href="/corsa/simulatore" label="Simulatore" sub="5K · 10K · mezza · maratona" Icon={IconTimer} grad="from-orange-400 to-rose-500" />
+        <DashTile href="/mobilita" label="Mobilità" sub="3 routine" Icon={IconStretch} grad="from-teal-400 to-emerald-500" />
+        <DashTile href="/corsa/tutte" label="Tutte le corse" sub={`${state.runs.length} registrate`} Icon={IconRuns} grad="from-sky-400 to-indigo-500" />
       </div>
 
       <Card className="mt-3">
         <TrendChart title="Km a settimana" unit="km" data={trend} pick={(p) => ({ planned: p.plannedKm, actual: p.actualKm })} currentIndex={cur?.index} />
         <div className="mt-4 grid grid-cols-2 gap-2">
-          {cur ? <Tile label="Questa settimana" value={km1(thisWeekKm)} sub={`previsti ~${thisWeekPlanned.toFixed(0)} km`} /> : null}
+          {cur ? <Tile tone={0} label="Questa settimana" value={km1(thisWeekKm)} sub={`previsti ~${thisWeekPlanned.toFixed(0)} km`} /> : null}
           <Tile
+            tone={1}
             label="Ultimi 7 giorni"
             value={km1(stats.last7Km)}
             sub={stats.last7ChangePct !== undefined ? `${stats.last7ChangePct >= 0 ? "+" : ""}${stats.last7ChangePct.toFixed(0)}% sui 7 precedenti` : undefined}
           />
-          {stats.avg4WeeksKm !== undefined ? <Tile label="Media ultime settimane" value={km1(stats.avg4WeeksKm)} sub="settimane complete" /> : null}
-          <Tile label="Totale" value={km1(stats.totalKm)} sub={`${stats.runs} ${stats.runs === 1 ? "corsa" : "corse"}`} />
+          {stats.avg4WeeksKm !== undefined ? <Tile tone={2} label="Media ultime settimane" value={km1(stats.avg4WeeksKm)} sub="settimane complete" /> : null}
+          <Tile tone={3} label="Totale" value={km1(stats.totalKm)} sub={`${stats.runs} ${stats.runs === 1 ? "corsa" : "corse"}`} />
         </div>
         {insights.length > 0 ? (
           <ul className="mt-4 space-y-1.5 text-sm text-zinc-700 dark:text-zinc-300">
@@ -64,24 +65,33 @@ function Content({ state, today }: { state: AppState; today: string }) {
   );
 }
 
-function DashTile({ href, label, sub, Icon, primary = false }: { href: string; label: string; sub: string; Icon: (p: { className?: string }) => React.JSX.Element; primary?: boolean }) {
+function DashTile({ href, label, sub, Icon, grad }: { href: string; label: string; sub: string; Icon: (p: { className?: string }) => React.JSX.Element; grad: string }) {
   return (
     <Link
       href={href}
-      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl p-2 text-center shadow-sm ${primary ? "bg-orange-500 text-white active:bg-orange-600" : "border border-zinc-200 bg-white active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:active:bg-zinc-800"}`}
+      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl p-2 text-center shadow-sm bg-gradient-to-br ${grad} text-white active:opacity-90`}
     >
       <Icon className="h-8 w-8" />
       <span className="text-sm font-bold leading-tight">{label}</span>
-      <span className={`text-[11px] leading-tight ${primary ? "opacity-90" : "text-zinc-500"}`}>{sub}</span>
+      <span className="text-[11px] leading-tight opacity-90">{sub}</span>
     </Link>
   );
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
+const TILE_TONES = [
+  "bg-orange-50 dark:bg-orange-950/30 [--v:var(--color-orange-600)]",
+  "bg-emerald-50 dark:bg-emerald-950/30 [--v:var(--color-emerald-600)]",
+  "bg-sky-50 dark:bg-sky-950/30 [--v:var(--color-sky-600)]",
+  "bg-violet-50 dark:bg-violet-950/30 [--v:var(--color-violet-600)]",
+  "bg-rose-50 dark:bg-rose-950/30 [--v:var(--color-rose-600)]",
+  "bg-amber-50 dark:bg-amber-950/30 [--v:var(--color-amber-600)]",
+] as const;
+
+function Tile({ label, value, sub, tone = 0 }: { label: string; value: string; sub?: string; tone?: number }) {
   return (
-    <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/60">
+    <div className={`rounded-xl p-3 ${TILE_TONES[tone % TILE_TONES.length]}`}>
       <p className="text-xs text-zinc-500">{label}</p>
-      <p className="text-xl font-bold tabular-nums">{value}</p>
+      <p className="text-xl font-bold tabular-nums text-[var(--v)]">{value}</p>
       {sub ? <p className="text-xs text-zinc-500">{sub}</p> : null}
     </div>
   );
@@ -104,8 +114,8 @@ function Curiosities({ stats: s, z2Week, z2All }: { stats: RunStats; z2Week?: Zo
     <>
       <Card className="mt-3">
         <div className="grid grid-cols-2 gap-2">
-          {tiles.map((t) => (
-            <Tile key={t.label} {...t} />
+          {tiles.map((t, i) => (
+            <Tile key={t.label} tone={i + 4} {...t} />
           ))}
         </div>
         {s.paceByKind.length > 0 ? (

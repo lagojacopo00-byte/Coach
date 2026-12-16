@@ -9,6 +9,7 @@ import { moveDay, resetWeekMoves, undoLastMove } from "../domain/state";
 import { isRunSession, type SessionStatus } from "../domain/summary";
 import { todayView, weekView } from "../domain/views";
 import { nextWeek, weekdayOf } from "../domain/week";
+import { Rings, RingsLegend, type RingSpec } from "./rings";
 import { WeekList } from "./week-list";
 import { AddWorkoutButton } from "./add-workout";
 import { IconChevron, IconX } from "./icons";
@@ -61,6 +62,18 @@ function DayRow({ status, done, adjusted, onOpen }: { status: SessionStatus; don
           )}
         </span>
       </button>
+  );
+}
+
+function WeekRings({ rings }: { rings: RingSpec[] }) {
+  return (
+    <Card className="mt-3 flex items-center gap-5">
+      <Rings rings={rings} className="h-32 w-32 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <RingsLegend rings={rings} />
+        <Link href="/settimane" className="mt-3 inline-block text-sm font-medium text-orange-600 dark:text-orange-400">tutte le settimane</Link>
+      </div>
+    </Card>
   );
 }
 
@@ -127,10 +140,20 @@ export function OggiView() {
                   </p>
                 ) : null}
                 <AddWorkoutButton state={state} today={today} />
-                <p className="mt-3 text-center text-sm text-zinc-500">
-                  {wv.actualKm.toFixed(1).replace(".", ",")} km fatti · ~{wv.plannedKm.toFixed(0)} km previsti ·{" "}
-                  <Link href="/settimane" className="font-medium text-orange-600 dark:text-orange-400">tutte le settimane</Link>
-                </p>
+                <WeekRings
+                  rings={[
+                    { label: "Km", done: wv.actualKm, planned: wv.plannedKm, from: "#ff375f", to: "#ff9f0a", text: `${wv.actualKm.toFixed(1).replace(".", ",")} / ${wv.plannedKm.toFixed(0)} km` },
+                    { label: "Corse", done: wv.summary.doneRuns, planned: wv.summary.plannedRuns, from: "#30d158", to: "#a8e063", text: `${wv.summary.doneRuns} / ${wv.summary.plannedRuns} corse` },
+                    {
+                      label: "Palestra",
+                      done: statuses.filter((s) => s.session.kind === "gym" && state.gymLogs.some((l) => l.date === s.date)).length,
+                      planned: statuses.filter((s) => s.session.kind === "gym").length,
+                      from: "#0a84ff",
+                      to: "#64d2ff",
+                      text: `${statuses.filter((s) => s.session.kind === "gym" && state.gymLogs.some((l) => l.date === s.date)).length} / ${statuses.filter((s) => s.session.kind === "gym").length} palestra`,
+                    },
+                  ]}
+                />
                 {wv.effective.moves.length > 0 ? (
                   <p className="mt-2 text-center text-sm text-zinc-500">
                     Settimana modificata ·{" "}

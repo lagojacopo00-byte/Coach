@@ -18,7 +18,7 @@ export function AddWorkoutButton({ state, today }: { state: AppState; today: Iso
   const link = (start: string) => `/palestra?start=${encodeURIComponent(start)}&date=${today}`;
   return (
     <>
-      <button type="button" className={`${btnPrimary} mt-3 w-full`} onClick={() => setOpen(true)}>+ Aggiungi allenamento</button>
+      <button type="button" className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 text-base font-semibold text-white shadow-sm active:opacity-90" onClick={() => setOpen(true)}>+ Aggiungi allenamento</button>
       {open ? (
         <Sheet title="Aggiungi allenamento" onClose={close}>
           {view === "checkin" ? (
