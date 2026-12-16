@@ -6,6 +6,8 @@ import { btnPrimary, btnSecondary, Card, PageTitle } from "./ui";
 
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
+const ROUTINE_COLOR: Record<string, string> = { anche: "border-l-violet-500", corsa: "border-l-emerald-500", mattina: "border-l-amber-500" };
+
 export function MobilitaView() {
   const [open, setOpen] = useState<MobilityRoutine | undefined>();
   if (open) return <Routine r={open} onBack={() => setOpen(undefined)} />;
@@ -15,7 +17,7 @@ export function MobilitaView() {
       <ul className="space-y-3">
         {MOBILITY_ROUTINES.map((r) => (
           <li key={r.id}>
-            <button type="button" onClick={() => setOpen(r)} className="w-full rounded-2xl border border-zinc-200 bg-white p-4 text-left dark:border-zinc-800 dark:bg-zinc-900">
+            <button type="button" onClick={() => setOpen(r)} className={`w-full rounded-2xl border border-l-8 border-zinc-200 bg-white p-4 text-left dark:border-zinc-800 dark:bg-zinc-900 ${ROUTINE_COLOR[r.id] ?? ""}`}>
               <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{Math.round(routineSeconds(r) / 60)} minuti · {r.steps.length} esercizi</p>
               <h2 className="text-lg font-bold">{r.name}</h2>
               <p className="text-sm text-zinc-600 dark:text-zinc-400">{r.when}</p>
