@@ -5,7 +5,7 @@ import type { AppState } from "../domain/state";
 /**
  * Backup nel cloud su Supabase, solo con fetch (nessuna libreria in più). La chiave "anon" è pubblica per
  * progetto: i dati sono protetti dalle regole di accesso della tabella (vedi supabase/schema.sql).
- * L'accesso è con codice a 6 cifre via email: funziona anche nell'app sulla schermata Home di iPhone.
+ * L'accesso è con email e password (nessuna email da inviare).
  */
 
 const URL_BASE = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "");
@@ -35,7 +35,7 @@ function saveSession(s: CloudSession | undefined): void {
 const nowSec = () => Math.floor(Date.now() / 1000);
 const headers = (token?: string): Record<string, string> => ({ apikey: ANON, "content-type": "application/json", authorization: `Bearer ${token ?? ANON}` });
 
-export type CloudError = "not_configured" | "network" | "bad_code" | "rate_limit" | "signed_out" | "server";
+export type CloudError = "not_configured" | "network" | "bad_login" | "weak_password" | "rate_limit" | "signed_out" | "server";
 
 async function call(path: string, init: RequestInit): Promise<Response | CloudError> {
   if (!cloudConfigured()) return "not_configured";
@@ -46,20 +46,30 @@ async function call(path: string, init: RequestInit): Promise<Response | CloudEr
   }
 }
 
-/** Manda il codice a 6 cifre all'indirizzo (crea l'account se è la prima volta). */
-export async function requestCode(email: string): Promise<"ok" | CloudError> {
-  const r = await call("/auth/v1/otp", { method: "POST", headers: headers(), body: JSON.stringify({ email, create_user: true }) });
-  if (typeof r === "string") return r;
-  if (r.ok) return "ok";
-  return r.status === 429 ? "rate_limit" : "server";
-}
-
-export async function verifyCode(email: string, code: string): Promise<CloudSession | CloudError> {
-  const r = await call("/auth/v1/verify", { method: "POST", headers: headers(), body: JSON.stringify({ type: "email", email, token: code.replace(/\s/g, "") }) });
-  if (typeof r === "string") return r;
-  if (!r.ok) return r.status === 429 ? "rate_limit" : r.status >= 500 ? "server" : "bad_code";
-  const s = parseSession(await r.json().catch(() => undefined), nowSec(), email);
-  if (!s) return "server";
+/**
+ * Accede con email e password; se l'account non esiste lo crea (serve «Confirm email» spento su Supabase:
+ * Authentication → Sign In / Providers → Email). Niente email da mandare, quindi niente SMTP da configurare.
+ */
+export async function signIn(email: string, password: string): Promise<CloudSession | CloudError> {
+  const body = JSON.stringify({ email, password });
+  const login = await call("/auth/v1/token?grant_type=password", { method: "POST", headers: headers(), body });
+  if (typeof login === "string") return login;
+  if (login.ok) {
+    const s = parseSession(await login.json().catch(() => undefined), nowSec(), email);
+    if (!s) return "server";
+    saveSession(s);
+    return s;
+  }
+  if (login.status === 429) return "rate_limit";
+  if (login.status >= 500) return "server";
+  // Credenziali non valide: o l'account non esiste (lo creo) o la password è sbagliata.
+  const created = await call("/auth/v1/signup", { method: "POST", headers: headers(), body });
+  if (typeof created === "string") return created;
+  if (created.status === 429) return "rate_limit";
+  if (created.status === 422 && password.length < 8) return "weak_password";
+  if (!created.ok) return "bad_login";
+  const s = parseSession(await created.json().catch(() => undefined), nowSec(), email);
+  if (!s) return "bad_login"; // esiste già (password sbagliata) oppure «Confirm email» è ancora acceso
   saveSession(s);
   return s;
 }

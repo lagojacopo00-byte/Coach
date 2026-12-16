@@ -81,3 +81,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Import automatico delle corse all'apertura (Strava, altrimenti Garmin) con interruttore
 - [x] Impostazioni riordinate per chi non conosce l'app (guida, gruppi, collegamenti, avanzate)
 - [x] Backup automatico nel cloud con Supabase (codice via email, salva da solo, ripristino)
+- [x] Backup cloud: accesso con email e password (senza SMTP)
