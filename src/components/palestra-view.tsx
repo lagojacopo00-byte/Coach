@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { updateState } from "../data/store";
-import { exerciseHistory, logVolume, type Workout } from "../domain/gym";
+import { exerciseHistory, logVolume, type GymLog, type Workout } from "../domain/gym";
 import { shortDate } from "../domain/guidance";
 import type { CustomActivity, EmomLog } from "../domain/extras";
 import { closeStaleDrafts, gymPlanOf, removeGymLog, type AppState } from "../domain/state";
@@ -11,8 +11,8 @@ import type { IsoDate } from "../domain/types";
 import { CustomForm, CustomHistory, EmomForm, EmomHistory, TodayExtras } from "./extras-ui";
 import { GymEditor } from "./gym-edit";
 import { GymLogForm } from "./gym-log";
-import { IconCheck, IconDumbbell } from "./icons";
-import { btnSecondary, Card, H2, inputCls, PageTitle, Pill } from "./ui";
+import { IconCheck, IconChevron, IconDumbbell } from "./icons";
+import { btnPrimary, btnSecondary, Card, H2, inputCls, PageTitle, Pill, Section } from "./ui";
 import { WithCoach } from "./with-coach";
 
 type Mode =
@@ -20,7 +20,9 @@ type Mode =
   | { type: "log"; workoutId: string; date: IsoDate }
   | { type: "emom"; date: IsoDate; editing?: EmomLog }
   | { type: "custom"; date: IsoDate; editing?: CustomActivity }
-  | { type: "edit" };
+  | { type: "edit" }
+  | { type: "workout"; workoutId: string }
+  | { type: "emomhub" };
 
 export function PalestraView() {
   const q = useSearchParams();
@@ -46,10 +48,63 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   useEffect(() => {
     if (state.gymDrafts.some((d) => d.date < today)) updateState((s) => closeStaleDrafts(s, today));
   }, [state.gymDrafts, today]);
+  // Da dove si è partiti (elenco o pagina di un tipo di allenamento): "Indietro" torna lì.
+  const [hub, setHub] = useState<Mode>({ type: "list" });
   const back = () => {
-    setMode({ type: "list" });
+    setMode(hub);
     if (window.location.search) window.history.replaceState(null, "", "/palestra");
   };
+  const openHub = (m: Mode) => { setSaved(false); setHub(m); setMode(m); };
+  const toList = () => openHub({ type: "list" });
+
+  if (mode.type === "workout") {
+    const w = plan.find((x) => x.id === mode.workoutId);
+    if (w) {
+      const mine = [...state.gymLogs].filter((l) => l.workoutId === w.id).reverse().slice(0, 10);
+      return (
+        <>
+          <PageTitle sub={w.focus}>{w.name}</PageTitle>
+          <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={toList}>Indietro</button>
+          <H2>Esercizi</H2>
+          <Card>
+            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              {w.exercises.map((e) => (
+                <li key={e.id} className="py-2 text-sm">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-medium">{e.name}</span>
+                    <span className="shrink-0 text-zinc-600 dark:text-zinc-400">{e.sets} × {e.repMin === e.repMax ? e.repMin : `${e.repMin}–${e.repMax}`}</span>
+                  </div>
+                  {e.note ? <p className="text-xs text-zinc-500">{e.note}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <button type="button" className={`${btnPrimary} mt-3 w-full`} onClick={() => setMode({ type: "edit" })}>Modifica scheda</button>
+          <H2>Allenamenti fatti</H2>
+          {mine.length === 0 ? (
+            <Card>Ancora nessuno. Lo aggiungi da Oggi, toccando il giorno.</Card>
+          ) : (
+            <ul className="space-y-2">
+              {mine.map((l) => (
+                <LogRow key={l.id} l={l} name={w.name} onOpen={() => { setSaved(false); setMode({ type: "log", workoutId: l.workoutId, date: l.date }); }} />
+              ))}
+            </ul>
+          )}
+        </>
+      );
+    }
+  }
+
+  if (mode.type === "emomhub") {
+    return (
+      <>
+        <PageTitle sub="Pull e push a ogni minuto">EMOM calisthenics</PageTitle>
+        <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={toList}>Indietro</button>
+        <EmomHistory state={state} open onEdit={(l) => { setSaved(false); setMode({ type: "emom", date: l.date, editing: l }); }} />
+        <p className="mt-3 text-sm text-zinc-500">Un nuovo EMOM si aggiunge da Oggi, toccando il giorno.</p>
+      </>
+    );
+  }
 
   if (mode.type === "edit") {
     return (
@@ -121,34 +176,71 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
         </Card>
       ))}
 
-      <H2>Storico</H2>
-      {logs.length === 0 ? (
-        <Card>Ancora nessun allenamento registrato. Si aggiunge dalla pagina Oggi.</Card>
-      ) : (
-        <ul className="space-y-2">
-          {logs.map((l) => (
-            <li key={l.id} className="flex items-stretch gap-2">
-              <button type="button" className="flex flex-1 items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3 text-left text-sm active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900" onClick={() => { setSaved(false); setMode({ type: "log", workoutId: l.workoutId, date: l.date }); }}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-lg font-bold text-white">{l.workoutId}</span>
-                <span className="min-w-0">
-                  <span className="block font-medium">{shortDate(l.date)} · {plan.find((w) => w.id === l.workoutId)?.name ?? l.workoutId}</span>
-                  <span className="block text-zinc-500">{l.entries.length} esercizi · {Math.round(logVolume(l))} kg · tocca per aprire</span>
-                </span>
-              </button>
-              <button type="button" aria-label="Elimina" className="min-h-9 shrink-0 rounded-xl border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" onClick={() => { if (window.confirm("Eliminare questo allenamento?")) updateState((st) => removeGymLog(st, l.id)); }}>Elimina</button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <H2>Allenamenti</H2>
+      <div className="space-y-2">
+        {plan.map((w) => {
+          const last = [...state.gymLogs].reverse().find((l) => l.workoutId === w.id);
+          return (
+            <TypeCard key={w.id} badge={w.id} grad="from-sky-500 to-indigo-600" title={w.name} sub={w.focus} last={last ? `Ultimo: ${shortDate(last.date)}` : "Mai fatto"} onClick={() => openHub({ type: "workout", workoutId: w.id })} />
+          );
+        })}
+        <TypeCard
+          badge="E"
+          grad="from-fuchsia-500 to-purple-600"
+          title="EMOM calisthenics"
+          sub="Pull e push a ogni minuto"
+          last={state.emomLogs.length > 0 ? `Ultimo: ${shortDate(state.emomLogs[state.emomLogs.length - 1].date)}` : "Mai fatto"}
+          onClick={() => openHub({ type: "emomhub" })}
+        />
+      </div>
 
-      <H2>Progressi</H2>
-      <Progress state={state} plan={plan} />
-
-      <H2>Altri allenamenti</H2>
-      <EmomHistory state={state} onEdit={(l) => { setSaved(false); setMode({ type: "emom", date: l.date, editing: l }); }} />
-      <CustomHistory state={state} onEdit={(a) => { setSaved(false); setMode({ type: "custom", date: a.date, editing: a }); }} />
+      <Section title="Storico e progressi" hint={`${state.gymLogs.length} allenamenti`}>
+        {logs.length === 0 ? (
+          <p className="text-sm text-zinc-500">Ancora nessun allenamento registrato.</p>
+        ) : (
+          <ul className="space-y-2">
+            {logs.map((l) => (
+              <LogRow key={l.id} l={l} name={plan.find((w) => w.id === l.workoutId)?.name ?? l.workoutId} onOpen={() => { setSaved(false); setMode({ type: "log", workoutId: l.workoutId, date: l.date }); }} />
+            ))}
+          </ul>
+        )}
+        <p className="mb-2 mt-4 text-sm font-semibold uppercase tracking-wide text-zinc-500">Progressi</p>
+        <Progress state={state} plan={plan} />
+        <div className="mt-3">
+          <CustomHistory state={state} onEdit={(a) => { setSaved(false); setMode({ type: "custom", date: a.date, editing: a }); }} />
+        </div>
+      </Section>
       <button type="button" className={`${btnSecondary} mt-3 w-full`} onClick={() => setMode({ type: "edit" })}>Modifica scheda</button>
     </>
+  );
+}
+
+function TypeCard({ badge, grad, title, sub, last, onClick }: { badge: string; grad: string; title: string; sub: string; last: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-4 rounded-3xl border border-zinc-200 bg-white p-4 text-left shadow-sm active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
+      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-2xl font-bold text-white ${grad}`}>{badge}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-bold leading-tight">{title}</span>
+        <span className="block truncate text-sm text-zinc-500">{sub}</span>
+        <span className="mt-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">{last}</span>
+      </span>
+      <IconChevron className="h-5 w-5 shrink-0 text-zinc-400" />
+    </button>
+  );
+}
+
+function LogRow({ l, name, onOpen }: { l: GymLog; name: string; onOpen: () => void }) {
+  return (
+    <li className="flex items-stretch gap-2">
+      <button type="button" className="flex flex-1 items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3 text-left text-sm active:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900" onClick={onOpen}>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-lg font-bold text-white">{l.workoutId}</span>
+        <span className="min-w-0">
+          <span className="block font-medium">{shortDate(l.date)} · {name}</span>
+          <span className="block text-zinc-500">{l.entries.length} esercizi · {Math.round(logVolume(l))} kg · tocca per aprire</span>
+        </span>
+      </button>
+      <button type="button" aria-label="Elimina" className="min-h-9 shrink-0 rounded-xl border border-red-300 bg-red-50 px-3 text-xs font-medium text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200" onClick={() => { if (window.confirm("Eliminare questo allenamento?")) updateState((st) => removeGymLog(st, l.id)); }}>Elimina</button>
+    </li>
   );
 }
 
