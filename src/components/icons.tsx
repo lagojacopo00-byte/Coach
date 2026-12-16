@@ -89,3 +89,10 @@ export const IconStretch = ({ className }: IconProps) => (
     <path d="M12 8v6M12 10l-5-2M12 10l5-2M12 14l-3 6M12 14l3 6" />
   </Svg>
 );
+
+export const IconTimer = ({ className }: IconProps) => (
+  <Svg className={className}>
+    <circle cx="12" cy="13" r="8" />
+    <path d="M12 9v4l3 2M9 2h6" />
+  </Svg>
+);
