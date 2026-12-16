@@ -23,6 +23,7 @@ import {
 import { easyPaceRange, formatPace, hrZones, thresholdPaceRange } from "../domain/zones";
 import { IconCheck, IconChevron, IconDumbbell, IconInfo, IconRuns, IconStretch, IconTimer, IconUser } from "./icons";
 import { AdviceList, btnDanger, btnPrimary, btnSecondary, Card, Field, H2, inputCls, Section } from "./ui";
+import { CloudBackupSection } from "./cloud-backup";
 import { GarminSection } from "./garmin-card";
 import { StravaSection } from "./strava-card";
 import { TimeInput } from "./time-input";
@@ -61,6 +62,7 @@ export function ProfiloView() {
           </Group>
 
           <Group title="I tuoi dati">
+            <CloudBackupSection state={state} />
             <Backup state={state} />
           </Group>
 
@@ -426,7 +428,7 @@ function Backup({ state }: { state: AppState }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<string>();
   return (
-    <Section title="Backup" icon={<IconDumbbell className="h-5 w-5" />} tint="bg-indigo-500">
+    <Section title="Backup manuale" icon={<IconDumbbell className="h-5 w-5" />} tint="bg-indigo-500">
         <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">I dati sono salvati su questo dispositivo. Esporta un backup ogni tanto (e prima di cambiare telefono o cancellare i dati di Safari).</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={btnSecondary} onClick={async () => {
