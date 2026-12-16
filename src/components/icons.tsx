@@ -109,3 +109,9 @@ export const IconHome = ({ className }: IconProps) => (
     <path d="M10 19.5v-5.5h4v5.5" />
   </Svg>
 );
+
+export const IconBack = ({ className }: IconProps) => (
+  <Svg className={className}>
+    <path d="M15 5 8 12l7 7" />
+  </Svg>
+);

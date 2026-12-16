@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { updateState } from "../data/store";
 import { formatDuration, formatPaceOrDash, KIND_SHORT, shortDate, WEEKDAY_LABEL } from "../domain/guidance";
@@ -27,7 +26,6 @@ function Content({ state, today }: { state: AppState; today: string }) {
   return (
     <>
       <PageTitle sub={`${state.runs.length} ${state.runs.length === 1 ? "corsa" : "corse"} registrate`}>Tutte le corse</PageTitle>
-      <Link href="/corsa" className="mb-3 inline-block text-sm text-zinc-500 underline">← Corse</Link>
       {groups.length === 0 ? (
         <Card>Ancora nessuna corsa registrata.</Card>
       ) : (

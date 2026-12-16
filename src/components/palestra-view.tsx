@@ -12,7 +12,7 @@ import { CustomForm, CustomHistory, EmomForm, EmomHistory, TodayExtras } from ".
 import { GymEditor } from "./gym-edit";
 import { GymLogForm } from "./gym-log";
 import { IconCheck, IconChevron, IconDumbbell } from "./icons";
-import { btnPrimary, btnSecondary, Card, H2, inputCls, PageTitle, Pill, Section } from "./ui";
+import { BackArrow, btnPrimary, btnSecondary, Card, H2, inputCls, PageTitle, Pill, Section } from "./ui";
 import { WithCoach } from "./with-coach";
 
 type Mode =
@@ -63,8 +63,8 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
       const mine = [...state.gymLogs].filter((l) => l.workoutId === w.id).reverse().slice(0, 10);
       return (
         <>
+          <BackArrow onClick={toList} />
           <PageTitle sub={w.focus}>{w.name}</PageTitle>
-          <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={toList}>Indietro</button>
           <H2>Esercizi</H2>
           <Card>
             <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -98,8 +98,8 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   if (mode.type === "emomhub") {
     return (
       <>
+        <BackArrow onClick={toList} />
         <PageTitle sub="Pull e push a ogni minuto">EMOM calisthenics</PageTitle>
-        <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={toList}>Indietro</button>
         <EmomHistory state={state} open onEdit={(l) => { setSaved(false); setMode({ type: "emom", date: l.date, editing: l }); }} />
         <p className="mt-3 text-sm text-zinc-500">Un nuovo EMOM si aggiunge da Oggi, toccando il giorno.</p>
       </>
@@ -109,6 +109,7 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   if (mode.type === "edit") {
     return (
       <>
+        <BackArrow onClick={back} />
         <PageTitle sub="Nomi, ripetizioni e incrementi">Modifica scheda</PageTitle>
         <GymEditor plan={plan} onDone={back} />
       </>
@@ -118,8 +119,8 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   if (mode.type === "emom") {
     return (
       <>
+        <BackArrow onClick={back} />
         <PageTitle sub="Pull e push a ogni minuto">EMOM calisthenics</PageTitle>
-        <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={back}>Indietro</button>
         <EmomForm state={state} today={mode.date} editing={mode.editing} onDone={() => { setSaved(true); back(); }} />
       </>
     );
@@ -128,8 +129,8 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
   if (mode.type === "custom") {
     return (
       <>
+        <BackArrow onClick={back} />
         <PageTitle sub="Nuoto, bici, yoga…">Allenamento personalizzato</PageTitle>
-        <button type="button" className={`${btnSecondary} mb-3 w-full`} onClick={back}>Indietro</button>
         <CustomForm state={state} today={mode.date} editing={mode.editing} onDone={() => { setSaved(true); back(); }} />
       </>
     );
@@ -140,6 +141,7 @@ function Content({ state, today, start, startDate }: { state: AppState; today: I
     const date = mode.date;
     return (
       <>
+        <BackArrow onClick={back} />
         <PageTitle sub={workout.focus}>{workout.name}</PageTitle>
         <label className="mb-3 block">
           <span className="mb-1 block text-sm font-medium">Data</span>
