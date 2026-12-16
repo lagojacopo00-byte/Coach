@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "../components/nav";
+import { RouteBack } from "../components/route-back";
 import { SwRegister } from "../components/sw-register";
 
 export const metadata: Metadata = {
@@ -23,7 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="it" className="h-full antialiased">
       <body className="min-h-full">
-        <main className="mx-auto max-w-md px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">{children}</main>
+        <main className="mx-auto max-w-md px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
+          <RouteBack />
+          {children}
+        </main>
         <Nav />
         <SwRegister />
       </body>

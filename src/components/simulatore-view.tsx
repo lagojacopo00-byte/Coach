@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { formatDuration, formatPaceOrDash, parseDuration } from "../domain/guidance";
 import { formatHms as hms } from "../domain/rules";
@@ -39,7 +38,6 @@ function Content({ state }: { state: AppState }) {
   return (
     <>
       <PageTitle sub="Quanto faresti sulle altre distanze">Simulatore</PageTitle>
-      <Link href="/corsa" className="mb-3 inline-block text-sm text-zinc-500 underline">← Corse</Link>
 
       <Card>
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800" role="group" aria-label="Cosa inserisci">

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Advice } from "../domain/types";
-import { IconAlert, IconCheck, IconChevron, IconInfo, IconStop } from "./icons";
+import { IconAlert, IconBack, IconCheck, IconChevron, IconInfo, IconStop } from "./icons";
 
 type Tone = "default" | "ok" | "warn" | "stop" | "info" | "accent";
 
@@ -147,5 +147,21 @@ export function CheckBadge({ label = "Fatto" }: { label?: string }) {
     <span role="img" aria-label={label} className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white">
       <IconCheck className="h-4 w-4" />
     </span>
+  );
+}
+
+/** Freccetta in alto per tornare indietro (da ogni pagina o schermata aperta). */
+export function BackArrow({ onClick, label = "Indietro" }: { onClick: () => void; label?: string }) {
+  return (
+    <div className="sticky top-[max(0.5rem,env(safe-area-inset-top))] z-10 -mt-1 mb-2 h-0">
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-700 shadow-sm backdrop-blur active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-200"
+      >
+        <IconBack className="h-6 w-6" />
+      </button>
+    </div>
   );
 }

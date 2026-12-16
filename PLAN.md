@@ -74,3 +74,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Aggiungi allenamento dentro la scheda del giorno (non più in home); icona casetta per Oggi
 - [x] Palestra: bozze chiuse a fine giornata, grafica Palestra/Profilo, Corse prima di Palestra
 - [x] Palestra: A, B, EMOM in primo piano (guarda/modifica scheda e sedute), storico richiudibile
+- [x] Freccia indietro in alto in ogni pagina/schermata aperta
