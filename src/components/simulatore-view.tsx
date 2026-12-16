@@ -48,8 +48,8 @@ function Content({ state }: { state: AppState }) {
 
         {mode === "pace" ? (
           <div className="mt-3">
-            <Field label="Ritmo al km" hint="Solo cifre: 541 diventa 5:41">
-              <TimeInput maxDigits={4} placeholder="5:41" value={pace} onChange={setPace} />
+            <Field label="Ritmo al km">
+              <TimeInput placeholder="0:00" value={pace} onChange={setPace} />
             </Field>
           </div>
         ) : (
@@ -59,8 +59,8 @@ function Content({ state }: { state: AppState }) {
                 {RACE_DISTANCES.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
               </select>
             </Field>
-            <Field label="Tempo" hint="Solo cifre: 5230 diventa 52:30">
-              <TimeInput placeholder="52:30" value={time} onChange={setTime} />
+            <Field label="Tempo">
+              <TimeInput placeholder="00:00" value={time} onChange={setTime} />
             </Field>
           </div>
         )}

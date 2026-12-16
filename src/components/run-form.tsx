@@ -127,7 +127,7 @@ export function RunForm({
       ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Km"><input inputMode="decimal" placeholder={plannedKm ? String(plannedKm).replace(".", ",") : "8,5"} className={inputCls} value={km} onChange={(e) => setKm(e.target.value)} /></Field>
-        <Field label="Tempo" hint="Solo cifre: 4830 diventa 48:30"><TimeInput placeholder="48:30" value={time} onChange={setTime} /></Field>
+        <Field label="Tempo"><TimeInput placeholder="00:00" value={time} onChange={setTime} /></Field>
       </div>
       <p className="px-1 text-xs text-zinc-500">Tutti i campi sono facoltativi: puoi salvare anche solo &quot;fatto&quot;.</p>
       {pace ? <p className="px-1 text-sm text-zinc-500">Passo medio: <span className="font-semibold">{formatPaceOrDash(pace)}/km</span></p> : null}

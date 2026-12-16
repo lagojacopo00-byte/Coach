@@ -294,9 +294,9 @@ function ThresholdTest({ state, today }: { state: AppState; today: string }) {
           <Field label="Data"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-3">
             {method === "5k" ? (
-              <Field label="Tempo dei 5 km" hint="Solo cifre: 2400 diventa 24:00"><TimeInput maxDigits={4} value={time} onChange={setTime} placeholder="24:00" /></Field>
+              <Field label="Tempo dei 5 km"><TimeInput value={time} onChange={setTime} placeholder="00:00" /></Field>
             ) : (
-              <Field label="Ritmo medio dei 20'" hint="Solo cifre: 530 diventa 5:30"><TimeInput maxDigits={4} value={time} onChange={setTime} placeholder="5:30" /></Field>
+              <Field label="Ritmo medio dei 20'"><TimeInput value={time} onChange={setTime} placeholder="0:00" /></Field>
             )}
             <Field label="FC media"><input inputMode="numeric" className={inputCls} value={hr} onChange={(e) => setHr(e.target.value)} placeholder="bpm" /></Field>
           </div>
@@ -346,7 +346,7 @@ function HalfTest({ state, today }: { state: AppState; today: string }) {
           setError(undefined);
           updateState((s) => recordHalf(s, { date: today, timeSec: sec }));
         }}>
-          <Field label="Tempo ufficiale" hint={`Solo cifre: 15230 diventa 1:52:30. Checkpoint: ≤ ${formatDuration(HALF_CHECKPOINT_SEC)} = sub 4 realistico.`}><TimeInput value={time} onChange={setTime} placeholder="1:52:30" /></Field>
+          <Field label="Tempo ufficiale" hint={`Checkpoint: ≤ ${formatDuration(HALF_CHECKPOINT_SEC)} = sub 4 realistico.`}><TimeInput value={time} onChange={setTime} placeholder="0:00:00" /></Field>
           {error ? <p role="alert" className="text-sm font-medium text-red-600">{error}</p> : null}
           <button type="submit" className={`${btnSecondary} w-full`}>Valuta il checkpoint</button>
         </form>

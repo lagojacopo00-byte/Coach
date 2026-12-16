@@ -1,31 +1,35 @@
 "use client";
 
 import type { InputHTMLAttributes } from "react";
-import { formatTimeDigits } from "../domain/guidance";
+import { formatDuration, parseDuration } from "../domain/guidance";
 import { inputCls } from "./ui";
 
 /**
- * Campo per tempi e passi: sulla tastiera numerica dell'iPhone non ci sono i due punti, quindi si scrivono
- * solo le cifre (4139) e il campo le mette a posto (41:39).
+ * Campo per tempi e passi: si scrive libero (5 → 5:00, 541 → 5:41, 5,30 → 5:30, 1.52.30 → 1:52:30) e quando
+ * esci dal campo il testo si sistema da solo. Il grigio mostra il formato.
  */
 export function TimeInput({
   value,
   onChange,
-  maxDigits = 6,
+  placeholder = "0:00",
   ...rest
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "inputMode"> & {
   value: string;
-  onChange: (formatted: string) => void;
-  maxDigits?: number;
+  onChange: (text: string) => void;
 }) {
   return (
     <input
       {...rest}
-      inputMode="numeric"
+      inputMode="decimal"
       autoComplete="off"
+      placeholder={placeholder}
       className={inputCls}
       value={value}
-      onChange={(e) => onChange(formatTimeDigits(e.target.value, maxDigits))}
+      onChange={(e) => onChange(e.target.value.replace(/[^\d:.,\s]/g, ""))}
+      onBlur={() => {
+        const sec = parseDuration(value);
+        if (sec !== undefined) onChange(formatDuration(sec));
+      }}
     />
   );
 }
