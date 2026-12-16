@@ -35,7 +35,7 @@ describe("durate", () => {
     expect(parseDuration("48:30")).toBe(2910);
     expect(parseDuration("1:54:00")).toBe(6840);
     expect(parseDuration("1:60:00")).toBeUndefined();
-    expect(parseDuration("45")).toBeUndefined();
+    expect(parseDuration("45")).toBe(2700);
     expect(parseDuration("a:bc")).toBeUndefined();
     expect(parseDuration("0:00")).toBeUndefined();
   });
@@ -107,35 +107,28 @@ describe("detailText", () => {
   });
 });
 
-import { formatRunSummary, formatTimeDigits, parseOptionalDuration } from "./guidance";
-describe("digitazione senza i due punti", () => {
-  it("le cifre entrano da destra, come su una calcolatrice", () => {
-    expect(formatTimeDigits("4")).toBe("0:04");
-    expect(formatTimeDigits("45")).toBe("0:45");
-    expect(formatTimeDigits("450")).toBe("4:50");
-    expect(formatTimeDigits("4139")).toBe("41:39");
-    expect(formatTimeDigits("14105")).toBe("1:41:05");
-    expect(formatTimeDigits("015400")).toBe("1:54:00");
-    expect(formatTimeDigits("")).toBe("");
+import { formatRunSummary, parseOptionalDuration } from "./guidance";
+describe("tempi e ritmi scritti liberamente", () => {
+  it("solo cifre: 5 → 5:00, 541 → 5:41, 2400 → 24:00, 15230 → 1:52:30", () => {
+    expect(parseDuration("5")).toBe(300);
+    expect(parseDuration("541")).toBe(341);
+    expect(parseDuration("2400")).toBe(1440);
+    expect(parseDuration("15230")).toBe(3600 + 52 * 60 + 30);
+    expect(parseDuration("015400")).toBe(6840);
   });
-  it("ignora ciò che non è una cifra e accetta anche l'incolla", () => {
-    expect(formatTimeDigits("1:54:00")).toBe("1:54:00");
-    expect(formatTimeDigits("41:39")).toBe("41:39");
-    expect(formatTimeDigits("abc")).toBe("");
+  it("con virgola, punto, due punti o spazio", () => {
+    expect(parseDuration("5,30")).toBe(330);
+    expect(parseDuration("5.41")).toBe(341);
+    expect(parseDuration("5:41")).toBe(341);
+    expect(parseDuration("5 41")).toBe(341);
+    expect(parseDuration("1.52.30")).toBe(6750);
   });
-  it("si cancella un numero alla volta (backspace sul testo formattato)", () => {
-    expect(formatTimeDigits("41:3")).toBe("4:13");
-    expect(formatTimeDigits("4:1")).toBe("0:41");
-  });
-  it("rispetta il massimo di cifre (passo: 4)", () => {
-    expect(formatTimeDigits("1005", 4)).toBe("10:05");
-    expect(formatTimeDigits("10056", 4)).toBe("10:05");
-    expect(formatTimeDigits("525", 4)).toBe("5:25");
-  });
-  it("il risultato si legge sempre con parseDuration (se i secondi sono validi)", () => {
-    expect(parseDuration(formatTimeDigits("4139"))).toBe(41 * 60 + 39);
-    expect(parseDuration(formatTimeDigits("15230"))).toBe(3600 + 52 * 60 + 30);
-    expect(parseDuration(formatTimeDigits("075"))).toBeUndefined(); // 0:75 non esiste
+  it("rifiuta ciò che non ha senso", () => {
+    expect(parseDuration("075")).toBeUndefined(); // 0:75
+    expect(parseDuration("5,3")).toBeUndefined();
+    expect(parseDuration("5,75")).toBeUndefined();
+    expect(parseDuration("")).toBeUndefined();
+    expect(parseDuration("1234567")).toBeUndefined();
   });
 });
 

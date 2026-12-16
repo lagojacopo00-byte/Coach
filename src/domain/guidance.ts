@@ -76,12 +76,34 @@ export function shortDate(iso: string): string {
 
 /** "mm:ss" o "h:mm:ss" → secondi; undefined se non valido. */
 export function parseDuration(text: string): number | undefined {
-  const parts = text.trim().split(":");
-  if (parts.length < 2 || parts.length > 3 || parts.some((p) => !/^\d{1,2}$/.test(p))) return undefined;
-  const nums = parts.map(Number);
-  if (nums.slice(1).some((n) => n > 59)) return undefined;
-  const sec = nums.length === 3 ? nums[0] * 3600 + nums[1] * 60 + nums[2] : nums[0] * 60 + nums[1];
-  return sec > 0 ? sec : undefined;
+  const t = text.trim();
+  let h = 0;
+  let m: number;
+  let sec = 0;
+  if (/^\d+$/.test(t)) {
+    // Solo cifre: 5 → 5:00, 541 → 5:41, 2400 → 24:00, 15230 → 1:52:30.
+    if (t.length > 6) return undefined;
+    if (t.length <= 2) m = Number(t);
+    else {
+      sec = Number(t.slice(-2));
+      const rest = t.slice(0, -2);
+      if (rest.length <= 2) m = Number(rest);
+      else {
+        h = Number(rest.slice(0, -2));
+        m = Number(rest.slice(-2));
+      }
+    }
+  } else {
+    // Con separatore (: . , o spazio): 5,30 → 5:30, 1.52.30 → 1:52:30.
+    const parts = t.split(/[:.,\s]+/);
+    if (parts.length < 2 || parts.length > 3 || !/^\d{1,2}$/.test(parts[0]) || parts.slice(1).some((p) => !/^\d{2}$/.test(p))) return undefined;
+    const nums = parts.map(Number);
+    if (nums.length === 3) [h, m, sec] = nums;
+    else [m, sec] = nums;
+  }
+  if (sec > 59 || (h > 0 && m > 59)) return undefined;
+  const total = h * 3600 + m * 60 + sec;
+  return total > 0 ? total : undefined;
 }
 
 export function formatDuration(totalSec: number): string {
@@ -180,21 +202,6 @@ export const WEEKDAY_SHORT: Record<string, string> = {
 export function detailText(s: Session): string {
   if (s.kind === "hills") return s.description.replace(/^Salite\s+[^.]*\.\s*/, "") || s.description;
   return s.description;
-}
-
-/**
- * Digitazione "a calcolatrice" per tempi e passi con la tastiera numerica (senza i due punti):
- * le cifre entrano da destra. 4139 → 41:39, 14105 → 1:41:05, 525 → 5:25. Ignora tutto ciò che non è una cifra,
- * quindi funziona anche se incolli "1:54:00".
- */
-export function formatTimeDigits(raw: string, maxDigits = 6): string {
-  const d = raw.replace(/\D/g, "").slice(0, maxDigits);
-  if (d === "") return "";
-  const p = d.padStart(3, "0");
-  const ss = p.slice(-2);
-  const rest = p.slice(0, -2);
-  if (rest.length <= 2) return `${Number(rest)}:${ss}`;
-  return `${Number(rest.slice(0, -2))}:${rest.slice(-2)}:${ss}`;
 }
 
 /** Durata facoltativa: vuoto o zero → 0 (nessun dato); valida → secondi; non valida (es. 0:75) → undefined. */

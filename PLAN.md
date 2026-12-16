@@ -75,3 +75,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Palestra: bozze chiuse a fine giornata, grafica Palestra/Profilo, Corse prima di Palestra
 - [x] Palestra: A, B, EMOM in primo piano (guarda/modifica scheda e sedute), storico richiudibile
 - [x] Freccia indietro in alto in ogni pagina/schermata aperta
+- [x] Tempi e ritmi scritti liberi (5, 541, 5,30), formato in grigio nel campo
