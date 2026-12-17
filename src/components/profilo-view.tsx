@@ -107,7 +107,7 @@ const HELP: { q: string; a: string }[] = [
   { q: "Come aggiungo un allenamento in più?", a: "Tocca un giorno (in Oggi o in Settimane) e poi «+ Aggiungi allenamento»: corsa, palestra, EMOM o altro." },
   { q: "Come sposto un allenamento?", a: "Tocca il giorno e scegli su quale giorno della settimana spostarlo." },
   { q: "Dove vedo e modifico la palestra?", a: "Nella scheda Palestra: apri Full body A, B o EMOM per vedere gli esercizi, modificarli e rivedere gli allenamenti fatti." },
-  { q: "Come importo le corse dal Garmin?", a: "Collega Strava qui sotto («Collegamenti»): il Garmin sincronizza su Strava e l'app importa da sola le corse nuove ogni volta che la apri." },
+  { q: "Come importo le corse dal Garmin?", a: "Collega Strava qui sotto («Collegamenti»): il Garmin sincronizza su Strava. Quando vuoi, premi «Importa le corse» e le nuove entrano nell'app." },
   { q: "Cosa sono le zone e il ritmo?", a: "Dopo un test (20 minuti o 5 km) l'app calcola le tue zone di frequenza cardiaca e i ritmi di allenamento. Fino ad allora si corre a sensazione: dovresti riuscire a parlare." },
   { q: "Dove sono salvati i miei dati?", a: "Solo su questo telefono. Fai ogni tanto un backup (sezione «I tuoi dati»): se cancelli i dati di Safari li perdi." },
   { q: "E se ho dolore?", a: "Scrivilo nel check-in («Come stai?»). Un dolore puntiforme sull'osso della tibia significa stop alla corsa e visita da un professionista: il coach non è un medico." },

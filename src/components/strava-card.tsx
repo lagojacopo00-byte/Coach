@@ -3,7 +3,6 @@
 import { IconRuns } from "./icons";
 import { useEffect, useState } from "react";
 import { disconnectStrava, errorText, fetchStravaActivities, getStravaStatus, type StravaStatus } from "../data/strava-client";
-import { AutoSyncToggle } from "./auto-sync";
 import { applyImport } from "./import-runs";
 import { btnDanger, btnPrimary, btnSecondary, Section } from "./ui";
 
@@ -66,9 +65,8 @@ export function StravaSection() {
         ) : status.connected ? (
           <div className="space-y-3">
             <p className="text-sm text-zinc-600 dark:text-zinc-400">Strava è collegato. Il tuo Garmin sincronizza lì le corse: qui le importi con km, tempo, FC e dislivello. Sensazioni e dolore li aggiungi tu.</p>
-            <AutoSyncToggle />
             <button type="button" className={`${btnPrimary} w-full`} disabled={busy} onClick={importRecent}>
-              {busy ? "Importo…" : "Importa ora (ultimi 30 giorni)"}
+              {busy ? "Importo…" : "Importa le corse (ultimi 30 giorni)"}
             </button>
             <button
               type="button"
