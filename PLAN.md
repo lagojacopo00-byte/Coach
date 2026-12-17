@@ -78,9 +78,10 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Tempi e ritmi scritti liberi (5, 541, 5,30), formato in grigio nel campo
 - [x] Settimane: card settimana corrente, fasi colorate, km per settimana con barra
 - [x] Settimane: barra solo nella settimana corrente, tolti i commenti delle fasi
-- [x] Import automatico delle corse all'apertura (Strava, altrimenti Garmin) con interruttore
+- [x] (poi tolto) Import automatico delle corse all'apertura
 - [x] Impostazioni riordinate per chi non conosce l'app (guida, gruppi, collegamenti, avanzate)
 - [x] Backup automatico nel cloud con Supabase (codice via email, salva da solo, ripristino)
 - [x] Backup cloud: accesso con email e password (senza SMTP)
 - [x] Backup cloud: compatibile con la chiave publishable di Supabase
 - [x] Widget iPhone (Scriptable): anelli e allenamento di oggi, dati da Supabase con link segreto
+- [x] Tolto l'import automatico: si importa solo quando lo decide l'utente
