@@ -28,3 +28,25 @@ describe("simulatore", () => {
     expect(() => simulate({ mode: "pace", paceSecPerKm: 0 })).toThrow(RangeError);
   });
 });
+
+import { formatKmh, kmhToPace, paceToKmh, parseKmh } from "./simulator";
+describe("passo e velocità (tapis roulant)", () => {
+  it("5:41/km sono circa 10,6 km/h", () => {
+    expect(formatKmh(paceToKmh(341))).toBe("10,6");
+    expect(formatKmh(paceToKmh(300))).toBe("12,0");
+    expect(formatKmh(paceToKmh(360))).toBe("10,0");
+  });
+  it("12 km/h sono 5:00/km, 10 km/h sono 6:00/km", () => {
+    expect(Math.round(kmhToPace(12))).toBe(300);
+    expect(Math.round(kmhToPace(10))).toBe(360);
+    expect(Math.round(kmhToPace(10.6))).toBe(340);
+  });
+  it("legge la velocità con virgola o punto e rifiuta il resto", () => {
+    expect(parseKmh("10,5")).toBe(10.5);
+    expect(parseKmh("10.5")).toBe(10.5);
+    expect(parseKmh("")).toBeUndefined();
+    expect(parseKmh("abc")).toBeUndefined();
+    expect(parseKmh("1")).toBeUndefined();
+    expect(parseKmh("50")).toBeUndefined();
+  });
+});

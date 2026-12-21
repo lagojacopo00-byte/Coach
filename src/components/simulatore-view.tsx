@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatDuration, formatPaceOrDash, parseDuration } from "../domain/guidance";
 import { formatHms as hms } from "../domain/rules";
-import { marathonVsTarget, RACE_DISTANCES, simulate, type RaceDistance, type SimInput, type SimRow } from "../domain/simulator";
+import { formatKmh, kmhToPace, marathonVsTarget, paceToKmh, parseKmh, RACE_DISTANCES, simulate, type RaceDistance, type SimInput, type SimRow } from "../domain/simulator";
 import type { AppState } from "../domain/state";
 import { TimeInput } from "./time-input";
 import { Card, Field, inputCls, PageTitle } from "./ui";
@@ -75,7 +75,49 @@ function Content({ state }: { state: AppState }) {
       </Card>
 
       {rows ? <Results rows={rows} mode={mode} /> : <p className="mt-4 px-1 text-sm text-zinc-500">Inserisci {mode === "pace" ? "un ritmo (es. 5:41)" : "un tempo (es. 52:30)"} per vedere i tempi.</p>}
+
+      <TreadmillConverter />
     </>
+  );
+}
+
+/** Come sul tapis roulant: passo (min/km) ↔ velocità (km/h). Scrivi in uno dei due, l'altro si calcola. */
+function TreadmillConverter() {
+  const [pace, setPace] = useState("");
+  const [kmh, setKmh] = useState("");
+  const fromPace = (text: string) => {
+    setPace(text);
+    const p = parseDuration(text);
+    setKmh(p && p >= 120 && p <= 1200 ? formatKmh(paceToKmh(p)) : "");
+  };
+  const fromKmh = (text: string) => {
+    setKmh(text);
+    const v = parseKmh(text);
+    setPace(v ? formatDuration(Math.round(kmhToPace(v))) : "");
+  };
+  const speeds = Array.from({ length: 17 }, (_, i) => 8 + i * 0.5);
+  return (
+    <Card className="mt-3">
+      <p className="mb-3 font-semibold">Passo ↔ velocità (tapis roulant)</p>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Passo (min/km)">
+          <TimeInput placeholder="0:00" value={pace} onChange={fromPace} />
+        </Field>
+        <Field label="Velocità (km/h)">
+          <input inputMode="decimal" autoComplete="off" className={inputCls} placeholder="0,0" value={kmh} onChange={(e) => fromKmh(e.target.value.replace(/[^\d.,]/g, ""))} />
+        </Field>
+      </div>
+      <details className="group mt-3">
+        <summary className="min-h-9 cursor-pointer list-none text-sm font-medium text-orange-600 dark:text-orange-400 [&::-webkit-details-marker]:hidden">Tabella velocità → passo</summary>
+        <ul className="mt-2 grid grid-cols-3 gap-1.5 text-sm tabular-nums">
+          {speeds.map((v) => (
+            <li key={v} className="rounded-lg bg-zinc-100 px-2 py-1.5 text-center dark:bg-zinc-800">
+              <span className="font-semibold">{formatKmh(v)}</span> <span className="text-zinc-500">→ {formatDuration(Math.round(kmhToPace(v)))}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </Card>
   );
 }
 
