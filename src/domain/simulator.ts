@@ -57,3 +57,18 @@ export function simulate(input: SimInput): SimRow[] {
 
 /** Differenza dalla maratona in 4 ore: negativa = sotto le 4 ore. */
 export const marathonVsTarget = (marathonSec: number): number => marathonSec - TARGET_MARATHON_SEC;
+
+/** Passo (sec/km) → velocità (km/h), come sul tapis roulant. */
+export const paceToKmh = (paceSecPerKm: number): number => 3600 / paceSecPerKm;
+
+/** Velocità (km/h) → passo (sec/km). */
+export const kmhToPace = (kmh: number): number => 3600 / kmh;
+
+/** "10,5" o "10.5" → 10.5; undefined se non è una velocità plausibile (3–30 km/h). */
+export function parseKmh(text: string): number | undefined {
+  const n = Number(text.trim().replace(",", "."));
+  return Number.isFinite(n) && n >= 3 && n <= 30 ? n : undefined;
+}
+
+/** Una cifra decimale, con la virgola: 10,6. */
+export const formatKmh = (kmh: number): string => kmh.toFixed(1).replace(".", ",");
