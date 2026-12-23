@@ -86,3 +86,4 @@ Piano completo: vedi `docs/HANDOFF.md`. Un task per iterazione; spunta quando `n
 - [x] Widget iPhone (Scriptable): anelli e allenamento di oggi, dati da Supabase con link segreto
 - [x] Tolto l'import automatico: si importa solo quando lo decide l'utente
 - [x] Simulatore: convertitore passo ↔ velocità (km/h) come sul tapis roulant
+- [x] Easy lo stesso giorno della palestra: trascina o scegli «con lun» → palestra + easy nello stesso giorno, l'altro giorno resta libero (non risulta saltato); in Settimane la cella si divide (sopra pesi grigio, sotto easy verde)

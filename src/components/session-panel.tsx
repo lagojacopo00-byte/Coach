@@ -6,11 +6,11 @@ import { easyPaceOf } from "../domain/coach";
 import { detailText, formatRunSummary, KIND_LABEL, paceHint, sessionBrief, shortDate, WEEKDAY_LABEL, WEEKDAY_SHORT } from "../domain/guidance";
 import { gelAdvice } from "../domain/rules";
 import Link from "next/link";
-import { GYM_EASY_MINUTES } from "../domain/addon";
+import { attachAddons, GYM_EASY_MINUTES } from "../domain/addon";
 import { easyAddonWarnings } from "../domain/coach";
 import { workoutFor } from "../domain/gym";
-import { applySwaps, swapTargets } from "../domain/moves";
-import { addGymEasy, addSkip, gymPlanOf, moveDay, removeGymEasy, removeRun, removeSkip, type AppState } from "../domain/state";
+import { applySwaps, mergeTargets, swapTargets } from "../domain/moves";
+import { addGymEasy, addSkip, gymPlanOf, mergeDay, moveDay, removeGymEasy, removeRun, removeSkip, undoMerge, type AppState } from "../domain/state";
 import { logVolume } from "../domain/gym";
 import { isRunSession, type SessionStatus } from "../domain/summary";
 import { SKIP_REASONS, type Adjustment, type IsoDate, type Session, type SkipReason } from "../domain/types";
@@ -304,11 +304,35 @@ function MoveChips({ status, state, today, onMoved }: { status: SessionStatus; s
   if (!week || status.session.kind === "rest") return null;
   const current = applySwaps(week, state.swaps.filter((x) => x.weekIndex === week.index));
   const from = status.session.weekday;
-  const targets = swapTargets({ week: current, today, runs: state.runs, gymLogs: state.gymLogs, skips: state.skips }, from);
-  if (targets.length === 0) return null;
+  const ctx = { week: attachAddons(current, state.gymEasies), today, runs: state.runs, gymLogs: state.gymLogs, skips: state.skips };
+  const targets = swapTargets(ctx, from);
+  const sameDay = mergeTargets(ctx, from);
+  if (targets.length === 0 && sameDay.length === 0) return null;
   return (
     <div className="mt-4">
-      <p className="mb-2 text-sm font-semibold">Sposta in un altro giorno</p>
+      {sameDay.length > 0 ? (
+        <div className="mb-4">
+          <p className="mb-1 text-sm font-semibold">Falla lo stesso giorno della palestra</p>
+          <p className="mb-2 text-xs text-zinc-500">Es. tapis roulant dopo i pesi: il giorno si divide in palestra + easy e questo giorno resta libero.</p>
+          <div className="flex flex-wrap gap-2">
+            {sameDay.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={`${btnSecondary} !min-h-10 !px-3`}
+                aria-label={`Falla lo stesso giorno della palestra di ${WEEKDAY_LABEL[t]}`}
+                onClick={() => {
+                  updateState((s) => mergeDay(s, week.index, from, t));
+                  onMoved?.();
+                }}
+              >
+                con {WEEKDAY_SHORT[t]}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {targets.length > 0 ? <p className="mb-2 text-sm font-semibold">Sposta in un altro giorno</p> : null}
       <div className="flex flex-wrap gap-2">
         {targets.map((t) => (
           <button
@@ -344,7 +368,7 @@ function EasyAddonBlock({ status, state, today }: { status: SessionStatus; state
     const warnings = addon.run ? [] : easyAddonWarnings(week, state, today, addon.durationMin);
     return (
       <div className="mt-4 rounded-2xl border border-zinc-200 p-3 dark:border-zinc-800">
-        <p className="font-semibold">Easy sul tapis roulant · {addon.durationMin}&apos;</p>
+        <p className="font-semibold">{addon.mergedFrom ? `Easy di ${WEEKDAY_LABEL[addon.mergedFrom].toLowerCase()}, fatta qui` : "Easy sul tapis roulant"} · {addon.durationMin}&apos;</p>
         {mode === "form" ? (
           <div className="mt-3">
             <RunForm date={date} defaultKind="easy" plannedKm={km(addon.durationMin)} existing={addon.run} onSaved={() => setMode("idle")} onCancel={() => setMode("idle")} />
@@ -366,7 +390,11 @@ function EasyAddonBlock({ status, state, today }: { status: SessionStatus; state
             ) : null}
             <div className="mt-3 flex gap-2">
               <button type="button" className={`${btnPrimary} flex-[2]`} onClick={() => setMode("form")}>Registra la easy</button>
-              <button type="button" className={`${btnSecondary} flex-1`} onClick={() => updateState((s) => removeGymEasy(s, week.index))}>Togli</button>
+              {addon.mergedFrom ? (
+                <button type="button" className={`${btnSecondary} flex-1`} onClick={() => updateState((s) => undoMerge(s, week.index))}>Rimetti a {WEEKDAY_SHORT[addon.mergedFrom]}</button>
+              ) : (
+                <button type="button" className={`${btnSecondary} flex-1`} onClick={() => updateState((s) => removeGymEasy(s, week.index))}>Togli</button>
+              )}
             </div>
           </>
         )}
