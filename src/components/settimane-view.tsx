@@ -105,15 +105,30 @@ export function SettimaneView() {
                         const muted = s.kind === "gym" || s.kind === "rest";
                         const adjusted = v.effective.adjustments.some((a) => a.weekday === d);
                         const gymDone = s.kind === "gym" && state.gymLogs.some((l) => l.date === st.date) && (!st.addon || st.addon.run !== undefined);
+                        // Palestra + easy lo stesso giorno: la cella si divide in due (sopra pesi in grigio, sotto easy in verde).
+                        const split = s.kind === "gym" && st.addon !== undefined;
+                        const gymHasLog = state.gymLogs.some((l) => l.date === st.date);
                         return (
                           <button
                             key={d}
                             type="button"
                             onClick={() => setSel({ type: "session", week: w.index, weekday: d })}
-                            aria-label={`Settimana ${w.index}, ${WEEKDAY_LABEL[d]} ${shortDate(st.date)}: ${KIND_LABEL[s.kind]} ${brief.main} ${brief.sub ?? ""}${st.state === "done" ? ", fatta" : st.state === "skipped" || st.state === "missed" ? ", non fatta" : ""}`}
-                            className={`relative flex min-h-[3.6rem] flex-col items-center justify-center overflow-hidden rounded-xl px-0.5 py-1 text-center leading-tight ${style.cell} ${st.state === "today" ? "ring-2 ring-inset ring-orange-500" : ""} ${st.state === "missed" || st.state === "skipped" ? "opacity-50" : ""} ${s.optional ? "border-2 border-dashed border-emerald-500/60" : ""} ${adjusted ? "outline outline-2 -outline-offset-2 outline-amber-500" : ""}`}
+                            aria-label={`Settimana ${w.index}, ${WEEKDAY_LABEL[d]} ${shortDate(st.date)}: ${KIND_LABEL[s.kind]} ${brief.main} ${brief.sub ?? ""}${split ? `, più easy ${st.addon!.durationMin} minuti${st.addon!.run ? " (fatta)" : ""}` : ""}${st.state === "done" ? ", fatta" : st.state === "skipped" || st.state === "missed" ? ", non fatta" : ""}`}
+                            className={`relative flex min-h-[3.6rem] flex-col items-center justify-center overflow-hidden rounded-xl text-center leading-tight ${split ? "" : `px-0.5 py-1 ${style.cell}`} ${st.state === "today" ? "ring-2 ring-inset ring-orange-500" : ""} ${st.state === "missed" || st.state === "skipped" ? "opacity-50" : ""} ${s.optional ? "border-2 border-dashed border-emerald-500/60" : ""} ${adjusted ? "outline outline-2 -outline-offset-2 outline-amber-500" : ""}`}
                           >
-                            {s.kind === "rest" ? (
+                            {split ? (
+                              <>
+                                <span className={`relative flex w-full flex-1 flex-col items-center justify-center py-0.5 ${KIND_STYLE.gym.cell}`}>
+                                  <span className="text-[9px] font-medium uppercase">{KIND_SHORT.gym}</span>
+                                  {gymHasLog ? <IconCheck className="absolute right-0.5 top-0.5 h-3 w-3" /> : null}
+                                </span>
+                                <span className={`relative flex w-full flex-1 flex-col items-center justify-center py-0.5 ${KIND_STYLE.easy.cell}`}>
+                                  <span className="text-[9px] font-bold uppercase">{KIND_SHORT.easy}</span>
+                                  <span className="text-[11px] font-bold">{st.addon!.durationMin}&apos;</span>
+                                  {st.addon!.run ? <IconCheck className="absolute right-0.5 top-0.5 h-3 w-3" /> : null}
+                                </span>
+                              </>
+                            ) : s.kind === "rest" ? (
                               <span className="text-xs">·</span>
                             ) : (
                               <>
@@ -122,7 +137,7 @@ export function SettimaneView() {
                                 {brief.sub ? <span className="text-[8px] leading-tight opacity-80">{brief.sub}</span> : null}
                               </>
                             )}
-                            {(st.state === "done" && !muted) || gymDone ? <IconCheck className="absolute right-0.5 top-0.5 h-3 w-3" /> : null}
+                            {(st.state === "done" && !muted) || (gymDone && !split) ? <IconCheck className="absolute right-0.5 top-0.5 h-3 w-3" /> : null}
                             {(st.state === "skipped" || st.state === "missed") ? <IconX className="absolute right-0.5 top-0.5 h-3 w-3" /> : null}
                           </button>
                         );

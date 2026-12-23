@@ -179,3 +179,51 @@ describe("spostare un allenamento saltato di un giorno passato a oggi", () => {
     expect(() => moveDay(s, 2, "mar", "mer", today)).toThrow(/già fatto/);
   });
 });
+
+import { mergeDay, undoMerge } from "./state";
+import { mergeTargets, whyNotMerge } from "./moves";
+
+describe("easy lo stesso giorno della palestra", () => {
+  // Settimana 4: lun palestra, mar easy, mer palestra, gio easy, dom lungo.
+  const W4 = PLAN_WEEKS[4];
+  const base = initialState();
+  const lunRun = { id: "r", date: "2026-12-21", kind: "easy" as const, km: 6, durationSec: 2400, pain: 0 };
+  const lunGym = { id: "g", date: "2026-12-21", workoutId: "A", entries: [] };
+
+  it("la easy del martedì si può unire alla palestra del lunedì, non a un giorno senza palestra", () => {
+    const c = { week: W4, today: "2026-12-21", runs: [], gymLogs: [], skips: [] };
+    expect(whyNotMerge(c, "mar", "lun")).toBeUndefined();
+    expect(mergeTargets(c, "mar")).toContain("lun");
+    expect(whyNotMerge(c, "mar", "gio")).toMatch(/non è un giorno di palestra/);
+    expect(whyNotMerge(c, "dom", "lun")).toMatch(/solo una easy/);
+  });
+  it("martedì diventa riposo e lunedì ha palestra + easy della stessa durata", () => {
+    const s = mergeDay(base, 4, "mar", "lun");
+    const eff = effectiveWeek(W4, s, "2026-12-21").week;
+    expect(eff.sessions.find((x) => x.weekday === "mar")?.kind).toBe("rest");
+    const lun = eff.sessions.find((x) => x.weekday === "lun")!;
+    expect(lun.kind).toBe("gym");
+    expect(lun.easyAddon).toEqual({ durationMin: W4.sessions.find((x) => x.weekday === "mar")!.durationMin, mergedFrom: "mar" });
+  });
+  it("palestra e corsa fatte lunedì: la corsa vale la easy, martedì non risulta saltato", () => {
+    let s = mergeDay(base, 4, "mar", "lun");
+    s = addRun(s, lunRun);
+    s = saveGymLog(s, { ...lunGym, entries: [{ exerciseId: "squat", name: "x", sets: [{ weightKg: 1, reps: 5 }] }] });
+    const v = weekView(s, W4, "2026-12-22");
+    const mar = v.summary.statuses.find((x) => x.session.weekday === "mar")!;
+    expect(mar.session.kind).toBe("rest");
+    expect(v.summary.statuses.find((x) => x.session.weekday === "lun")?.addon?.run?.id).toBe("r");
+    expect(v.summary.extraRuns).toHaveLength(0);
+    expect(v.summary.statuses.some((x) => x.state === "missed" && x.session.weekday === "mar")).toBe(false);
+  });
+  it("si può annullare e il martedì torna", () => {
+    const s = undoMerge(mergeDay(base, 4, "mar", "lun"), 4);
+    expect(effectiveWeek(W4, s, "2026-12-21").week.sessions.find((x) => x.weekday === "mar")?.kind).toBe("easy");
+  });
+  it("non si unisce se la easy è già fatta o la palestra ha già una easy", () => {
+    const done = addRun(base, { ...lunRun, date: "2026-12-22" });
+    expect(() => mergeDay(done, 4, "mar", "lun")).toThrow(/già fatto/);
+    const once = mergeDay(base, 4, "mar", "lun");
+    expect(() => mergeDay(once, 4, "gio", "lun")).toThrow(/già una easy/);
+  });
+});

@@ -1,4 +1,4 @@
-import type { IsoDate, Run, Session, SessionKind, Skip, Week } from "./types";
+import type { IsoDate, Run, Session, SessionKind, Skip, Week, Weekday } from "./types";
 import { dateOfWeekday } from "./week";
 
 /** Tipi di seduta che sono corse (le altre: palestra, bici, riposo). */
@@ -73,7 +73,7 @@ export interface SessionStatus {
   run?: Run;
   skip?: Skip;
   /** Easy abbinata alla palestra di quel giorno, con la corsa registrata (se c'è). */
-  addon?: { durationMin: number; run?: Run };
+  addon?: { durationMin: number; run?: Run; mergedFrom?: Weekday };
 }
 
 export interface WeekSummary {
@@ -116,7 +116,7 @@ export function weekSummary(
     else if (date < today) state = "missed";
     else if (date === today) state = "today";
     else state = "upcoming";
-    return { session, date, state, run, skip, ...(session.easyAddon ? { addon: { durationMin: session.easyAddon.durationMin, run: addonRun } } : {}) };
+    return { session, date, state, run, skip, ...(session.easyAddon ? { addon: { durationMin: session.easyAddon.durationMin, run: addonRun, ...(session.easyAddon.mergedFrom ? { mergedFrom: session.easyAddon.mergedFrom } : {}) } } : {}) };
   });
   const runSessions = statuses.filter((s) => isRunSession(s.session) && !s.session.optional);
   const addons = statuses.filter((s) => s.addon);

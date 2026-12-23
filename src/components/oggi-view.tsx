@@ -5,7 +5,8 @@ import { useState } from "react";
 import { KIND_LABEL, sessionBrief, shortDate, WEEKDAY_LABEL } from "../domain/guidance";
 import { PHASES } from "../domain/plan.seed";
 import { updateState } from "../data/store";
-import { moveDay, resetWeekMoves, undoLastMove } from "../domain/state";
+import { whyNotMerge, whyNotSwap } from "../domain/moves";
+import { mergeDay, moveDay, resetWeekMoves, undoLastMove } from "../domain/state";
 import { isRunSession, type SessionStatus } from "../domain/summary";
 import { todayView, weekView } from "../domain/views";
 import { nextWeek, weekdayOf } from "../domain/week";
@@ -32,7 +33,14 @@ function DayRow({ status, done, adjusted, onOpen }: { status: SessionStatus; don
         onClick={onOpen}
         className={`flex w-full items-stretch gap-3 rounded-xl border bg-white p-0 text-left active:bg-zinc-50 dark:bg-zinc-900 dark:active:bg-zinc-800 ${isToday ? "border-orange-500 ring-1 ring-orange-500" : "border-zinc-200 dark:border-zinc-800"} ${muted && !done ? "opacity-70" : ""}`}
       >
-        <span className={`w-2 shrink-0 rounded-l-xl ${style.bar}`} aria-hidden />
+        {session.kind === "gym" && status.addon ? (
+          <span className="flex w-2 shrink-0 flex-col overflow-hidden rounded-l-xl" aria-hidden>
+            <span className={`flex-1 ${KIND_STYLE.gym.bar}`} />
+            <span className={`flex-1 ${KIND_STYLE.easy.bar}`} />
+          </span>
+        ) : (
+          <span className={`w-2 shrink-0 rounded-l-xl ${style.bar}`} aria-hidden />
+        )}
         <span className="flex-1 py-2.5">
           <span className="block text-xs text-zinc-500">
             {WEEKDAY_LABEL[session.weekday]} {shortDate(date)}
@@ -79,6 +87,8 @@ function WeekRings({ rings }: { rings: RingSpec[] }) {
 export function OggiView() {
   const [open, setOpen] = useState<string | undefined>();
   const [note, setNote] = useState<{ text: string; undo?: { weekIndex: number } } | undefined>();
+  // Easy trascinata su una palestra: scambio oppure stesso giorno?
+  const [ask, setAsk] = useState<{ from: string; to: string } | undefined>();
   return (
     <WithCoach>
       {({ state, today, simDate }) => {
@@ -120,6 +130,13 @@ export function OggiView() {
                   onMove={(from, to) => {
                     if (!displayWeek) return;
                     const fromStatus = statuses.find((x) => x.date === from);
+                    const ctx = { week: wv.effective.week, today, runs: state.runs, gymLogs: state.gymLogs, skips: state.skips };
+                    // Una easy su un giorno di palestra: si può anche fare lo stesso giorno (palestra + easy).
+                    if (whyNotMerge(ctx, weekdayOf(from), weekdayOf(to)) === undefined) {
+                      setNote(undefined);
+                      setAsk({ from, to });
+                      return;
+                    }
                     try {
                       updateState((st) => moveDay(st, displayWeek.index, weekdayOf(from), weekdayOf(to), today));
                       setNote({ text: `Spostato a ${WEEKDAY_LABEL[weekdayOf(to)].toLowerCase()}: ${fromStatus ? KIND_LABEL[fromStatus.session.kind] : "giorno"}.`, undo: { weekIndex: displayWeek.index } });
@@ -128,6 +145,54 @@ export function OggiView() {
                     }
                   }}
                 />
+                {ask && displayWeek ? (() => {
+                  const fromS = statuses.find((x) => x.date === ask.from);
+                  const toS = statuses.find((x) => x.date === ask.to);
+                  const wf = weekdayOf(ask.from);
+                  const wt = weekdayOf(ask.to);
+                  const ctx = { week: wv.effective.week, today, runs: state.runs, gymLogs: state.gymLogs, skips: state.skips };
+                  const swapOk = whyNotSwap(ctx, wf, wt) === undefined;
+                  const idx = displayWeek.index;
+                  return (
+                    <Card className="mt-2 space-y-2">
+                      <p className="font-semibold">{fromS ? KIND_LABEL[fromS.session.kind] : "Easy"} di {WEEKDAY_LABEL[wf].toLowerCase()} → {WEEKDAY_LABEL[wt].toLowerCase()}</p>
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400">{WEEKDAY_LABEL[wt]} c&apos;è {toS ? KIND_LABEL[toS.session.kind].toLowerCase() : "palestra"}. Come vuoi fare?</p>
+                      <button
+                        type="button"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white active:bg-emerald-700"
+                        onClick={() => {
+                          try {
+                            updateState((st) => mergeDay(st, idx, wf, wt));
+                            setNote({ text: `${WEEKDAY_LABEL[wt]}: palestra + easy. ${WEEKDAY_LABEL[wf]} è libero.`, undo: { weekIndex: idx } });
+                          } catch (e) {
+                            setNote({ text: e instanceof Error ? e.message : "Non si può." });
+                          }
+                          setAsk(undefined);
+                        }}
+                      >
+                        Stesso giorno: palestra + easy
+                      </button>
+                      {swapOk ? (
+                        <button
+                          type="button"
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zinc-300 bg-white px-4 py-2 font-medium active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900"
+                          onClick={() => {
+                            try {
+                              updateState((st) => moveDay(st, idx, wf, wt, today));
+                              setNote({ text: `Scambiati ${WEEKDAY_LABEL[wf].toLowerCase()} e ${WEEKDAY_LABEL[wt].toLowerCase()}.`, undo: { weekIndex: idx } });
+                            } catch (e) {
+                              setNote({ text: e instanceof Error ? e.message : "Non si può spostare." });
+                            }
+                            setAsk(undefined);
+                          }}
+                        >
+                          Scambia i due giorni
+                        </button>
+                      ) : null}
+                      <button type="button" className="w-full text-sm font-medium text-zinc-500" onClick={() => setAsk(undefined)}>Annulla</button>
+                    </Card>
+                  );
+                })() : null}
                 {note ? (
                   <p role="status" className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-800">
                     <span>{note.text}</span>

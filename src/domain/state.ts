@@ -1,9 +1,9 @@
 import { defaultGymPlan, draftToLog, validateGymLog, validateGymPlan, type GymDraft, type GymLog, type Workout } from "./gym";
 import { applyRecalculation, estimateFromTwentyMin, recalcFromThresholdTest, thresholdInputFromFiveK, type FiveKTestInput, type Recalculation, type TwentyMinInput, type ThresholdTestInput } from "./rules";
 import { defaultProfile, type OnboardingInput } from "./profile";
-import { GYM_EASY_MAX, GYM_EASY_MIN, type GymEasy } from "./addon";
+import { attachAddons, GYM_EASY_MAX, GYM_EASY_MIN, type GymEasy } from "./addon";
 import type { CustomActivity, DayExtra, EmomLog } from "./extras";
-import { applySwaps, whyNotSwap, type DaySwap } from "./moves";
+import { applySwaps, whyNotMerge, whyNotSwap, type DaySwap } from "./moves";
 import { PLAN_WEEKS } from "./plan.seed";
 import { dateOfWeekday } from "./week";
 import type { CheckIn, IsoDate, Profile, Run, Skip, Weekday } from "./types";
@@ -326,6 +326,26 @@ export function moveDay(s: AppState, weekIndex: number, a: Weekday, b: Weekday, 
   if (why) throw new RangeError(why);
   const dates = [dateOfWeekday(base, a), dateOfWeekday(base, b)];
   return { ...s, swaps: [...s.swaps, { weekIndex, a, b }], skips: s.skips.filter((k) => !dates.includes(k.date)) };
+}
+
+/**
+ * Fa la easy di `a` lo stesso giorno della palestra di `b` (es. tapis roulant dopo i pesi): `a` diventa riposo,
+ * `b` ha palestra + easy. La palestra può essere già fatta; la corsa di quel giorno diventa la easy.
+ */
+export function mergeDay(s: AppState, weekIndex: number, a: Weekday, b: Weekday): AppState {
+  const base = PLAN_WEEKS[weekIndex];
+  if (!base) throw new RangeError("Settimana non valida.");
+  const current = applySwaps(attachAddons(base, s.gymEasies), s.swaps.filter((x) => x.weekIndex === weekIndex));
+  const why = whyNotMerge({ week: current, today: "", runs: s.runs, gymLogs: s.gymLogs, skips: s.skips }, a, b);
+  if (why) throw new RangeError(why);
+  const dates = [dateOfWeekday(base, a), dateOfWeekday(base, b)];
+  return { ...s, swaps: [...s.swaps, { weekIndex, a, b, merge: true }], skips: s.skips.filter((k) => !dates.includes(k.date)) };
+}
+
+/** Rimette la easy al suo giorno (annulla l'ultimo «stesso giorno» di quella settimana). */
+export function undoMerge(s: AppState, weekIndex: number): AppState {
+  const idx = s.swaps.map((x) => (x.weekIndex === weekIndex && x.merge ? 1 : 0)).lastIndexOf(1);
+  return idx < 0 ? s : { ...s, swaps: s.swaps.filter((_, i) => i !== idx) };
 }
 
 /** Torna al piano base per quella settimana. */

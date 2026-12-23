@@ -11,6 +11,11 @@ export interface DaySwap {
   weekIndex: number;
   a: Weekday;
   b: Weekday;
+  /**
+   * Non uno scambio: la easy di `a` si fa lo stesso giorno della palestra di `b` (es. tapis roulant dopo i pesi).
+   * `a` diventa riposo, `b` ha palestra + easy.
+   */
+  merge?: boolean;
 }
 
 const order = (d: Weekday) => WEEKDAYS.indexOf(d);
@@ -24,6 +29,18 @@ export function applySwaps(week: Week, swaps: readonly DaySwap[]): Week {
     const sa = at(sw.a);
     const sb = at(sw.b);
     const rest = (d: Weekday): Session => ({ weekday: d, kind: "rest", description: "Riposo" });
+    if (sw.merge) {
+      // Easy di `a` + palestra di `b` nello stesso giorno. Se non è più possibile (piano cambiato) lo spostamento non fa nulla.
+      if (!sa || sa.kind !== "easy" || !sb || sb.kind !== "gym" || sb.easyAddon) continue;
+      sessions = sessions.map((s) =>
+        s.weekday === sw.a
+          ? rest(sw.a)
+          : s.weekday === sw.b
+            ? { ...s, easyAddon: { durationMin: sa.durationMin ?? 30, mergedFrom: sa.from ?? sw.a } }
+            : s,
+      );
+      continue;
+    }
     const moved: Session[] = [
       { ...(sa ?? rest(sw.a)), weekday: sw.b, from: (sa ?? rest(sw.a)).from ?? sw.a },
       { ...(sb ?? rest(sw.b)), weekday: sw.a, from: (sb ?? rest(sw.b)).from ?? sw.b },
@@ -73,4 +90,21 @@ export function whyNotSwap(c: SwapContext, a: Weekday, b: Weekday): string | und
 /** Con quali giorni si può scambiare `a`. */
 export function swapTargets(c: SwapContext, a: Weekday): Weekday[] {
   return WEEKDAYS.filter((b) => b !== a && whyNotSwap(c, a, b) === undefined);
+}
+
+/** Perché la easy di `a` NON si può fare lo stesso giorno della palestra di `b` (undefined = si può). */
+export function whyNotMerge(c: SwapContext, a: Weekday, b: Weekday): string | undefined {
+  if (a === b) return "Scegli due giorni diversi.";
+  const sa = c.week.sessions.find((s) => s.weekday === a);
+  const sb = c.week.sessions.find((s) => s.weekday === b);
+  if (!sa || sa.kind !== "easy" || sa.optional) return "Si può unire alla palestra solo una easy.";
+  if (!sb || sb.kind !== "gym") return `${WEEKDAY_LABEL[b]} non è un giorno di palestra.`;
+  if (sb.easyAddon) return `${WEEKDAY_LABEL[b]} ha già una easy abbinata.`;
+  if (c.runs.some((r) => r.date === dateOfWeekday(c.week, a))) return `${WEEKDAY_LABEL[a]} è già fatto: non si sposta.`;
+  return undefined;
+}
+
+/** Palestre con cui si può fare la easy di `a` lo stesso giorno. */
+export function mergeTargets(c: SwapContext, a: Weekday): Weekday[] {
+  return WEEKDAYS.filter((b) => b !== a && whyNotMerge(c, a, b) === undefined);
 }
